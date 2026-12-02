@@ -8,6 +8,11 @@ on:
     paths:
       - '**/*.hue.md'
 
+# Checks that each generated .md file matches its .hue.md source.
+# The workflow never commits. When it fails, regenerate the .md files and commit them.
+permissions:
+  contents: read
+
 jobs:
   sync-markdown:
     runs-on: ubuntu-latest
@@ -20,6 +25,4 @@ jobs:
         with:
           pattern: '.hue.md'
           mode: 'auto'
-          check-only: ${{ github.event_name == 'pull_request' }}
-          commit: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-          commit-message: 'chore(docs): sync .hue.md to GitHub alerts [skip ci]'
+          check-only: true
