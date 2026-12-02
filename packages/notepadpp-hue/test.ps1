@@ -1,6 +1,8 @@
 # Builds the Notepad++ plugin and its tests with MSVC, then runs the tests.
 #   test_plugin          loads hue-md.dll with a mock Notepad++ and Scintilla,
 #                        and checks the indicator fills on demo/demo.hue.md
+#   test_spec_fixture    colors every spec example; test/spec-fixture.mjs
+#                        compares the fills with spec/tokens.json
 #   test_preview_render  renders the demo with the md-hue CLI and opens it in
 #                        the embedded browser control the preview uses
 # Needs Visual Studio with the C++ tools and Node.js. CI runs it on Windows.
@@ -33,6 +35,19 @@ $failed = 0
 $exe = Build-Test "test_plugin"
 & $exe $dll (Join-Path $repoRoot "demo\demo.hue.md")
 if ($LASTEXITCODE -ne 0) { Write-Host "test_plugin FAILED"; $failed++ }
+
+$fixtureScript = Join-Path $scriptDir "test\spec-fixture.mjs"
+$examples = Join-Path $outDir "spec-examples.txt"
+$fills = Join-Path $outDir "spec-fills.txt"
+node $fixtureScript input $examples
+if ($LASTEXITCODE -ne 0) { throw "Writing the spec examples failed" }
+$exe = Build-Test "test_spec_fixture"
+& $exe $dll $examples $fills
+if ($LASTEXITCODE -ne 0) { Write-Host "test_spec_fixture FAILED"; $failed++ }
+else {
+  node $fixtureScript compare $fills
+  if ($LASTEXITCODE -ne 0) { Write-Host "spec fixture FAILED"; $failed++ }
+}
 
 $env:HUE_MD_ROOT = $repoRoot
 $exe = Build-Test "test_preview_render"
