@@ -1,0 +1,1082 @@
+[
+  {
+    "example": 1,
+    "file": "spec/spec.md",
+    "number": 1,
+    "section": "Basic spans",
+    "line": 169,
+    "markdown": "{red: stop}\n",
+    "html": "<p><span class=\"hue hue-red\">stop</span></p>\n"
+  },
+  {
+    "example": 2,
+    "file": "spec/spec.md",
+    "number": 2,
+    "section": "Basic spans",
+    "line": 177,
+    "markdown": "Build {ok: passing}, deploy {!: blocked}.\n",
+    "html": "<p>Build <span class=\"hue hue-green\">passing</span>, deploy <span class=\"hue hue-red\">blocked</span>.</p>\n"
+  },
+  {
+    "example": 3,
+    "file": "spec/spec.md",
+    "number": 3,
+    "section": "Basic spans",
+    "line": 185,
+    "markdown": "{danger: a} {warn: b} {ok: c} {info: d} {note: e} {muted: f}\n",
+    "html": "<p><span class=\"hue hue-red\">a</span> <span class=\"hue hue-orange\">b</span> <span class=\"hue hue-green\">c</span> <span class=\"hue hue-blue\">d</span> <span class=\"hue hue-purple\">e</span> <span class=\"hue hue-gray\">f</span></p>\n"
+  },
+  {
+    "example": 4,
+    "file": "spec/spec.md",
+    "number": 4,
+    "section": "Basic spans",
+    "line": 193,
+    "markdown": "{bg-yellow: highlighted}\n",
+    "html": "<p><span class=\"hue hue-bg-yellow\">highlighted</span></p>\n"
+  },
+  {
+    "example": 5,
+    "file": "spec/spec.md",
+    "number": 5,
+    "section": "Basic spans",
+    "line": 201,
+    "markdown": "{bg-warn: careful}\n",
+    "html": "<p><span class=\"hue hue-bg-orange\">careful</span></p>\n"
+  },
+  {
+    "example": 6,
+    "file": "spec/spec.md",
+    "number": 6,
+    "section": "Basic spans",
+    "line": 209,
+    "markdown": "{blue bg-gray: both}\n",
+    "html": "<p><span class=\"hue hue-blue hue-bg-gray\">both</span></p>\n"
+  },
+  {
+    "example": 7,
+    "file": "spec/spec.md",
+    "number": 7,
+    "section": "Basic spans",
+    "line": 217,
+    "markdown": "{red blue: x}\n",
+    "html": "<p><span class=\"hue hue-blue\">x</span></p>\n"
+  },
+  {
+    "example": 8,
+    "file": "spec/spec.md",
+    "number": 8,
+    "section": "Basic spans",
+    "line": 225,
+    "markdown": "{#fff red: x} {red #fff: y}\n",
+    "html": "<p><span class=\"hue hue-red\">x</span> <span class=\"hue\" style=\"color:#fff\">y</span></p>\n"
+  },
+  {
+    "example": 9,
+    "file": "spec/spec.md",
+    "number": 9,
+    "section": "Spacing",
+    "line": 235,
+    "markdown": "{red:tight} {red:   loose}\n",
+    "html": "<p><span class=\"hue hue-red\">tight</span> <span class=\"hue hue-red\">loose</span></p>\n"
+  },
+  {
+    "example": 10,
+    "file": "spec/spec.md",
+    "number": 10,
+    "section": "Spacing",
+    "line": 243,
+    "markdown": "{ ! : alert}\n",
+    "html": "<p><span class=\"hue hue-red\">alert</span></p>\n"
+  },
+  {
+    "example": 11,
+    "file": "spec/spec.md",
+    "number": 11,
+    "section": "Hex colors",
+    "line": 251,
+    "markdown": "{#c0ffee: mint} {bg-#333: dark} {#C0FFEE bg-#000000: both}\n",
+    "html": "<p><span class=\"hue\" style=\"color:#c0ffee\">mint</span> <span class=\"hue\" style=\"background:#333\">dark</span> <span class=\"hue\" style=\"color:#C0FFEE;background:#000000\">both</span></p>\n"
+  },
+  {
+    "example": 12,
+    "file": "spec/spec.md",
+    "number": 12,
+    "section": "Hex colors",
+    "line": 260,
+    "markdown": "{#ffff: four} {#ggg: letters} {#fff;color:red: injection}\n",
+    "html": "<p>{#ffff: four} {#ggg: letters} {#fff;color:red: injection}</p>\n"
+  },
+  {
+    "example": 13,
+    "file": "spec/spec.md",
+    "number": 13,
+    "section": "Content",
+    "line": 270,
+    "markdown": "{red: **bold** and `code` and [a link](/url)}\n",
+    "html": "<p><span class=\"hue hue-red\"><strong>bold</strong> and <code>code</code> and <a href=\"/url\">a link</a></span></p>\n"
+  },
+  {
+    "example": 14,
+    "file": "spec/spec.md",
+    "number": 14,
+    "section": "Content",
+    "line": 278,
+    "markdown": "{red: outer {blue: inner} outer}\n",
+    "html": "<p><span class=\"hue hue-red\">outer <span class=\"hue hue-blue\">inner</span> outer</span></p>\n"
+  },
+  {
+    "example": 15,
+    "file": "spec/spec.md",
+    "number": 15,
+    "section": "Content",
+    "line": 286,
+    "markdown": "{red: use `}` here}\n",
+    "html": "<p><span class=\"hue hue-red\">use <code>}</code> here</span></p>\n"
+  },
+  {
+    "example": 16,
+    "file": "spec/spec.md",
+    "number": 16,
+    "section": "Content",
+    "line": 294,
+    "markdown": "{red: a \\} b}\n",
+    "html": "<p><span class=\"hue hue-red\">a } b</span></p>\n"
+  },
+  {
+    "example": 17,
+    "file": "spec/spec.md",
+    "number": 17,
+    "section": "Content",
+    "line": 302,
+    "markdown": "{red: f(x) = {x}}\n",
+    "html": "<p><span class=\"hue hue-red\">f(x) = {x}</span></p>\n"
+  },
+  {
+    "example": 18,
+    "file": "spec/spec.md",
+    "number": 18,
+    "section": "Content",
+    "line": 310,
+    "markdown": "{red: first line\nsecond line}\n",
+    "html": "<p><span class=\"hue hue-red\">first line\nsecond line</span></p>\n"
+  },
+  {
+    "example": 19,
+    "file": "spec/spec.md",
+    "number": 19,
+    "section": "Precedence",
+    "line": 322,
+    "markdown": "{red: *a} b*\n",
+    "html": "<p><span class=\"hue hue-red\">*a</span> b*</p>\n"
+  },
+  {
+    "example": 20,
+    "file": "spec/spec.md",
+    "number": 20,
+    "section": "Precedence",
+    "line": 330,
+    "markdown": "*{red: a}*\n",
+    "html": "<p><em><span class=\"hue hue-red\">a</span></em></p>\n"
+  },
+  {
+    "example": 21,
+    "file": "spec/spec.md",
+    "number": 21,
+    "section": "Precedence",
+    "line": 338,
+    "markdown": "[{red: go}](/url)\n",
+    "html": "<p><a href=\"/url\"><span class=\"hue hue-red\">go</span></a></p>\n"
+  },
+  {
+    "example": 22,
+    "file": "spec/spec.md",
+    "number": 22,
+    "section": "Precedence",
+    "line": 346,
+    "markdown": "`{red: x}`\n",
+    "html": "<p><code>{red: x}</code></p>\n"
+  },
+  {
+    "example": 23,
+    "file": "spec/spec.md",
+    "number": 23,
+    "section": "Precedence",
+    "line": 354,
+    "markdown": "{red: <https://example.com/}> and <b title=\"}\">bold</b>}\n",
+    "html": "<p><span class=\"hue hue-red\"><a href=\"https://example.com/%7D\">https://example.com/}</a> and <b title=\"}\">bold</b></span></p>\n"
+  },
+  {
+    "example": 24,
+    "file": "spec/spec.md",
+    "number": 24,
+    "section": "Precedence",
+    "line": 363,
+    "markdown": "[a {red: b](/url) c}\n",
+    "html": "<p>[a <span class=\"hue hue-red\">b](/url) c</span></p>\n"
+  },
+  {
+    "example": 25,
+    "file": "spec/spec.md",
+    "number": 25,
+    "section": "Precedence",
+    "line": 371,
+    "markdown": "{red: [x](/a}) y}\n",
+    "html": "<p><span class=\"hue hue-red\">[x](/a</span>) y}</p>\n"
+  },
+  {
+    "example": 26,
+    "file": "spec/spec.md",
+    "number": 26,
+    "section": "Precedence",
+    "line": 379,
+    "markdown": "{red: [x](/a\\}) y}\n",
+    "html": "<p><span class=\"hue hue-red\"><a href=\"/a%7D\">x</a> y</span></p>\n"
+  },
+  {
+    "example": 27,
+    "file": "spec/spec.md",
+    "number": 27,
+    "section": "Precedence",
+    "line": 387,
+    "markdown": "    {red: x}\n",
+    "html": "<pre><code>{red: x}\n</code></pre>\n"
+  },
+  {
+    "example": 28,
+    "file": "spec/spec.md",
+    "number": 28,
+    "section": "Not a span",
+    "line": 399,
+    "markdown": "{a: 1} {key: value} {Red: x} {red reddish: x}\n",
+    "html": "<p>{a: 1} {key: value} {Red: x} {red reddish: x}</p>\n"
+  },
+  {
+    "example": 29,
+    "file": "spec/spec.md",
+    "number": 29,
+    "section": "Not a span",
+    "line": 407,
+    "markdown": "{red} {red x}\n",
+    "html": "<p>{red} {red x}</p>\n"
+  },
+  {
+    "example": 30,
+    "file": "spec/spec.md",
+    "number": 30,
+    "section": "Not a span",
+    "line": 415,
+    "markdown": "{red:} {red: }\n",
+    "html": "<p>{red:} {red: }</p>\n"
+  },
+  {
+    "example": 31,
+    "file": "spec/spec.md",
+    "number": 31,
+    "section": "Not a span",
+    "line": 423,
+    "markdown": "{red: never closed\n",
+    "html": "<p>{red: never closed</p>\n"
+  },
+  {
+    "example": 32,
+    "file": "spec/spec.md",
+    "number": 32,
+    "section": "Not a span",
+    "line": 431,
+    "markdown": "\\{red: x}\n",
+    "html": "<p>{red: x}</p>\n"
+  },
+  {
+    "example": 33,
+    "file": "spec/spec.md",
+    "number": 33,
+    "section": "Not a span",
+    "line": 439,
+    "markdown": "{red\nblue: x}\n",
+    "html": "<p>{red\nblue: x}</p>\n"
+  },
+  {
+    "example": 34,
+    "file": "spec/spec.md",
+    "number": 34,
+    "section": "Basic boxes",
+    "line": 487,
+    "markdown": "┌─ info ──────────┐\n│ Hello, **box**. │\n└─────────────────┘\n",
+    "html": "<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Note\">\n<p>Hello, <strong>box</strong>.</p>\n</div>\n"
+  },
+  {
+    "example": 35,
+    "file": "spec/spec.md",
+    "number": 35,
+    "section": "Basic boxes",
+    "line": 499,
+    "markdown": "┌─ ! Never commit secrets ─┐\n│ Keep `.env` out of git.  │\n└──────────────────────────┘\n",
+    "html": "<div class=\"hue-box hue-box-red\" role=\"note\" aria-label=\"Never commit secrets\">\n<div class=\"hue-box-title\">Never commit secrets</div>\n<p>Keep <code>.env</code> out of git.</p>\n</div>\n"
+  },
+  {
+    "example": 36,
+    "file": "spec/spec.md",
+    "number": 36,
+    "section": "Basic boxes",
+    "line": 512,
+    "markdown": "┌─ Notes ───┐\n│ Plain box │\n└───────────┘\n",
+    "html": "<div class=\"hue-box\" role=\"note\" aria-label=\"Notes\">\n<div class=\"hue-box-title\">Notes</div>\n<p>Plain box</p>\n</div>\n"
+  },
+  {
+    "example": 37,
+    "file": "spec/spec.md",
+    "number": 37,
+    "section": "Basic boxes",
+    "line": 525,
+    "markdown": "┌───────┐\n│ quiet │\n└───────┘\n",
+    "html": "<div class=\"hue-box\" role=\"note\">\n<p>quiet</p>\n</div>\n"
+  },
+  {
+    "example": 38,
+    "file": "spec/spec.md",
+    "number": 38,
+    "section": "Basic boxes",
+    "line": 537,
+    "markdown": "┌─ Ready ok ─┐\n│ x          │\n└────────────┘\n",
+    "html": "<div class=\"hue-box\" role=\"note\" aria-label=\"Ready ok\">\n<div class=\"hue-box-title\">Ready ok</div>\n<p>x</p>\n</div>\n"
+  },
+  {
+    "example": 39,
+    "file": "spec/spec.md",
+    "number": 39,
+    "section": "Basic boxes",
+    "line": 550,
+    "markdown": "┌─ #f00 Hot ─┐\n│ x          │\n└────────────┘\n",
+    "html": "<div class=\"hue-box\" role=\"note\" aria-label=\"#f00 Hot\">\n<div class=\"hue-box-title\">#f00 Hot</div>\n<p>x</p>\n</div>\n"
+  },
+  {
+    "example": 40,
+    "file": "spec/spec.md",
+    "number": 40,
+    "section": "Basic boxes",
+    "line": 563,
+    "markdown": "┌─ warn Read *this* ─┐\n│ x                  │\n└────────────────────┘\n",
+    "html": "<div class=\"hue-box hue-box-orange\" role=\"note\" aria-label=\"Read this\">\n<div class=\"hue-box-title\">Read <em>this</em></div>\n<p>x</p>\n</div>\n"
+  },
+  {
+    "example": 41,
+    "file": "spec/spec.md",
+    "number": 41,
+    "section": "Border styles",
+    "line": 578,
+    "markdown": "+-- ok Saved --+\n| All good.    |\n+--------------+\n",
+    "html": "<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Saved\">\n<div class=\"hue-box-title\">Saved</div>\n<p>All good.</p>\n</div>\n"
+  },
+  {
+    "example": 42,
+    "file": "spec/spec.md",
+    "number": 42,
+    "section": "Border styles",
+    "line": 591,
+    "markdown": "╭─ note ──╮\n│ Rounded │\n╰─────────╯\n",
+    "html": "<div class=\"hue-box hue-box-purple\" role=\"note\" aria-label=\"Important\">\n<p>Rounded</p>\n</div>\n"
+  },
+  {
+    "example": 43,
+    "file": "spec/spec.md",
+    "number": 43,
+    "section": "Border styles",
+    "line": 603,
+    "markdown": "┌─ blue ─────┐\n│ ragged\n│ edges are fine │\n└──┘\n",
+    "html": "<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Note\">\n<p>ragged\nedges are fine</p>\n</div>\n"
+  },
+  {
+    "example": 44,
+    "file": "spec/spec.md",
+    "number": 44,
+    "section": "Border styles",
+    "line": 617,
+    "markdown": "+-- info Pro Tip\n| First point\n| Second point\n+--\n",
+    "html": "<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Pro Tip\">\n<div class=\"hue-box-title\">Pro Tip</div>\n<p>First point\nSecond point</p>\n</div>\n"
+  },
+  {
+    "example": 45,
+    "file": "spec/spec.md",
+    "number": 45,
+    "section": "Border styles",
+    "line": 632,
+    "markdown": "┌─ red ─+\n│ x\n└───────┘\n",
+    "html": "<p>┌─ red ─+\n│ x\n└───────┘</p>\n"
+  },
+  {
+    "example": 46,
+    "file": "spec/spec.md",
+    "number": 46,
+    "section": "Interior",
+    "line": 646,
+    "markdown": "┌─ green ─────────┐\n│ Steps:          │\n│                 │\n│ 1. Build        │\n│ 2. Test         │\n│                 │\n│ ```sh           │\n│ npm test        │\n│ ```             │\n└─────────────────┘\n",
+    "html": "<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Tip\">\n<p>Steps:</p>\n<ol>\n<li>Build</li>\n<li>Test</li>\n</ol>\n<pre><code class=\"language-sh\">npm test\n</code></pre>\n</div>\n"
+  },
+  {
+    "example": 47,
+    "file": "spec/spec.md",
+    "number": 47,
+    "section": "Interior",
+    "line": 685,
+    "markdown": "+-- ok\n| one  \n| two\n+--\n",
+    "html": "<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Tip\">\n<p>one<br />two</p>\n</div>\n"
+  },
+  {
+    "example": 48,
+    "file": "spec/spec.md",
+    "number": 48,
+    "section": "Interior",
+    "line": 698,
+    "markdown": "┌─ blue ───────┐\n│ ┌─ red ──┐   │\n│ │ inner  │   │\n│ └────────┘   │\n└──────────────┘\n",
+    "html": "<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Note\">\n<div class=\"hue-box hue-box-red\" role=\"note\" aria-label=\"Caution\">\n<p>inner</p>\n</div>\n</div>\n"
+  },
+  {
+    "example": 49,
+    "file": "spec/spec.md",
+    "number": 49,
+    "section": "Interior",
+    "line": 717,
+    "markdown": "+-- ok\n| +-- warn\n| | one\n| |\n| | two\n| +--\n+--\n",
+    "html": "<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Tip\">\n<div class=\"hue-box hue-box-orange\" role=\"note\" aria-label=\"Warning\">\n<p>one</p>\n<p>two</p>\n</div>\n</div>\n"
+  },
+  {
+    "example": 50,
+    "file": "spec/spec.md",
+    "number": 50,
+    "section": "Interior",
+    "line": 736,
+    "markdown": "┌─ gray ─┐\n└────────┘\n",
+    "html": "<div class=\"hue-box hue-box-gray\" role=\"note\"></div>\n"
+  },
+  {
+    "example": 51,
+    "file": "spec/spec.md",
+    "number": 51,
+    "section": "Context",
+    "line": 747,
+    "markdown": "Before\n┌─ ok ─┐\n│ x    │\n└──────┘\nAfter\n",
+    "html": "<p>Before</p>\n<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Tip\">\n<p>x</p>\n</div>\n<p>After</p>\n"
+  },
+  {
+    "example": 52,
+    "file": "spec/spec.md",
+    "number": 52,
+    "section": "Context",
+    "line": 763,
+    "markdown": "- item\n\n  ┌─ ok ─┐\n  │ x    │\n  └──────┘\n",
+    "html": "<ul>\n<li>\n<p>item</p>\n<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Tip\">\n<p>x</p>\n</div>\n</li>\n</ul>\n"
+  },
+  {
+    "example": 53,
+    "file": "spec/spec.md",
+    "number": 53,
+    "section": "Context",
+    "line": 782,
+    "markdown": "> ┌─ info ─┐\n> │ quoted │\n> └────────┘\n",
+    "html": "<blockquote>\n<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Note\">\n<p>quoted</p>\n</div>\n</blockquote>\n"
+  },
+  {
+    "example": 54,
+    "file": "spec/spec.md",
+    "number": 54,
+    "section": "Context",
+    "line": 796,
+    "markdown": "    ┌─ red ─┐\n    │ x     │\n    └───────┘\n",
+    "html": "<pre><code>┌─ red ─┐\n│ x     │\n└───────┘\n</code></pre>\n"
+  },
+  {
+    "example": 55,
+    "file": "spec/spec.md",
+    "number": 55,
+    "section": "Not a box",
+    "line": 811,
+    "markdown": "┌─ red ─┐\n│ open\n",
+    "html": "<p>┌─ red ─┐\n│ open</p>\n"
+  },
+  {
+    "example": 56,
+    "file": "spec/spec.md",
+    "number": 56,
+    "section": "Not a box",
+    "line": 821,
+    "markdown": "┌─ red ─┐\n│ one\ntwo\n└───────┘\n",
+    "html": "<p>┌─ red ─┐\n│ one\ntwo\n└───────┘</p>\n"
+  },
+  {
+    "example": 57,
+    "file": "spec/spec.md",
+    "number": 57,
+    "section": "Not a box",
+    "line": 835,
+    "markdown": "── red ──\n│ x\n└───────┘\n",
+    "html": "<p>── red ──\n│ x\n└───────┘</p>\n"
+  },
+  {
+    "example": 58,
+    "file": "spec/spec.md",
+    "number": 58,
+    "section": "Hue fences",
+    "line": 853,
+    "markdown": "```hue\n┌─ ok ─┐\n│ yes  │\n└──────┘\n```\n",
+    "html": "<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Tip\">\n<p>yes</p>\n</div>\n"
+  },
+  {
+    "example": 59,
+    "file": "spec/spec.md",
+    "number": 59,
+    "section": "Hue fences",
+    "line": 867,
+    "markdown": "~~~ hue portable\n{red: x}\n~~~\n",
+    "html": "<p><span class=\"hue hue-red\">x</span></p>\n"
+  },
+  {
+    "example": 60,
+    "file": "spec/spec.md",
+    "number": 60,
+    "section": "Hue fences",
+    "line": 877,
+    "markdown": "```md\n{red: x}\n```\n",
+    "html": "<pre><code class=\"language-md\">{red: x}\n</code></pre>\n"
+  },
+  {
+    "example": 61,
+    "file": "spec/spec.md",
+    "number": 61,
+    "section": "Diff spans",
+    "line": 898,
+    "markdown": "v0.2: {+: Added slide mode}, {-: Removed legacy flag}.\n",
+    "html": "<p>v0.2: <ins class=\"hue hue-diff-add\">Added slide mode</ins>, <del class=\"hue hue-diff-del\">Removed legacy flag</del>.</p>\n"
+  },
+  {
+    "example": 62,
+    "file": "spec/spec.md",
+    "number": 62,
+    "section": "Diff spans",
+    "line": 906,
+    "markdown": "{+: Enable **fast** `O(n)` scanning} and {-: drop *slow* path}.\n",
+    "html": "<p><ins class=\"hue hue-diff-add\">Enable <strong>fast</strong> <code>O(n)</code> scanning</ins> and <del class=\"hue hue-diff-del\">drop <em>slow</em> path</del>.</p>\n"
+  },
+  {
+    "example": 63,
+    "file": "spec/spec.md",
+    "number": 63,
+    "section": "Diff spans",
+    "line": 914,
+    "markdown": "{+: Added `fn() { return 1 }` helper}\n",
+    "html": "<p><ins class=\"hue hue-diff-add\">Added <code>fn() { return 1 }</code> helper</ins></p>\n"
+  },
+  {
+    "example": 64,
+    "file": "spec/spec.md",
+    "number": 64,
+    "section": "Diff spans",
+    "line": 922,
+    "markdown": "\\{+: literal} and {+:} and {-: unclosed\n",
+    "html": "<p>{+: literal} and {+:} and {-: unclosed</p>\n"
+  },
+  {
+    "example": 65,
+    "file": "spec/spec.md",
+    "number": 65,
+    "section": "Key caps",
+    "line": 949,
+    "markdown": "Press [[Ctrl]] + [[Shift]] + [[P]] to open the palette.\n",
+    "html": "<p>Press <kbd class=\"hue-kbd\">Ctrl</kbd> + <kbd class=\"hue-kbd\">Shift</kbd> + <kbd class=\"hue-kbd\">P</kbd> to open the palette.</p>\n"
+  },
+  {
+    "example": 66,
+    "file": "spec/spec.md",
+    "number": 66,
+    "section": "Key caps",
+    "line": 957,
+    "markdown": "Use [[Cmd+Shift+P]] or [[Alt+F4]] or [[Ctrl++]].\n",
+    "html": "<p>Use <kbd class=\"hue-kbd\"><kbd class=\"hue-key\">Cmd</kbd>+<kbd class=\"hue-key\">Shift</kbd>+<kbd class=\"hue-key\">P</kbd></kbd> or <kbd class=\"hue-kbd\"><kbd class=\"hue-key\">Alt</kbd>+<kbd class=\"hue-key\">F4</kbd></kbd> or <kbd class=\"hue-kbd\"><kbd class=\"hue-key\">Ctrl</kbd>+<kbd class=\"hue-key\">+</kbd></kbd>.</p>\n"
+  },
+  {
+    "example": 67,
+    "file": "spec/spec.md",
+    "number": 67,
+    "section": "Key caps",
+    "line": 965,
+    "markdown": "Hit [[Esc]], [[Enter]], [[Tab]], [[F5]], or [[?]].\n",
+    "html": "<p>Hit <kbd class=\"hue-kbd\">Esc</kbd>, <kbd class=\"hue-kbd\">Enter</kbd>, <kbd class=\"hue-kbd\">Tab</kbd>, <kbd class=\"hue-kbd\">F5</kbd>, or <kbd class=\"hue-kbd\">?</kbd>.</p>\n"
+  },
+  {
+    "example": 68,
+    "file": "spec/spec.md",
+    "number": 68,
+    "section": "Key caps",
+    "line": 973,
+    "markdown": "See [[Project Roadmap]] and [[internal_doc]] for details.\n",
+    "html": "<p>See [[Project Roadmap]] and [[internal_doc]] for details.</p>\n"
+  },
+  {
+    "example": 69,
+    "file": "spec/spec.md",
+    "number": 69,
+    "section": "Key caps",
+    "line": 981,
+    "markdown": "Matrix value `a[[0]]` or [[0]] or [[a]] or [[1, 2]].\n",
+    "html": "<p>Matrix value <code>a[[0]]</code> or [[0]] or [[a]] or [[1, 2]].</p>\n"
+  },
+  {
+    "example": 70,
+    "file": "spec/spec.md",
+    "number": 70,
+    "section": "Key caps",
+    "line": 989,
+    "markdown": "Literal \\[[Ctrl]] keycap.\n",
+    "html": "<p>Literal [[Ctrl]] keycap.</p>\n"
+  },
+  {
+    "example": 71,
+    "file": "spec/spec.md",
+    "number": 71,
+    "section": "Progress bars",
+    "line": 1013,
+    "markdown": "Done: [==========] 100%\nActive: [======....] 60%\nWarmup: [===.......] 30%\nLow: [=.........] 10%\n",
+    "html": "<p>Done: <span class=\"hue-progress hue-progress-green\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"100\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:100%\"></span></span><span class=\"hue-progress-label\">100%</span></span>\nActive: <span class=\"hue-progress hue-progress-blue\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"60\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:60%\"></span></span><span class=\"hue-progress-label\">60%</span></span>\nWarmup: <span class=\"hue-progress hue-progress-orange\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"30\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:30%\"></span></span><span class=\"hue-progress-label\">30%</span></span>\nLow: <span class=\"hue-progress hue-progress-red\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"10\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:10%\"></span></span><span class=\"hue-progress-label\">10%</span></span></p>\n"
+  },
+  {
+    "example": 72,
+    "file": "spec/spec.md",
+    "number": 72,
+    "section": "Progress bars",
+    "line": 1027,
+    "markdown": "Queued: [..........] 0%\n",
+    "html": "<p>Queued: <span class=\"hue-progress hue-progress-red\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"0\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:0%\"></span></span><span class=\"hue-progress-label\">0%</span></span></p>\n"
+  },
+  {
+    "example": 73,
+    "file": "spec/spec.md",
+    "number": 73,
+    "section": "Progress bars",
+    "line": 1035,
+    "markdown": "Build: [####----] 50%\n",
+    "html": "<p>Build: <span class=\"hue-progress hue-progress-blue\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"50\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:50%\"></span></span><span class=\"hue-progress-label\">50%</span></span></p>\n"
+  },
+  {
+    "example": 74,
+    "file": "spec/spec.md",
+    "number": 74,
+    "section": "Progress bars",
+    "line": 1043,
+    "markdown": "Not a bar: [====] and [==] 50% and [====] 150%.\n",
+    "html": "<p>Not a bar: [====] and [==] 50% and [====] 150%.</p>\n"
+  },
+  {
+    "example": 75,
+    "file": "spec/spec.md",
+    "number": 75,
+    "section": "Tasks",
+    "line": 1070,
+    "markdown": "- [ ] Write parser tests\n- [-] Implement split boxes\n- [!] Fix regression bug\n- [?] Confirm keycap list\n- [x] Ship ACC suite\n",
+    "html": "<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-todo\"><span class=\"hue-task-box hue-task-box-todo\" role=\"img\" aria-label=\"Todo\">&#9744;</span> Write parser tests</li>\n<li class=\"hue-task hue-task-progress\"><span class=\"hue-task-box hue-task-box-progress\" role=\"img\" aria-label=\"In progress\">&#9680;</span> Implement split boxes</li>\n<li class=\"hue-task hue-task-blocked\"><span class=\"hue-task-box hue-task-box-blocked\" role=\"img\" aria-label=\"Blocked\">!</span> Fix regression bug</li>\n<li class=\"hue-task hue-task-question\"><span class=\"hue-task-box hue-task-box-question\" role=\"img\" aria-label=\"Question\">?</span> Confirm keycap list</li>\n<li class=\"hue-task hue-task-done\"><span class=\"hue-task-box hue-task-box-done\" role=\"img\" aria-label=\"Done\">&#10003;</span> Ship ACC suite</li>\n</ul>\n"
+  },
+  {
+    "example": 76,
+    "file": "spec/spec.md",
+    "number": 76,
+    "section": "Tasks",
+    "line": 1088,
+    "markdown": "1. [X] First milestone\n",
+    "html": "<ol class=\"hue-task-list\">\n<li class=\"hue-task hue-task-done\"><span class=\"hue-task-box hue-task-box-done\" role=\"img\" aria-label=\"Done\">&#10003;</span> First milestone</li>\n</ol>\n"
+  },
+  {
+    "example": 77,
+    "file": "spec/spec.md",
+    "number": 77,
+    "section": "Tasks",
+    "line": 1098,
+    "markdown": "- [!] Resolve {red: critical} **build** error\n",
+    "html": "<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-blocked\"><span class=\"hue-task-box hue-task-box-blocked\" role=\"img\" aria-label=\"Blocked\">!</span> Resolve <span class=\"hue hue-red\">critical</span> <strong>build</strong> error</li>\n</ul>\n"
+  },
+  {
+    "example": 78,
+    "file": "spec/spec.md",
+    "number": 78,
+    "section": "Tasks",
+    "line": 1108,
+    "markdown": "- [a] Not a task state\n- [x]No space after bracket\n",
+    "html": "<ul>\n<li>[a] Not a task state</li>\n<li>[x]No space after bracket</li>\n</ul>\n"
+  },
+  {
+    "example": 79,
+    "file": "spec/spec.md",
+    "number": 79,
+    "section": "Tasks",
+    "line": 1120,
+    "markdown": "- [x] linked item\n\n[x]: /done\n",
+    "html": "<ul>\n<li><a href=\"/done\">x</a> linked item</li>\n</ul>\n"
+  },
+  {
+    "example": 80,
+    "file": "spec/spec.md",
+    "number": 80,
+    "section": "Side-by-side boxes",
+    "line": 1144,
+    "markdown": "+-- ok Good practice          +-- warn Bad practice\n| Return early on error.      | Deeply nest conditionals.\n| Keep state immutable.       | Mutate shared globals.\n+--                           +--\n",
+    "html": "<div class=\"hue-columns hue-columns-2\">\n<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Good practice\">\n<div class=\"hue-box-title\">Good practice</div>\n<p>Return early on error.\nKeep state immutable.</p>\n</div>\n<div class=\"hue-box hue-box-orange\" role=\"note\" aria-label=\"Bad practice\">\n<div class=\"hue-box-title\">Bad practice</div>\n<p>Deeply nest conditionals.\nMutate shared globals.</p>\n</div>\n</div>\n"
+  },
+  {
+    "example": 81,
+    "file": "spec/spec.md",
+    "number": 81,
+    "section": "Side-by-side boxes",
+    "line": 1166,
+    "markdown": "┌─ blue Client ─────┐  ┌─ purple Server ───┐\n│ Sends **JSON**    │  │ Validates schema  │\n└───────────────────┘  └───────────────────┘\n",
+    "html": "<div class=\"hue-columns hue-columns-2\">\n<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Client\">\n<div class=\"hue-box-title\">Client</div>\n<p>Sends <strong>JSON</strong></p>\n</div>\n<div class=\"hue-box hue-box-purple\" role=\"note\" aria-label=\"Server\">\n<div class=\"hue-box-title\">Server</div>\n<p>Validates schema</p>\n</div>\n</div>\n"
+  },
+  {
+    "example": 82,
+    "file": "spec/spec.md",
+    "number": 82,
+    "section": "Side-by-side boxes",
+    "line": 1185,
+    "markdown": "+-- info Plan    +-- warn Build   +-- ok Ship\n| Draft spec     | Run tests      | Tag release\n+--              +--              +--\n",
+    "html": "<div class=\"hue-columns hue-columns-3\">\n<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Plan\">\n<div class=\"hue-box-title\">Plan</div>\n<p>Draft spec</p>\n</div>\n<div class=\"hue-box hue-box-orange\" role=\"note\" aria-label=\"Build\">\n<div class=\"hue-box-title\">Build</div>\n<p>Run tests</p>\n</div>\n<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Ship\">\n<div class=\"hue-box-title\">Ship</div>\n<p>Tag release</p>\n</div>\n</div>\n"
+  },
+  {
+    "example": 83,
+    "file": "spec/spec.md",
+    "number": 83,
+    "section": "Side-by-side boxes",
+    "line": 1208,
+    "markdown": "+-- ok Short     +-- info Longer\n| One line       | First line\n+--              | Second line\n                 +--\n",
+    "html": "<div class=\"hue-columns hue-columns-2\">\n<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Short\">\n<div class=\"hue-box-title\">Short</div>\n<p>One line</p>\n</div>\n<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Longer\">\n<div class=\"hue-box-title\">Longer</div>\n<p>First line\nSecond line</p>\n</div>\n</div>\n"
+  },
+  {
+    "example": 84,
+    "file": "spec/spec.md",
+    "number": 84,
+    "section": "Combining constructs",
+    "line": 1232,
+    "markdown": "+-- info Keyboard & Progress\n| Press [[Ctrl+K]] to run:\n| [========..] 80%\n| - [x] {+: Ready}\n+--\n",
+    "html": "<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Keyboard &amp; Progress\">\n<div class=\"hue-box-title\">Keyboard &amp; Progress</div>\n<p>Press <kbd class=\"hue-kbd\"><kbd class=\"hue-key\">Ctrl</kbd>+<kbd class=\"hue-key\">K</kbd></kbd> to run:\n<span class=\"hue-progress hue-progress-blue\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"80\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:80%\"></span></span><span class=\"hue-progress-label\">80%</span></span></p>\n<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-done\"><span class=\"hue-task-box hue-task-box-done\" role=\"img\" aria-label=\"Done\">&#10003;</span> <ins class=\"hue hue-diff-add\">Ready</ins></li>\n</ul>\n</div>\n"
+  },
+  {
+    "example": 85,
+    "file": "spec/spec.md",
+    "number": 85,
+    "section": "Combining constructs",
+    "line": 1251,
+    "markdown": "```hue\n- [-] {+: Deploying} with [[Ctrl+Enter]]\n```\n",
+    "html": "<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-progress\"><span class=\"hue-task-box hue-task-box-progress\" role=\"img\" aria-label=\"In progress\">&#9680;</span> <ins class=\"hue hue-diff-add\">Deploying</ins> with <kbd class=\"hue-kbd\"><kbd class=\"hue-key\">Ctrl</kbd>+<kbd class=\"hue-key\">Enter</kbd></kbd></li>\n</ul>\n"
+  },
+  {
+    "example": 86,
+    "file": "spec/spec.md",
+    "number": 86,
+    "section": "Combining constructs",
+    "line": 1263,
+    "markdown": "```txt\n- [!] [[Ctrl+C]] {+: raw} [=====.....] 50%\n```\n",
+    "html": "<pre><code class=\"language-txt\">- [!] [[Ctrl+C]] {+: raw} [=====.....] 50%\n</code></pre>\n"
+  },
+  {
+    "example": 87,
+    "file": "spec/spec.md",
+    "number": 87,
+    "section": "Combining constructs",
+    "line": 1274,
+    "markdown": "Code: `[[Ctrl]]`, `{+: add}`, `[====....] 60%`.\n",
+    "html": "<p>Code: <code>[[Ctrl]]</code>, <code>{+: add}</code>, <code>[====....] 60%</code>.</p>\n"
+  },
+  {
+    "example": 88,
+    "file": "spec/spec.md",
+    "number": 88,
+    "section": "Combining constructs",
+    "line": 1282,
+    "markdown": "[Press [[Enter]] to {+: continue}](/start)\n",
+    "html": "<p><a href=\"/start\">Press <kbd class=\"hue-kbd\">Enter</kbd> to <ins class=\"hue hue-diff-add\">continue</ins></a></p>\n"
+  },
+  {
+    "example": 89,
+    "file": "spec/spec.md",
+    "number": 89,
+    "section": "Combining constructs",
+    "line": 1290,
+    "markdown": "+-- ! Before              +-- ok After\n| - [!] {-: Slow regex}   | - [x] {+: Linear scan}\n+--                       +--\n",
+    "html": "<div class=\"hue-columns hue-columns-2\">\n<div class=\"hue-box hue-box-red\" role=\"note\" aria-label=\"Before\">\n<div class=\"hue-box-title\">Before</div>\n<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-blocked\"><span class=\"hue-task-box hue-task-box-blocked\" role=\"img\" aria-label=\"Blocked\">!</span> <del class=\"hue hue-diff-del\">Slow regex</del></li>\n</ul>\n</div>\n<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"After\">\n<div class=\"hue-box-title\">After</div>\n<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-done\"><span class=\"hue-task-box hue-task-box-done\" role=\"img\" aria-label=\"Done\">&#10003;</span> <ins class=\"hue hue-diff-add\">Linear scan</ins></li>\n</ul>\n</div>\n</div>\n"
+  },
+  {
+    "example": 90,
+    "file": "spec/spec.md",
+    "number": 90,
+    "section": "Combining constructs",
+    "line": 1313,
+    "markdown": "+-- info Release   Notes\n| Single column box.\n+--\n",
+    "html": "<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Release Notes\">\n<div class=\"hue-box-title\">Release Notes</div>\n<p>Single column box.</p>\n</div>\n"
+  },
+  {
+    "example": 91,
+    "file": "spec/acc/ACC.md",
+    "number": 1,
+    "section": "Examples",
+    "line": 40,
+    "markdown": "- [ ] Write parser tests\n- [-] Implement split boxes\n- [!] Fix regression bug\n- [?] Confirm keycap list\n- [x] Ship ACC suite\n",
+    "html": "<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-todo\"><span class=\"hue-task-box hue-task-box-todo\" role=\"img\" aria-label=\"Todo\">&#9744;</span> Write parser tests</li>\n<li class=\"hue-task hue-task-progress\"><span class=\"hue-task-box hue-task-box-progress\" role=\"img\" aria-label=\"In progress\">&#9680;</span> Implement split boxes</li>\n<li class=\"hue-task hue-task-blocked\"><span class=\"hue-task-box hue-task-box-blocked\" role=\"img\" aria-label=\"Blocked\">!</span> Fix regression bug</li>\n<li class=\"hue-task hue-task-question\"><span class=\"hue-task-box hue-task-box-question\" role=\"img\" aria-label=\"Question\">?</span> Confirm keycap list</li>\n<li class=\"hue-task hue-task-done\"><span class=\"hue-task-box hue-task-box-done\" role=\"img\" aria-label=\"Done\">&#10003;</span> Ship ACC suite</li>\n</ul>\n"
+  },
+  {
+    "example": 92,
+    "file": "spec/acc/ACC.md",
+    "number": 2,
+    "section": "Examples",
+    "line": 58,
+    "markdown": "1. [X] First milestone\n",
+    "html": "<ol class=\"hue-task-list\">\n<li class=\"hue-task hue-task-done\"><span class=\"hue-task-box hue-task-box-done\" role=\"img\" aria-label=\"Done\">&#10003;</span> First milestone</li>\n</ol>\n"
+  },
+  {
+    "example": 93,
+    "file": "spec/acc/ACC.md",
+    "number": 3,
+    "section": "Examples",
+    "line": 68,
+    "markdown": "- [!] Resolve {red: critical} **build** error\n",
+    "html": "<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-blocked\"><span class=\"hue-task-box hue-task-box-blocked\" role=\"img\" aria-label=\"Blocked\">!</span> Resolve <span class=\"hue hue-red\">critical</span> <strong>build</strong> error</li>\n</ul>\n"
+  },
+  {
+    "example": 94,
+    "file": "spec/acc/ACC.md",
+    "number": 4,
+    "section": "Examples",
+    "line": 78,
+    "markdown": "- [a] Not a task state\n- [x]No space after bracket\n",
+    "html": "<ul>\n<li>[a] Not a task state</li>\n<li>[x]No space after bracket</li>\n</ul>\n"
+  },
+  {
+    "example": 95,
+    "file": "spec/acc/ACC.md",
+    "number": 5,
+    "section": "Examples",
+    "line": 90,
+    "markdown": "- [x] linked item\n\n[x]: /done\n",
+    "html": "<ul>\n<li><a href=\"/done\">x</a> linked item</li>\n</ul>\n"
+  },
+  {
+    "example": 96,
+    "file": "spec/acc/ACC.md",
+    "number": 6,
+    "section": "Examples",
+    "line": 115,
+    "markdown": "+-- ok Good practice          +-- warn Bad practice\n| Return early on error.      | Deeply nest conditionals.\n| Keep state immutable.       | Mutate shared globals.\n+--                           +--\n",
+    "html": "<div class=\"hue-columns hue-columns-2\">\n<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Good practice\">\n<div class=\"hue-box-title\">Good practice</div>\n<p>Return early on error.\nKeep state immutable.</p>\n</div>\n<div class=\"hue-box hue-box-orange\" role=\"note\" aria-label=\"Bad practice\">\n<div class=\"hue-box-title\">Bad practice</div>\n<p>Deeply nest conditionals.\nMutate shared globals.</p>\n</div>\n</div>\n"
+  },
+  {
+    "example": 97,
+    "file": "spec/acc/ACC.md",
+    "number": 7,
+    "section": "Examples",
+    "line": 137,
+    "markdown": "┌─ blue Client ─────┐  ┌─ purple Server ───┐\n│ Sends **JSON**    │  │ Validates schema  │\n└───────────────────┘  └───────────────────┘\n",
+    "html": "<div class=\"hue-columns hue-columns-2\">\n<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Client\">\n<div class=\"hue-box-title\">Client</div>\n<p>Sends <strong>JSON</strong></p>\n</div>\n<div class=\"hue-box hue-box-purple\" role=\"note\" aria-label=\"Server\">\n<div class=\"hue-box-title\">Server</div>\n<p>Validates schema</p>\n</div>\n</div>\n"
+  },
+  {
+    "example": 98,
+    "file": "spec/acc/ACC.md",
+    "number": 8,
+    "section": "Examples",
+    "line": 156,
+    "markdown": "+-- info Plan    +-- warn Build   +-- ok Ship\n| Draft spec     | Run tests      | Tag release\n+--              +--              +--\n",
+    "html": "<div class=\"hue-columns hue-columns-3\">\n<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Plan\">\n<div class=\"hue-box-title\">Plan</div>\n<p>Draft spec</p>\n</div>\n<div class=\"hue-box hue-box-orange\" role=\"note\" aria-label=\"Build\">\n<div class=\"hue-box-title\">Build</div>\n<p>Run tests</p>\n</div>\n<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Ship\">\n<div class=\"hue-box-title\">Ship</div>\n<p>Tag release</p>\n</div>\n</div>\n"
+  },
+  {
+    "example": 99,
+    "file": "spec/acc/ACC.md",
+    "number": 9,
+    "section": "Examples",
+    "line": 179,
+    "markdown": "+-- ok Short     +-- info Longer\n| One line       | First line\n+--              | Second line\n                 +--\n",
+    "html": "<div class=\"hue-columns hue-columns-2\">\n<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"Short\">\n<div class=\"hue-box-title\">Short</div>\n<p>One line</p>\n</div>\n<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Longer\">\n<div class=\"hue-box-title\">Longer</div>\n<p>First line\nSecond line</p>\n</div>\n</div>\n"
+  },
+  {
+    "example": 100,
+    "file": "spec/acc/ACC.md",
+    "number": 10,
+    "section": "Examples",
+    "line": 216,
+    "markdown": "Press [[Ctrl]] + [[Shift]] + [[P]] to open the palette.\n",
+    "html": "<p>Press <kbd class=\"hue-kbd\">Ctrl</kbd> + <kbd class=\"hue-kbd\">Shift</kbd> + <kbd class=\"hue-kbd\">P</kbd> to open the palette.</p>\n"
+  },
+  {
+    "example": 101,
+    "file": "spec/acc/ACC.md",
+    "number": 11,
+    "section": "Examples",
+    "line": 224,
+    "markdown": "Use [[Cmd+Shift+P]] or [[Alt+F4]] or [[Ctrl++]].\n",
+    "html": "<p>Use <kbd class=\"hue-kbd\"><kbd class=\"hue-key\">Cmd</kbd>+<kbd class=\"hue-key\">Shift</kbd>+<kbd class=\"hue-key\">P</kbd></kbd> or <kbd class=\"hue-kbd\"><kbd class=\"hue-key\">Alt</kbd>+<kbd class=\"hue-key\">F4</kbd></kbd> or <kbd class=\"hue-kbd\"><kbd class=\"hue-key\">Ctrl</kbd>+<kbd class=\"hue-key\">+</kbd></kbd>.</p>\n"
+  },
+  {
+    "example": 102,
+    "file": "spec/acc/ACC.md",
+    "number": 12,
+    "section": "Examples",
+    "line": 232,
+    "markdown": "Hit [[Esc]], [[Enter]], [[Tab]], [[F5]], or [[?]].\n",
+    "html": "<p>Hit <kbd class=\"hue-kbd\">Esc</kbd>, <kbd class=\"hue-kbd\">Enter</kbd>, <kbd class=\"hue-kbd\">Tab</kbd>, <kbd class=\"hue-kbd\">F5</kbd>, or <kbd class=\"hue-kbd\">?</kbd>.</p>\n"
+  },
+  {
+    "example": 103,
+    "file": "spec/acc/ACC.md",
+    "number": 13,
+    "section": "Examples",
+    "line": 240,
+    "markdown": "See [[Project Roadmap]] and [[internal_doc]] for details.\n",
+    "html": "<p>See [[Project Roadmap]] and [[internal_doc]] for details.</p>\n"
+  },
+  {
+    "example": 104,
+    "file": "spec/acc/ACC.md",
+    "number": 14,
+    "section": "Examples",
+    "line": 248,
+    "markdown": "Matrix value `a[[0]]` or [[0]] or [[a]] or [[1, 2]].\n",
+    "html": "<p>Matrix value <code>a[[0]]</code> or [[0]] or [[a]] or [[1, 2]].</p>\n"
+  },
+  {
+    "example": 105,
+    "file": "spec/acc/ACC.md",
+    "number": 15,
+    "section": "Examples",
+    "line": 256,
+    "markdown": "Literal \\[[Ctrl]] keycap.\n",
+    "html": "<p>Literal [[Ctrl]] keycap.</p>\n"
+  },
+  {
+    "example": 106,
+    "file": "spec/acc/ACC.md",
+    "number": 16,
+    "section": "Examples",
+    "line": 281,
+    "markdown": "Done: [==========] 100%\nActive: [======....] 60%\nWarmup: [===.......] 30%\nLow: [=.........] 10%\n",
+    "html": "<p>Done: <span class=\"hue-progress hue-progress-green\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"100\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:100%\"></span></span><span class=\"hue-progress-label\">100%</span></span>\nActive: <span class=\"hue-progress hue-progress-blue\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"60\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:60%\"></span></span><span class=\"hue-progress-label\">60%</span></span>\nWarmup: <span class=\"hue-progress hue-progress-orange\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"30\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:30%\"></span></span><span class=\"hue-progress-label\">30%</span></span>\nLow: <span class=\"hue-progress hue-progress-red\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"10\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:10%\"></span></span><span class=\"hue-progress-label\">10%</span></span></p>\n"
+  },
+  {
+    "example": 107,
+    "file": "spec/acc/ACC.md",
+    "number": 17,
+    "section": "Examples",
+    "line": 295,
+    "markdown": "Queued: [..........] 0%\n",
+    "html": "<p>Queued: <span class=\"hue-progress hue-progress-red\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"0\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:0%\"></span></span><span class=\"hue-progress-label\">0%</span></span></p>\n"
+  },
+  {
+    "example": 108,
+    "file": "spec/acc/ACC.md",
+    "number": 18,
+    "section": "Examples",
+    "line": 303,
+    "markdown": "Build: [####----] 50%\n",
+    "html": "<p>Build: <span class=\"hue-progress hue-progress-blue\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"50\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:50%\"></span></span><span class=\"hue-progress-label\">50%</span></span></p>\n"
+  },
+  {
+    "example": 109,
+    "file": "spec/acc/ACC.md",
+    "number": 19,
+    "section": "Examples",
+    "line": 311,
+    "markdown": "Not a bar: [====] and [==] 50% and [====] 150%.\n",
+    "html": "<p>Not a bar: [====] and [==] 50% and [====] 150%.</p>\n"
+  },
+  {
+    "example": 110,
+    "file": "spec/acc/ACC.md",
+    "number": 20,
+    "section": "Examples",
+    "line": 330,
+    "markdown": "v0.2: {+: Added slide mode}, {-: Removed legacy flag}.\n",
+    "html": "<p>v0.2: <ins class=\"hue hue-diff-add\">Added slide mode</ins>, <del class=\"hue hue-diff-del\">Removed legacy flag</del>.</p>\n"
+  },
+  {
+    "example": 111,
+    "file": "spec/acc/ACC.md",
+    "number": 21,
+    "section": "Examples",
+    "line": 338,
+    "markdown": "{+: Enable **fast** `O(n)` scanning} and {-: drop *slow* path}.\n",
+    "html": "<p><ins class=\"hue hue-diff-add\">Enable <strong>fast</strong> <code>O(n)</code> scanning</ins> and <del class=\"hue hue-diff-del\">drop <em>slow</em> path</del>.</p>\n"
+  },
+  {
+    "example": 112,
+    "file": "spec/acc/ACC.md",
+    "number": 22,
+    "section": "Examples",
+    "line": 346,
+    "markdown": "{+: Added `fn() { return 1 }` helper}\n",
+    "html": "<p><ins class=\"hue hue-diff-add\">Added <code>fn() { return 1 }</code> helper</ins></p>\n"
+  },
+  {
+    "example": 113,
+    "file": "spec/acc/ACC.md",
+    "number": 23,
+    "section": "Examples",
+    "line": 354,
+    "markdown": "\\{+: literal} and {+:} and {-: unclosed\n",
+    "html": "<p>{+: literal} and {+:} and {-: unclosed</p>\n"
+  },
+  {
+    "example": 114,
+    "file": "spec/acc/ACC.md",
+    "number": 24,
+    "section": "Composed Features & Interactions",
+    "line": 402,
+    "markdown": "+-- info Keyboard & Progress\n| Press [[Ctrl+K]] to run:\n| [========..] 80%\n| - [x] {+: Ready}\n+--\n",
+    "html": "<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Keyboard &amp; Progress\">\n<div class=\"hue-box-title\">Keyboard &amp; Progress</div>\n<p>Press <kbd class=\"hue-kbd\"><kbd class=\"hue-key\">Ctrl</kbd>+<kbd class=\"hue-key\">K</kbd></kbd> to run:\n<span class=\"hue-progress hue-progress-blue\" role=\"progressbar\" aria-label=\"Progress\" aria-valuenow=\"80\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span class=\"hue-progress-track\" aria-hidden=\"true\"><span class=\"hue-progress-fill\" style=\"width:80%\"></span></span><span class=\"hue-progress-label\">80%</span></span></p>\n<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-done\"><span class=\"hue-task-box hue-task-box-done\" role=\"img\" aria-label=\"Done\">&#10003;</span> <ins class=\"hue hue-diff-add\">Ready</ins></li>\n</ul>\n</div>\n"
+  },
+  {
+    "example": 115,
+    "file": "spec/acc/ACC.md",
+    "number": 25,
+    "section": "Composed Features & Interactions",
+    "line": 421,
+    "markdown": "```hue\n- [-] {+: Deploying} with [[Ctrl+Enter]]\n```\n",
+    "html": "<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-progress\"><span class=\"hue-task-box hue-task-box-progress\" role=\"img\" aria-label=\"In progress\">&#9680;</span> <ins class=\"hue hue-diff-add\">Deploying</ins> with <kbd class=\"hue-kbd\"><kbd class=\"hue-key\">Ctrl</kbd>+<kbd class=\"hue-key\">Enter</kbd></kbd></li>\n</ul>\n"
+  },
+  {
+    "example": 116,
+    "file": "spec/acc/ACC.md",
+    "number": 26,
+    "section": "Composed Features & Interactions",
+    "line": 433,
+    "markdown": "```txt\n- [!] [[Ctrl+C]] {+: raw} [=====.....] 50%\n```\n",
+    "html": "<pre><code class=\"language-txt\">- [!] [[Ctrl+C]] {+: raw} [=====.....] 50%\n</code></pre>\n"
+  },
+  {
+    "example": 117,
+    "file": "spec/acc/ACC.md",
+    "number": 27,
+    "section": "Composed Features & Interactions",
+    "line": 444,
+    "markdown": "Code: `[[Ctrl]]`, `{+: add}`, `[====....] 60%`.\n",
+    "html": "<p>Code: <code>[[Ctrl]]</code>, <code>{+: add}</code>, <code>[====....] 60%</code>.</p>\n"
+  },
+  {
+    "example": 118,
+    "file": "spec/acc/ACC.md",
+    "number": 28,
+    "section": "Composed Features & Interactions",
+    "line": 452,
+    "markdown": "[Press [[Enter]] to {+: continue}](/start)\n",
+    "html": "<p><a href=\"/start\">Press <kbd class=\"hue-kbd\">Enter</kbd> to <ins class=\"hue hue-diff-add\">continue</ins></a></p>\n"
+  },
+  {
+    "example": 119,
+    "file": "spec/acc/ACC.md",
+    "number": 29,
+    "section": "Composed Features & Interactions",
+    "line": 460,
+    "markdown": "+-- ! Before              +-- ok After\n| - [!] {-: Slow regex}   | - [x] {+: Linear scan}\n+--                       +--\n",
+    "html": "<div class=\"hue-columns hue-columns-2\">\n<div class=\"hue-box hue-box-red\" role=\"note\" aria-label=\"Before\">\n<div class=\"hue-box-title\">Before</div>\n<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-blocked\"><span class=\"hue-task-box hue-task-box-blocked\" role=\"img\" aria-label=\"Blocked\">!</span> <del class=\"hue hue-diff-del\">Slow regex</del></li>\n</ul>\n</div>\n<div class=\"hue-box hue-box-green\" role=\"note\" aria-label=\"After\">\n<div class=\"hue-box-title\">After</div>\n<ul class=\"hue-task-list\">\n<li class=\"hue-task hue-task-done\"><span class=\"hue-task-box hue-task-box-done\" role=\"img\" aria-label=\"Done\">&#10003;</span> <ins class=\"hue hue-diff-add\">Linear scan</ins></li>\n</ul>\n</div>\n</div>\n"
+  },
+  {
+    "example": 120,
+    "file": "spec/acc/ACC.md",
+    "number": 30,
+    "section": "Composed Features & Interactions",
+    "line": 483,
+    "markdown": "+-- info Release   Notes\n| Single column box.\n+--\n",
+    "html": "<div class=\"hue-box hue-box-blue\" role=\"note\" aria-label=\"Release Notes\">\n<div class=\"hue-box-title\">Release Notes</div>\n<p>Single column box.</p>\n</div>\n"
+  }
+]

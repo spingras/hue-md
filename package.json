@@ -37,6 +37,7 @@
   ],
   "scripts": {
     "test": "node --test \"test/**/*.test.js\" \"packages/md-hue/test/**/*.test.js\" \"packages/vscode-hue/test/**/*.test.js\" \"packages/github-hue/test/**/*.test.js\" \"packages/obsidian-hue/test/**/*.test.js\" \"packages/nvim-hue/test/**/*.test.js\"",
+    "build:spec": "node spec/parse-spec.js && node spec/build-tokens.js",
     "build:css": "node scripts/build-css.js",
     "demo": "node scripts/build-hero.js && node scripts/generate-readme-assets.js && node scripts/render-demo.js",
     "build:screenshots": "node scripts/build-screenshots.js",
@@ -64,6 +65,8 @@
   "devDependencies": {
     "esbuild": "0.24.2",
     "fengari": "0.1.4",
-    "jsdom": "25.0.1"
+    "jsdom": "25.0.1",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.0"
   }
 }
