@@ -51,6 +51,8 @@ The Action only overwrites a `.md` file that it generated itself. A hand-written
 
 Copy [`hooks/pre-commit`](hooks/pre-commit) to `.git/hooks/pre-commit` in your repository. On macOS and Linux, make it executable with `chmod +x .git/hooks/pre-commit`. The hook needs Node.js (it runs `npx hue-md`).
 
+If you have a clone of this repository, you can instead run `hooks/install-hooks.sh` (or `hooks/install-hooks.ps1` on Windows) from inside your repository. It uses the hooks folder that git uses, also when `core.hooksPath` is set. It does not replace a `pre-commit` hook that is not the Hue hook.
+
 When you commit a `.hue.md` file, the hook writes and stages its `.md` copy. Like the Action, it only overwrites a `.md` file that it generated.
 
 ## Browser extension and userscript
