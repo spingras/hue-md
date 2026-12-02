@@ -1,25 +1,16 @@
 # `hue-md.nvim`: Hue MD for Neovim
 
-Neovim Lua plugin for [Hue Markdown](https://spingras.github.io/hue-md/) v0.2 in `.hue.md` and `.md` buffers:
+A Lua plugin for [Hue Markdown](https://spingras.github.io/hue-md/) in `.hue.md` and `.md` buffers:
 
-- Highlights, with the Hue palette for `background=light` and `background=dark`:
-  - colored spans `{ok: passing}`, `{bg-yellow: key phrase}`, `{blue bg-gray: both}`, hex `{#c0ffee: text}`; the `{spec:` and `}` markup is dimmed
-  - diff spans `{+: added}` (green) and `{-: removed}` (red, struck through)
-  - key caps `[[Ctrl+Shift+V]]`
-  - progress bars `[========..] 80%`, colored by percentage
-  - task markers `[ ]` `[x]` `[-]` `[!]` `[?]`
-  - box borders, side bars and titles in the box color (`+-- info Title` … `+--`), also side-by-side boxes and boxes inside boxes
-  - ` ```hue ` fences; other code blocks and inline code are left alone
-- `<Enter>` inside a box continues the `| ` side; `<Enter>` on an empty `| ` line closes the box with `+--`.
-- `:HueBox [info|ok|note|warn|!|split]` inserts a box (tab completion).
-
-The rules are those of the Hue parser (`src/core.js`), in Lua: `lua/hue-md/parse.lua`. `test/nvim.test.js` (run by `npm test` at the repo root) checks the palette and key names against `src/palette.js` and `src/core.js`, and the highlights on `demo/demo.hue.md`. It runs the Lua in fengari (Lua 5.3 in JavaScript) with a stand-in for the Neovim API, not in Neovim itself; the manual check below covers that.
+- Colors spans, diff spans, key caps, progress bars, task markers, box borders and ` ```hue ` fences, with the Hue palette for `background=light` and `background=dark`. Other code stays plain.
+- `<Enter>` inside a box starts the next line with `| `. `<Enter>` on an empty `| ` line closes the box.
+- `:HueBox [info|ok|note|warn|!|split]` inserts a box.
 
 ## Install
 
-Extract `hue-md-nvim.zip` to `~/.config/nvim/pack/hue-md/start/hue-md.nvim` (Windows: `%LOCALAPPDATA%\nvim\pack\hue-md\start\hue-md.nvim`). It loads by itself, with no config.
+Extract [`hue-md-nvim.zip`](https://github.com/spingras/hue-md/releases/latest/download/hue-md-nvim.zip) to `~/.config/nvim/pack/hue-md/start/hue-md.nvim` (Windows: `%LOCALAPPDATA%\nvim\pack\hue-md\start\hue-md.nvim`). It loads by itself.
 
-Or with `lazy.nvim`, from this repository:
+With `lazy.nvim`:
 
 ```lua
 {
@@ -31,9 +22,13 @@ Or with `lazy.nvim`, from this repository:
 }
 ```
 
+## Development
+
+`lua/hue-md/parse.lua` follows the rules of the Hue parser (`src/core.js`). `npm test` at the repo root runs it in fengari (Lua in JavaScript) with a stand-in for the Neovim API. The manual check below covers real Neovim.
+
 ## Manual check
 
-1. Install the plugin (above). For a quick try without touching your config, from the repo root:
+1. From the repo root, start Neovim without your config:
 
    ```bash
    nvim --clean --cmd "set rtp^=packages/nvim-hue" --cmd "runtime plugin/hue-md.lua" demo/demo.hue.md

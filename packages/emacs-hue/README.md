@@ -1,59 +1,44 @@
-# Hue Markdown for Emacs & Android Emacs (`hue-markdown-mode.el`)
+# Hue MD for Emacs (`hue-markdown-mode.el`)
 
-Single-file, zero-dependency Emacs package (`hue-markdown-mode.el`) for Hue Markdown (`.hue.md`), designed for both **Android Emacs** (native GUI `org.gnu.emacs` on F-Droid / SourceForge and Termux Emacs) and **Desktop Emacs** (Windows, macOS, Linux).
+A minor mode for [Hue Markdown](https://spingras.github.io/hue-md/) in one Emacs Lisp file. It needs no Node.js and no other package, so it also works in Android Emacs (`org.gnu.emacs` and Termux).
 
-## Why It Works Great on Android Emacs
+- Colors Hue spans and drawn boxes in the buffer, with the light or dark Hue palette to match the frame background.
+- Shows a preview in Emacs and converts the buffer to GitHub Markdown.
+- Adds a **Hue** menu, so every command is one tap on a phone.
 
-1. **100% Pure Emacs Lisp (No Node.js or External Binaries Required)**
-   - Live in-buffer coloring of Hue spans (`{ok: passing}`, `{warn: 71%}`, `{!: blocked}`, `{blue bg-gray: ...}`, `{#c0ffee: ...}`) and drawn boxes (`┌──┐`, `╭──╮`, `+--+`).
-   - Pure-Elisp in-Emacs preview (`C-c C-h p`) and GitHub Markdown downgrade (`C-c C-h d`) work inside the Android sandbox without needing Node.js or an external browser.
-   - Automatically adapts between the WCAG AA **light** and **dark** Hue palettes from `src/palette.js` based on your Emacs frame background.
+Support is partial: the mode does not yet do everything that the parser does.
 
-2. **Touch Menu Bar (`Hue`) & Soft-Keyboard Helpers**
-   - Adds a top-level **`Hue`** menu to the Emacs menu bar so you can trigger every action with one tap on Android.
-   - Includes **Wrap Region/Word in Hue Span...** (`C-c C-h s`) and **Wrap Region/Line in Hue Box...** (`C-c C-h x`) so you never have to hunt for `{`, `}`, `┌`, `─`, or `│` on a phone keyboard.
+## Install
 
-## Installation
-
-### 1. Android Emacs (Native GUI App `org.gnu.emacs` or Termux)
-
-Copy `hue-markdown-mode.el` into your Emacs config directory (`~/.emacs.d/lisp/hue-markdown-mode.el` — on Android GUI Emacs, `~` is `/data/data/org.gnu.emacs/files` or `/sdcard/Android/data/org.gnu.emacs/files`, accessible via `C-x C-f ~/.emacs.d/init.el`), then add to `~/.emacs.d/init.el`:
+Get `hue-markdown-mode.el` from `emacs/` in [`hue-md-snippets.zip`](https://github.com/spingras/hue-md/releases/latest/download/hue-md-snippets.zip), or from this folder. Put it in `~/.emacs.d/lisp/`, then add this to `~/.emacs.d/init.el`:
 
 ```elisp
 (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
 (require 'hue-markdown-mode)
-
-;; Automatically enable Hue coloring in all Markdown buffers as well as .hue.md:
 (add-hook 'markdown-mode-hook #'hue-markdown-mode)
 ```
 
-### 2. Desktop Emacs (Windows / macOS / Linux)
-
-Add to your `~/.emacs.d/init.el`:
-
-```elisp
-(add-to-list 'load-path "~/path/to/hue-md/emacs-hue")
-(require 'hue-markdown-mode)
-(add-hook 'markdown-mode-hook #'hue-markdown-mode)
-```
-
-Or with `use-package`:
+With `use-package`:
 
 ```elisp
 (use-package hue-markdown-mode
-  :load-path "~/path/to/hue-md/emacs-hue"
+  :load-path "~/.emacs.d/lisp"
   :mode "\\.hue\\.md\\'"
   :hook (markdown-mode . hue-markdown-mode))
 ```
 
-## Commands & Keybindings (also in the `Hue` Menu Bar)
+On Android GUI Emacs, `~` is `/data/data/org.gnu.emacs/files`.
 
-| Key | Command | Description |
+## Commands
+
+All commands are also in the **Hue** menu.
+
+| Key | Command | Does |
 | :--- | :--- | :--- |
-| `C-c C-h s` | `hue-markdown-insert-span` | Wrap region or word at point in `{spec: ...}` with completion |
-| `C-c C-h x` | `hue-markdown-insert-box` | Draw a padded `┌──┐` / `╭──╮` / `+--+` box around region or current line |
-| `C-c C-h p` | `hue-markdown-preview-buffer` | Open clean in-Emacs preview buffer (`*Hue Preview*`) with delimiters concealed |
-| `C-c C-h c` | `hue-markdown-toggle-conceal` | Toggle hiding `{spec: ` and `}` delimiters in the current buffer |
-| `C-c C-h d` | `hue-markdown-downgrade-buffer` | Convert current buffer to GitHub Markdown (`> [!NOTE]`, `> [!WARNING]`, etc.) |
-| `C-c C-h b` | `hue-markdown-preview-browser` | Render standalone HTML and open in external browser |
-| `C-c C-h r` | `hue-markdown-fontify-buffer` | Force re-scan of Hue overlays |
+| `C-c C-h s` | `hue-markdown-insert-span` | Wraps the region or word in `{spec: ...}` |
+| `C-c C-h x` | `hue-markdown-insert-box` | Draws a box around the region or line |
+| `C-c C-h p` | `hue-markdown-preview-buffer` | Opens a preview in `*Hue Preview*` |
+| `C-c C-h c` | `hue-markdown-toggle-conceal` | Hides or shows the `{spec: ` and `}` markup |
+| `C-c C-h d` | `hue-markdown-downgrade-buffer` | Converts the buffer to GitHub Markdown |
+| `C-c C-h b` | `hue-markdown-preview-browser` | Opens an HTML preview in the browser |
+| `C-c C-h r` | `hue-markdown-fontify-buffer` | Colors the buffer again |

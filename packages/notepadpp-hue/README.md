@@ -1,60 +1,33 @@
-# Hue Markdown for Notepad++ (`hue-md.dll`)
+# Hue MD for Notepad++ (`hue-md.dll`)
 
-Native x64 C++ plugin for Notepad++ providing live Scintilla coloring and HTML preview/downgrade tools for Hue Markdown (`.hue.md`).
+A native x64 plugin that adds [Hue Markdown](https://spingras.github.io/hue-md/) to Notepad++:
 
-## Features
+- **Live preview** (`Ctrl+Shift+H`): a rendered preview docked next to the editor. Drag the splitter to change its width.
+- **Editor coloring:** Hue spans and box borders get their color in the editor, on top of the normal Markdown highlighting. Light and dark themes are detected. Ordinary braces such as `{a: 1}` and code stay plain.
+- **GitHub export** (`Ctrl+Shift+G`): opens the GitHub Markdown version of the file in a new tab. Boxes become GitHub alerts.
 
-1. **Integrated Side-by-Side Live Preview (`Ctrl+Shift+H`)**
-   - Docks a live rendered HTML preview panel directly inside the Notepad++ window on the right side (exactly like MDHero / VS Code split view).
-   - Shows Hue badges (`{ok: passing}`, `{warn: 71%}`, `{!: blocked}`), styled cards, and formatted Markdown in real time as you edit.
-   - Draggable vertical splitter lets you adjust editor vs. preview width seamlessly in the same window.
+The **Plugins → Hue Markdown** menu also opens the preview in your browser, turns coloring on or off, updates the preview on save and opens a demo file.
 
-2. **Live In-Editor Scintilla Coloring**
-   - Highlights Hue inline spans (`{red: text}`, `{warn: text}`, `{blue bg-gray: text}`, `{#c0ffee bg-#333333: hex}`) and drawn boxes (`┌──┐`, `╭──╮`, `+--+`) directly in the Notepad++ editor pane.
-   - Uses Scintilla container indicators (`8..24`) so standard Markdown syntax highlighting (`#` headings, `**bold**`, `` `code` ``) remains intact underneath.
-   - Automatically detects whether Notepad++ is using a Light or Dark editor background and applies the exact WCAG AA palette from `src/palette.js`.
-   - Ignores ordinary braces in prose (`{a: 1}`, `{key: value}`) and code spans/fences (except ```` ```hue ```` fences).
+## Install
 
-3. **`Plugins → Hue Markdown` Menu & Shortcuts**
-   - **Toggle Side-by-Side Live Preview (`Ctrl+Shift+H`)**: Toggles the integrated docking preview panel on the right side.
-   - **Open HTML Preview in Browser**: Opens the standalone rendered HTML in your default external web browser.
-   - **Auto-Update Preview on Save**: Automatically refreshes the preview when saving.
-   - **Downgrade to GitHub Markdown (`Ctrl+Shift+G`)**: Runs `md-hue downgrade` on the active buffer and opens the converted GitHub Markdown (with `> [!NOTE]` / `> [!WARNING]` alerts) in a new Notepad++ tab.
-   - **Enable In-Editor Hue Coloring**: Toggle live Scintilla Hue coloring on/off.
-   - **Open Hue Demo Document (`demo.hue.md`)**: Opens `demo/demo.hue.md` directly in Notepad++.
+The release zip holds `install.ps1` and a `hue-md` folder with `hue-md.dll`, `hue-md.cjs` and `demo.hue.md`. The plugin needs all three files in one folder. It also needs Node.js for the preview and export.
 
-## Install from the release zip
+1. Download [`hue-md-npp-x64.zip`](https://github.com/spingras/hue-md/releases/latest/download/hue-md-npp-x64.zip) and extract it.
+2. Right-click `install.ps1` and choose **Run with PowerShell**. It asks for admin rights once and copies `hue-md` to `C:\Program Files\Notepad++\plugins\hue-md\`.
+3. Restart Notepad++.
 
-The zip contains `install.ps1` and a `hue-md` folder with `hue-md.dll`, `hue-md.cjs` and `demo.hue.md`. The plugin needs all three files in the same folder.
-
-1. Extract the whole zip.
-2. In the extracted folder, right-click `install.ps1` and choose **Run with PowerShell**. It asks for admin rights once and copies the `hue-md` folder to `C:\Program Files\Notepad++\plugins\hue-md\`.
-3. Restart Notepad++ and choose **Plugins → Hue Markdown**.
-
-For a portable Notepad++, run the script with your own plugins folder, no admin needed:
+For a portable Notepad++, give your own plugins folder (no admin needed):
 
 ```powershell
 .\install.ps1 -TargetDir "D:\Notepad++\plugins\hue-md"
 ```
 
-Or copy the `hue-md` folder into the `plugins` folder yourself.
+## Development
 
-## From the repository
+From the repo root:
 
-### Quick start (no admin needed)
-
-```powershell
-.\packages\notepadpp-hue\run-local.ps1
-```
-
-This builds `hue-md.dll` (if needed), sets up a portable Notepad++ in `%LOCALAPPDATA%\Notepad++Hue` with the plugin installed, and opens `demo/demo.hue.md`.
-
-### Install into Notepad++ in Program Files
-
-Run `.\packages\notepadpp-hue\install-system.ps1`. It asks for admin rights once and copies `hue-md.dll` into `C:\Program Files\Notepad++\plugins\hue-md\`.
-
-### Build from source
-
-```powershell
-.\packages\notepadpp-hue\build.ps1
-```
+| Script | Does |
+| :--- | :--- |
+| `.\packages\notepadpp-hue\build.ps1` | Builds `hue-md.dll` |
+| `.\packages\notepadpp-hue\run-local.ps1` | Builds if needed, sets up a portable Notepad++ in `%LOCALAPPDATA%\Notepad++Hue` and opens the demo (no admin needed) |
+| `.\packages\notepadpp-hue\install-system.ps1` | Copies the built `hue-md.dll` into `C:\Program Files\Notepad++\plugins\hue-md\` (asks for admin rights) |
