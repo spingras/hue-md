@@ -113,6 +113,9 @@ struct SCNotification {
 #define NPPM_SETMENUITEMCHECK     (NPPMSG + 40)
 #define NPPM_MENUCOMMAND          (NPPMSG + 48)
 #define NPPM_DOOPEN               (NPPMSG + 77)
+// BOOL NPPM_ALLOCATEINDICATOR(int numberRequested, int* startNumber), from
+// Notepad_plus_msgs.h. Older Notepad++ versions return FALSE.
+#define NPPM_ALLOCATEINDICATOR    (NPPMSG + 113)
 
 #define RUNCOMMAND_USER           (WM_USER + 3000)
 #define FULL_CURRENT_PATH         1
@@ -162,6 +165,15 @@ struct tTbData {
 #define SC_MOD_DELETETEXT         0x02
 
 #define SCI_GETLENGTH             2006
+#define SCI_GETLINEENDPOSITION    2136
+#define SCI_GETFIRSTVISIBLELINE   2152
+#define SCI_GETLINECOUNT          2154
+#define SCI_LINEFROMPOSITION      2166
+#define SCI_POSITIONFROMLINE      2167
+#define SCI_DOCLINEFROMVISIBLE    2221
+#define SCI_LINESONSCREEN         2370
+#define SC_UPDATE_CONTENT         0x1
+#define SC_UPDATE_V_SCROLL        0x4
 #define SCI_REPLACESEL            2170
 #define SCI_SETTEXT               2181
 #define SCI_STYLEGETBACK          2482
@@ -225,13 +237,18 @@ static const PaletteEntry kPalette[HUE_COLOR_COUNT] = {
     { "gray",   0x57606a, 0xeef0f2, 0x8b949e, 0x21262d }
 };
 
-#define INDIC_HUE_FG_BASE   8
-#define INDIC_HUE_BG_BASE   15
-#define INDIC_HUE_HEX_FG    22
-#define INDIC_HUE_HEX_BG    23
-#define INDIC_HUE_BODY_FG   24
-#define INDIC_HUE_FIRST     8
-#define INDIC_HUE_LAST      24
+// Hue uses 17 indicators: 7 text colors, 7 backgrounds, hex text, hex
+// background and body text. Notepad++ hands out free
+// indicator numbers when it knows NPPM_ALLOCATEINDICATOR, so Hue cannot overwrite the
+// marks of other plugins. Older versions keep the fixed slots 8 to 24.
+#define HUE_INDICATOR_COUNT 17
+static int g_indicBase = 8;
+
+static inline int indFg(int colorId) { return g_indicBase + colorId; }
+static inline int indBg(int colorId) { return g_indicBase + HUE_COLOR_COUNT + colorId; }
+static inline int indHexFg() { return g_indicBase + 2 * HUE_COLOR_COUNT; }
+static inline int indHexBg() { return g_indicBase + 2 * HUE_COLOR_COUNT + 1; }
+static inline int indBodyFg() { return g_indicBase + 2 * HUE_COLOR_COUNT + 2; }
 
 // ---------------------------------------------------------------------------
 // Embedded WebHost for Docked Side-by-Side Live Preview
@@ -457,18 +474,30 @@ static bool isEditorDark(HWND sci) {
     return (r + g + b) < 384;
 }
 
+// Asks Notepad++ for free indicator numbers once. Keeps the fixed slots when
+// the host does not know the message.
+static void allocateIndicators() {
+    static bool asked = false;
+    if (asked || !g_nppData._nppHandle) return;
+    asked = true;
+    int start = 0;
+    if (::SendMessage(g_nppData._nppHandle, NPPM_ALLOCATEINDICATOR, HUE_INDICATOR_COUNT, (LPARAM)&start) && start > 0) {
+        g_indicBase = start;
+    }
+}
+
 static void setupIndicators(HWND sci) {
     if (!sci) return;
     bool dark = isEditorDark(sci);
 
     for (int i = 0; i < HUE_COLOR_COUNT; ++i) {
-        int fgInd = INDIC_HUE_FG_BASE + i;
+        int fgInd = indFg(i);
         uint32_t fgRgb = dark ? kPalette[i].darkFg : kPalette[i].lightFg;
         ::SendMessage(sci, SCI_INDICSETSTYLE, fgInd, INDIC_TEXTFORE);
         ::SendMessage(sci, SCI_INDICSETFORE,  fgInd, HexToBgr(fgRgb));
         ::SendMessage(sci, SCI_INDICSETUNDER, fgInd, 1);
 
-        int bgInd = INDIC_HUE_BG_BASE + i;
+        int bgInd = indBg(i);
         uint32_t bgRgb = dark ? kPalette[i].darkBg : kPalette[i].lightBg;
         ::SendMessage(sci, SCI_INDICSETSTYLE, bgInd, INDIC_ROUNDBOX);
         ::SendMessage(sci, SCI_INDICSETFORE,  bgInd, HexToBgr(bgRgb));
@@ -477,27 +506,27 @@ static void setupIndicators(HWND sci) {
         ::SendMessage(sci, SCI_INDICSETUNDER, bgInd, 1);
     }
 
-    ::SendMessage(sci, SCI_INDICSETSTYLE, INDIC_HUE_HEX_FG, INDIC_TEXTFORE);
-    ::SendMessage(sci, SCI_INDICSETFLAGS, INDIC_HUE_HEX_FG, SC_INDICFLAG_VALUEFORE);
-    ::SendMessage(sci, SCI_INDICSETUNDER, INDIC_HUE_HEX_FG, 1);
+    ::SendMessage(sci, SCI_INDICSETSTYLE, indHexFg(), INDIC_TEXTFORE);
+    ::SendMessage(sci, SCI_INDICSETFLAGS, indHexFg(), SC_INDICFLAG_VALUEFORE);
+    ::SendMessage(sci, SCI_INDICSETUNDER, indHexFg(), 1);
 
-    ::SendMessage(sci, SCI_INDICSETSTYLE, INDIC_HUE_HEX_BG, INDIC_ROUNDBOX);
-    ::SendMessage(sci, SCI_INDICSETFLAGS, INDIC_HUE_HEX_BG, SC_INDICFLAG_VALUEFORE);
-    ::SendMessage(sci, SCI_INDICSETALPHA, INDIC_HUE_HEX_BG, 200);
-    ::SendMessage(sci, SCI_INDICSETOUTLINEALPHA, INDIC_HUE_HEX_BG, 90);
-    ::SendMessage(sci, SCI_INDICSETUNDER, INDIC_HUE_HEX_BG, 1);
+    ::SendMessage(sci, SCI_INDICSETSTYLE, indHexBg(), INDIC_ROUNDBOX);
+    ::SendMessage(sci, SCI_INDICSETFLAGS, indHexBg(), SC_INDICFLAG_VALUEFORE);
+    ::SendMessage(sci, SCI_INDICSETALPHA, indHexBg(), 200);
+    ::SendMessage(sci, SCI_INDICSETOUTLINEALPHA, indHexBg(), 90);
+    ::SendMessage(sci, SCI_INDICSETUNDER, indHexBg(), 1);
 
     COLORREF bodyFg = dark ? RGB(230, 237, 243) : RGB(31, 35, 40);
-    ::SendMessage(sci, SCI_INDICSETSTYLE, INDIC_HUE_BODY_FG, INDIC_TEXTFORE);
-    ::SendMessage(sci, SCI_INDICSETFORE,  INDIC_HUE_BODY_FG, bodyFg);
-    ::SendMessage(sci, SCI_INDICSETUNDER, INDIC_HUE_BODY_FG, 1);
+    ::SendMessage(sci, SCI_INDICSETSTYLE, indBodyFg(), INDIC_TEXTFORE);
+    ::SendMessage(sci, SCI_INDICSETFORE,  indBodyFg(), bodyFg);
+    ::SendMessage(sci, SCI_INDICSETUNDER, indBodyFg(), 1);
 }
 
-static void clearAllHueIndicators(HWND sci, Sci_Position len) {
+static void clearHueIndicators(HWND sci, Sci_Position start, Sci_Position len) {
     if (!sci || len <= 0) return;
-    for (int ind = INDIC_HUE_FIRST; ind <= INDIC_HUE_LAST; ++ind) {
+    for (int ind = g_indicBase; ind < g_indicBase + HUE_INDICATOR_COUNT; ++ind) {
         ::SendMessage(sci, SCI_SETINDICATORCURRENT, ind, 0);
-        ::SendMessage(sci, SCI_INDICATORCLEARRANGE, 0, len);
+        ::SendMessage(sci, SCI_INDICATORCLEARRANGE, start, len);
     }
 }
 
@@ -507,6 +536,12 @@ static inline bool isWordChar(char c) {
 
 static inline bool isHexDigit(char c) {
     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+}
+
+static inline uint32_t hexValue(char c) {
+    if (c >= '0' && c <= '9') return (uint32_t)(c - '0');
+    if (c >= 'a' && c <= 'f') return (uint32_t)(c - 'a' + 10);
+    return (uint32_t)(c - 'A' + 10);
 }
 
 static int resolveColorName(const std::string &name) {
@@ -520,35 +555,47 @@ static int resolveColorName(const std::string &name) {
     return HUE_NONE;
 }
 
-static bool parseHex6(const std::string &s, uint32_t &outRgb) {
-    if (s.size() != 6) return false;
+// #rgb or #rrggbb without the '#', as the parser accepts (src/core.js HEX).
+static bool parseHex(const std::string &s, uint32_t &outRgb) {
+    if (s.size() != 3 && s.size() != 6) return false;
     uint32_t val = 0;
     for (char c : s) {
         if (!isHexDigit(c)) return false;
-        val <<= 4;
-        if (c >= '0' && c <= '9') val |= (c - '0');
-        else if (c >= 'a' && c <= 'f') val |= (c - 'a' + 10);
-        else if (c >= 'A' && c <= 'F') val |= (c - 'A' + 10);
+        val = (val << 4) | hexValue(c);
+    }
+    if (s.size() == 3) {
+        uint32_t r = (val >> 8) & 0xF, g = (val >> 4) & 0xF, b = val & 0xF;
+        val = ((r * 17) << 16) | ((g * 17) << 8) | (b * 17);
     }
     outRgb = val;
     return true;
 }
 
-static bool parseColorToken(const std::string &tok, int &fgId, int &bgId, uint32_t &hexFg, uint32_t &hexBg) {
-    fgId = HUE_NONE;
-    bgId = HUE_NONE;
-    hexFg = 0;
-    hexBg = 0;
+// One text color and one background. A hex value is kept with its own flag,
+// so black (#000000) is a color and not "no color".
+struct HueStyle {
+    int fgId = HUE_NONE;
+    int bgId = HUE_NONE;
+    bool hasHexFg = false;
+    bool hasHexBg = false;
+    uint32_t hexFg = 0;
+    uint32_t hexBg = 0;
+};
+
+// Palette and hex values of the same kind replace each other, so the last
+// token wins, as in src/core.js applyWord.
+static bool parseColorToken(const std::string &tok, HueStyle &st) {
+    st = HueStyle();
 
     // Inline diff spans: {+: added} (green) and {-: removed} (red)
     if (tok == "+") {
-        fgId = HUE_GREEN;
-        bgId = HUE_GREEN;
+        st.fgId = HUE_GREEN;
+        st.bgId = HUE_GREEN;
         return true;
     }
     if (tok == "-") {
-        fgId = HUE_RED;
-        bgId = HUE_RED;
+        st.fgId = HUE_RED;
+        st.bgId = HUE_RED;
         return true;
     }
 
@@ -565,35 +612,125 @@ static bool parseColorToken(const std::string &tok, int &fgId, int &bgId, uint32
     if (parts.empty()) return false;
 
     for (const auto &p : parts) {
-        if (p.rfind("bg-", 0) == 0) {
-            std::string sub = p.substr(3);
-            if (!sub.empty() && sub[0] == '#') {
-                uint32_t rgb = 0;
-                if (parseHex6(sub.substr(1), rgb)) {
-                    hexBg = rgb;
-                } else {
-                    return false;
-                }
-            } else {
-                int cId = resolveColorName(sub);
-                if (cId == HUE_NONE) return false;
-                bgId = cId;
-            }
-        } else if (p[0] == '#') {
+        bool bg = p.rfind("bg-", 0) == 0;
+        std::string v = bg ? p.substr(3) : p;
+        if (v.empty()) return false;
+        if (v[0] == '#') {
             uint32_t rgb = 0;
-            if (parseHex6(p.substr(1), rgb)) {
-                hexFg = rgb;
-            } else {
-                return false;
-            }
+            if (!parseHex(v.substr(1), rgb)) return false;
+            if (bg) { st.hasHexBg = true; st.hexBg = rgb; st.bgId = HUE_NONE; }
+            else    { st.hasHexFg = true; st.hexFg = rgb; st.fgId = HUE_NONE; }
         } else {
-            int cId = resolveColorName(p);
+            int cId = resolveColorName(v);
             if (cId == HUE_NONE) return false;
-            fgId = cId;
+            if (bg) { st.bgId = cId; st.hasHexBg = false; }
+            else    { st.fgId = cId; st.hasHexFg = false; }
         }
     }
+    return true;
+}
 
-    return (fgId != HUE_NONE) || (bgId != HUE_NONE) || (hexFg != 0) || (hexBg != 0);
+// Bytes that hold code, where Hue syntax is literal text:
+//   CODE_FENCE  a line of a fenced code block (``` or ~~~), except the
+//               content of a ```hue fence, which renders as Hue;
+//   CODE_SPAN   an inline code span (`code`).
+enum { CODE_NONE = 0, CODE_FENCE = 1, CODE_SPAN = 2 };
+
+static std::vector<char> buildCodeMask(const char *buf, Sci_Position len) {
+    std::vector<char> mask((size_t)len, CODE_NONE);
+    char fenceChar = 0;
+    Sci_Position fenceLen = 0;
+    bool hueFence = false;
+
+    Sci_Position ls = 0;
+    while (ls < len) {
+        Sci_Position le = ls;
+        while (le < len && buf[le] != '\n') le++;
+        Sci_Position end = (le > ls && buf[le - 1] == '\r') ? le - 1 : le;
+
+        Sci_Position p = ls;
+        while (p < end && p - ls < 3 && buf[p] == ' ') p++;
+        Sci_Position run = 0;
+        char c = (p < end) ? buf[p] : 0;
+        if (c == '`' || c == '~') {
+            while (p + run < end && buf[p + run] == c) run++;
+        }
+
+        bool fenceLine = false;
+        if (fenceChar == 0) {
+            if (run >= 3) {
+                std::string info(buf + p + run, (size_t)(end - p - run));
+                size_t a = info.find_first_not_of(" \t");
+                info = (a == std::string::npos) ? std::string() : info.substr(a);
+                // A backtick fence may not have a backtick in its info string.
+                if (!(c == '`' && info.find('`') != std::string::npos)) {
+                    fenceChar = c;
+                    fenceLen = run;
+                    size_t sp = info.find_first_of(" \t");
+                    hueFence = (sp == std::string::npos ? info : info.substr(0, sp)) == "hue";
+                    fenceLine = true;
+                }
+            }
+        } else if (c == fenceChar && run >= fenceLen) {
+            Sci_Position q = p + run;
+            while (q < end && (buf[q] == ' ' || buf[q] == '\t')) q++;
+            if (q == end) {
+                fenceChar = 0;
+                fenceLine = true;
+            }
+        }
+
+        if (fenceLine || (fenceChar != 0 && !hueFence)) {
+            for (Sci_Position i = ls; i < le; ++i) mask[(size_t)i] = CODE_FENCE;
+        }
+        ls = le + 1;
+    }
+
+    // Inline code spans: a run of n backticks closes at the next run of
+    // exactly n backticks in the same paragraph (no blank line between).
+    Sci_Position i = 0;
+    while (i < len) {
+        if (buf[i] != '`' || mask[(size_t)i] == CODE_FENCE) { i++; continue; }
+        Sci_Position bs = 0;
+        while (i - bs - 1 >= 0 && buf[i - bs - 1] == '\\') bs++;
+        Sci_Position n = 0;
+        while (i + n < len && buf[i + n] == '`') n++;
+        if (bs % 2 == 1) { i += n; continue; }
+        Sci_Position j = i + n;
+        Sci_Position close = -1;
+        while (j < len && mask[(size_t)j] != CODE_FENCE) {
+            if (buf[j] == '\n') {
+                // A blank line ends the paragraph.
+                Sci_Position k = j + 1;
+                while (k < len && (buf[k] == ' ' || buf[k] == '\t' || buf[k] == '\r')) k++;
+                if (k >= len || buf[k] == '\n') break;
+                j++;
+                continue;
+            }
+            if (buf[j] == '`') {
+                Sci_Position m = 0;
+                while (j + m < len && buf[j + m] == '`') m++;
+                if (m == n) { close = j; break; }
+                j += m;
+                continue;
+            }
+            j++;
+        }
+        if (close >= 0) {
+            for (Sci_Position k = i; k < close + n; ++k) mask[(size_t)k] = CODE_SPAN;
+            i = close + n;
+        } else {
+            i += n;
+        }
+    }
+    return mask;
+}
+
+// True when buf[pos] has an odd number of backslashes before it.
+static bool isEscaped(const char *buf, Sci_Position pos, Sci_Position from) {
+    Sci_Position bs = 0;
+    while (pos - bs - 1 >= from && buf[pos - bs - 1] == '\\') bs++;
+    return (bs % 2) == 1;
 }
 
 struct SpanMatch {
@@ -602,30 +739,26 @@ struct SpanMatch {
     Sci_Position colonPos;
     Sci_Position contentStart;
     Sci_Position contentLen;
-    int fgId;
-    int bgId;
-    uint32_t hexFg;
-    uint32_t hexBg;
+    HueStyle style;
 };
 
-static void parseInlineTags(const char *buf, Sci_Position len, std::vector<SpanMatch> &spans) {
-    Sci_Position i = 0;
-    while (i < len) {
-        if (buf[i] != '{') { i++; continue; }
+static void parseInlineTags(const char *buf, Sci_Position from, Sci_Position to, const std::vector<char> &mask, std::vector<SpanMatch> &spans) {
+    Sci_Position i = from;
+    while (i < to) {
+        if (buf[i] != '{' || mask[(size_t)i] != CODE_NONE || isEscaped(buf, i, from)) { i++; continue; }
         Sci_Position openPos = i;
         i++;
-        while (i < len && (buf[i] == ' ' || buf[i] == '\t')) i++;
+        while (i < to && (buf[i] == ' ' || buf[i] == '\t')) i++;
         Sci_Position tokStart = i;
-        while (i < len && buf[i] != ':' && buf[i] != '}' && buf[i] != '\n' && buf[i] != '\r') i++;
-        if (i >= len || buf[i] != ':') { continue; }
+        while (i < to && buf[i] != ':' && buf[i] != '}' && buf[i] != '\n' && buf[i] != '\r') i++;
+        if (i >= to || buf[i] != ':') { continue; }
         Sci_Position tokEnd = i;
         while (tokEnd > tokStart && (buf[tokEnd - 1] == ' ' || buf[tokEnd - 1] == '\t')) tokEnd--;
         if (tokEnd <= tokStart) { i++; continue; }
         std::string tag(buf + tokStart, tokEnd - tokStart);
 
-        int fgId = HUE_NONE, bgId = HUE_NONE;
-        uint32_t hexFg = 0, hexBg = 0;
-        if (!parseColorToken(tag, fgId, bgId, hexFg, hexBg)) {
+        HueStyle st;
+        if (!parseColorToken(tag, st)) {
             i++;
             continue;
         }
@@ -634,15 +767,17 @@ static void parseInlineTags(const char *buf, Sci_Position len, std::vector<SpanM
         i++;
         int depth = 1;
         Sci_Position closePos = -1;
-        while (i < len) {
+        while (i < to) {
             char c = buf[i];
             if (c == '\n' || c == '\r') break;
-            if (c == '{') depth++;
-            else if (c == '}') {
-                depth--;
-                if (depth == 0) {
-                    closePos = i;
-                    break;
+            if (mask[(size_t)i] == CODE_NONE && !isEscaped(buf, i, from)) {
+                if (c == '{') depth++;
+                else if (c == '}') {
+                    depth--;
+                    if (depth == 0) {
+                        closePos = i;
+                        break;
+                    }
                 }
             }
             i++;
@@ -660,12 +795,10 @@ static void parseInlineTags(const char *buf, Sci_Position len, std::vector<SpanM
             sm.closePos = closePos;
             sm.contentStart = cStart;
             sm.contentLen = (cEnd > cStart) ? (cEnd - cStart) : 0;
-            sm.fgId = fgId;
-            sm.bgId = bgId;
-            sm.hexFg = hexFg;
-            sm.hexBg = hexBg;
+            sm.style = st;
             spans.push_back(sm);
-            i = closePos + 1;
+            // Continue inside the span, so nested spans are found too.
+            i = colonPos + 1;
         }
     }
 }
@@ -704,24 +837,29 @@ static bool isBottomBorderStart(const std::string &s) {
     return (sub.rfind("└", 0) == 0 || sub.rfind("╰", 0) == 0 || sub.rfind("+--", 0) == 0 || sub.rfind("+==", 0) == 0);
 }
 
-static void findDrawnBoxes(const char *buf, Sci_Position len, std::vector<BoxMatch> &boxes) {
+static void findDrawnBoxes(const char *buf, Sci_Position from, Sci_Position to, const std::vector<char> &mask, std::vector<BoxMatch> &boxes) {
     std::vector<std::pair<Sci_Position, Sci_Position>> lines;
-    Sci_Position lineStart = 0;
-    for (Sci_Position i = 0; i <= len; ++i) {
-        if (i == len || buf[i] == '\n') {
+    Sci_Position lineStart = from;
+    for (Sci_Position i = from; i <= to; ++i) {
+        if (i == to || buf[i] == '\n') {
             Sci_Position lineEnd = i;
             if (lineEnd > lineStart && buf[lineEnd - 1] == '\r') lineEnd--;
             lines.push_back({ lineStart, lineEnd });
             lineStart = i + 1;
         }
     }
+    // Lines inside a code fence are code, not boxes.
+    auto inFence = [&](size_t row) {
+        Sci_Position s = lines[row].first;
+        return s < to && mask[(size_t)s] == CODE_FENCE;
+    };
 
     size_t nLines = lines.size();
     size_t idx = 0;
     while (idx < nLines) {
         Sci_Position s = lines[idx].first;
         Sci_Position e = lines[idx].second;
-        if (e - s < 3) { idx++; continue; }
+        if (e - s < 3 || inFence(idx)) { idx++; continue; }
 
         std::string l(buf + s, e - s);
         if (isTopHeaderStart(l, 0)) {
@@ -741,7 +879,7 @@ static void findDrawnBoxes(const char *buf, Sci_Position len, std::vector<BoxMat
 
             size_t botIdx = idx + 1;
             bool foundBottom = false;
-            while (botIdx < nLines && (botIdx - idx) < 200) {
+            while (botIdx < nLines && (botIdx - idx) < 200 && !inFence(botIdx)) {
                 Sci_Position bs = lines[botIdx].first;
                 Sci_Position be = lines[botIdx].second;
                 std::string bl(buf + bs, be - bs);
@@ -787,16 +925,17 @@ static void findDrawnBoxes(const char *buf, Sci_Position len, std::vector<BoxMat
     }
 }
 
-static void colorAccConstructs(HWND sci, const char *buf, Sci_Position len) {
-    Sci_Position i = 0;
-    while (i < len) {
-        if ((i == 0 || buf[i - 1] == '\n') && i + 5 < len) {
+static void colorAccConstructs(HWND sci, const char *buf, Sci_Position from, Sci_Position to, const std::vector<char> &mask) {
+    Sci_Position i = from;
+    while (i < to) {
+        if (mask[(size_t)i] != CODE_NONE) { i++; continue; }
+        if ((i == 0 || buf[i - 1] == '\n') && i + 5 < to) {
             Sci_Position p = i;
-            while (p < len && (buf[p] == ' ' || buf[p] == '\t')) p++;
-            if (p < len && (buf[p] == '-' || buf[p] == '*' || buf[p] == '+') && (buf[p + 1] == ' ' || buf[p + 1] == '\t')) {
+            while (p < to && (buf[p] == ' ' || buf[p] == '\t')) p++;
+            if (p + 1 < to && (buf[p] == '-' || buf[p] == '*' || buf[p] == '+') && (buf[p + 1] == ' ' || buf[p + 1] == '\t')) {
                 p += 2;
-                while (p < len && (buf[p] == ' ' || buf[p] == '\t')) p++;
-                if (p + 3 < len && buf[p] == '[' && buf[p + 2] == ']' && (buf[p + 3] == ' ' || buf[p + 3] == '\t')) {
+                while (p < to && (buf[p] == ' ' || buf[p] == '\t')) p++;
+                if (p + 3 < to && buf[p] == '[' && buf[p + 2] == ']' && (buf[p + 3] == ' ' || buf[p + 3] == '\t')) {
                     char m = buf[p + 1];
                     int cId = HUE_NONE;
                     if (m == 'x' || m == 'X') cId = HUE_GREEN;
@@ -805,25 +944,25 @@ static void colorAccConstructs(HWND sci, const char *buf, Sci_Position len) {
                     else if (m == '?') cId = HUE_PURPLE;
                     else if (m == ' ') cId = HUE_GRAY;
                     if (cId != HUE_NONE) {
-                        ::SendMessage(sci, SCI_SETINDICATORCURRENT, INDIC_HUE_BG_BASE + cId, 0);
+                        ::SendMessage(sci, SCI_SETINDICATORCURRENT, indBg(cId), 0);
                         ::SendMessage(sci, SCI_INDICATORFILLRANGE, p, 3);
-                        ::SendMessage(sci, SCI_SETINDICATORCURRENT, INDIC_HUE_FG_BASE + cId, 0);
+                        ::SendMessage(sci, SCI_SETINDICATORCURRENT, indFg(cId), 0);
                         ::SendMessage(sci, SCI_INDICATORFILLRANGE, p, 3);
                     }
                 }
             }
         }
 
-        if (i + 4 < len && buf[i] == '[' && buf[i + 1] == '[') {
+        if (i + 4 < to && buf[i] == '[' && buf[i + 1] == '[' && !isEscaped(buf, i, from)) {
             Sci_Position close = i + 2;
-            while (close + 1 < len && close - i < 34 && buf[close] != '\n' && buf[close] != '\r' && buf[close] != '[' && !(buf[close] == ']' && buf[close + 1] == ']')) {
+            while (close + 1 < to && close - i < 34 && buf[close] != '\n' && buf[close] != '\r' && buf[close] != '[' && !(buf[close] == ']' && buf[close + 1] == ']')) {
                 close++;
             }
-            if (close + 1 < len && buf[close] == ']' && buf[close + 1] == ']' && close > i + 2) {
+            if (close + 1 < to && buf[close] == ']' && buf[close + 1] == ']' && close > i + 2) {
                 Sci_Position kLen = (close + 2) - i;
-                ::SendMessage(sci, SCI_SETINDICATORCURRENT, INDIC_HUE_BG_BASE + HUE_GRAY, 0);
+                ::SendMessage(sci, SCI_SETINDICATORCURRENT, indBg(HUE_GRAY), 0);
                 ::SendMessage(sci, SCI_INDICATORFILLRANGE, i, kLen);
-                ::SendMessage(sci, SCI_SETINDICATORCURRENT, INDIC_HUE_FG_BASE + HUE_BLUE, 0);
+                ::SendMessage(sci, SCI_SETINDICATORCURRENT, indFg(HUE_BLUE), 0);
                 ::SendMessage(sci, SCI_INDICATORFILLRANGE, i + 2, close - (i + 2));
                 i = close + 2;
                 continue;
@@ -833,27 +972,27 @@ static void colorAccConstructs(HWND sci, const char *buf, Sci_Position len) {
         if (buf[i] == '[' && (i == 0 || buf[i - 1] != '[')) {
             Sci_Position p = i + 1;
             int filled = 0, empty = 0;
-            while (p < len && (buf[p] == '=' || buf[p] == '#')) { filled++; p++; }
-            while (p < len && (buf[p] == '.' || buf[p] == '-' || buf[p] == '_')) { empty++; p++; }
+            while (p < to && (buf[p] == '=' || buf[p] == '#')) { filled++; p++; }
+            while (p < to && (buf[p] == '.' || buf[p] == '-' || buf[p] == '_')) { empty++; p++; }
             int total = filled + empty;
-            if (total >= 4 && total <= 40 && p < len && buf[p] == ']') {
+            if (total >= 4 && total <= 40 && p < to && buf[p] == ']') {
                 p++;
-                while (p < len && buf[p] == ' ') p++;
+                while (p < to && buf[p] == ' ') p++;
                 Sci_Position numStart = p;
                 int pct = 0;
-                while (p < len && buf[p] >= '0' && buf[p] <= '9') {
+                while (p < to && buf[p] >= '0' && buf[p] <= '9' && pct <= 1000) {
                     pct = pct * 10 + (buf[p] - '0');
                     p++;
                 }
-                if (p > numStart && p < len && buf[p] == '%' && pct >= 0 && pct <= 100) {
+                if (p > numStart && p < to && buf[p] == '%' && pct >= 0 && pct <= 100) {
                     int cId = (pct >= 100) ? HUE_GREEN : (pct >= 50) ? HUE_BLUE : (pct >= 25) ? HUE_ORANGE : HUE_RED;
-                    ::SendMessage(sci, SCI_SETINDICATORCURRENT, INDIC_HUE_BG_BASE + cId, 0);
+                    ::SendMessage(sci, SCI_SETINDICATORCURRENT, indBg(cId), 0);
                     ::SendMessage(sci, SCI_INDICATORFILLRANGE, i, (p + 1) - i);
                     if (filled > 0) {
-                        ::SendMessage(sci, SCI_SETINDICATORCURRENT, INDIC_HUE_FG_BASE + cId, 0);
+                        ::SendMessage(sci, SCI_SETINDICATORCURRENT, indFg(cId), 0);
                         ::SendMessage(sci, SCI_INDICATORFILLRANGE, i + 1, filled);
                     }
-                    ::SendMessage(sci, SCI_SETINDICATORCURRENT, INDIC_HUE_FG_BASE + cId, 0);
+                    ::SendMessage(sci, SCI_SETINDICATORCURRENT, indFg(cId), 0);
                     ::SendMessage(sci, SCI_INDICATORFILLRANGE, numStart, (p + 1) - numStart);
                     i = p + 1;
                     continue;
@@ -865,8 +1004,74 @@ static void colorAccConstructs(HWND sci, const char *buf, Sci_Position len) {
     }
 }
 
+// Only Markdown files get Hue colors: .md (also .hue.md), .markdown, .mdown,
+// and new buffers that have no file name yet.
+static bool g_isMarkdownBuffer = true;
+
+static bool currentFileIsMarkdown() {
+    if (!g_nppData._nppHandle) return true;
+    wchar_t path[MAX_PATH] = { 0 };
+    ::SendMessage(g_nppData._nppHandle, NPPM_GETFULLCURRENTPATH, MAX_PATH, (LPARAM)path);
+    if (!path[0]) return true;
+    const wchar_t *ext = ::PathFindExtensionW(path);
+    if (!ext || !*ext) return true;
+    return _wcsicmp(ext, L".md") == 0 || _wcsicmp(ext, L".markdown") == 0 || _wcsicmp(ext, L".mdown") == 0;
+}
+
+// Colors the bytes [from, to) of the current buffer. Both ends must be at a
+// line start or the buffer end. The code mask covers the whole buffer,
+// because a fence above the range decides what is code inside it.
+static void colorRange(HWND sci, const char *buf, Sci_Position len, Sci_Position from, Sci_Position to) {
+    if (from < 0) from = 0;
+    if (to > len) to = len;
+    if (to <= from) return;
+
+    std::vector<char> mask = buildCodeMask(buf, len);
+    clearHueIndicators(sci, from, to - from);
+
+    std::vector<BoxMatch> boxes;
+    findDrawnBoxes(buf, from, to, mask, boxes);
+    for (const auto &box : boxes) {
+        if (box.endPos <= box.startPos) continue;
+        ::SendMessage(sci, SCI_SETINDICATORCURRENT, indBg(box.colorId), 0);
+        ::SendMessage(sci, SCI_INDICATORFILLRANGE, box.startPos, box.endPos - box.startPos);
+    }
+
+    colorAccConstructs(sci, buf, from, to, mask);
+
+    std::vector<SpanMatch> spans;
+    parseInlineTags(buf, from, to, mask, spans);
+    for (const auto &sp : spans) {
+        Sci_Position spanLen = sp.closePos - sp.openPos + 1;
+        if (spanLen <= 0) continue;
+        const HueStyle &st = sp.style;
+
+        if (st.hasHexBg) {
+            ::SendMessage(sci, SCI_SETINDICATORCURRENT, indHexBg(), 0);
+            ::SendMessage(sci, SCI_SETINDICATORVALUE, (LPARAM)(HexToBgr(st.hexBg) | SC_INDICVALUEBIT), 0);
+            ::SendMessage(sci, SCI_INDICATORFILLRANGE, sp.openPos, spanLen);
+        } else if (st.bgId != HUE_NONE) {
+            ::SendMessage(sci, SCI_SETINDICATORCURRENT, indBg(st.bgId), 0);
+            ::SendMessage(sci, SCI_INDICATORFILLRANGE, sp.openPos, spanLen);
+        }
+
+        if (st.hasHexFg && sp.contentLen > 0) {
+            ::SendMessage(sci, SCI_SETINDICATORCURRENT, indHexFg(), 0);
+            ::SendMessage(sci, SCI_SETINDICATORVALUE, (LPARAM)(HexToBgr(st.hexFg) | SC_INDICVALUEBIT), 0);
+            ::SendMessage(sci, SCI_INDICATORFILLRANGE, sp.contentStart, sp.contentLen);
+        } else if (st.fgId != HUE_NONE && sp.contentLen > 0) {
+            ::SendMessage(sci, SCI_SETINDICATORCURRENT, indFg(st.fgId), 0);
+            ::SendMessage(sci, SCI_INDICATORFILLRANGE, sp.contentStart, sp.contentLen);
+        } else if (st.bgId != HUE_NONE || st.hasHexBg) {
+            ::SendMessage(sci, SCI_SETINDICATORCURRENT, indBodyFg(), 0);
+            ::SendMessage(sci, SCI_INDICATORFILLRANGE, sp.openPos, spanLen);
+        }
+    }
+}
+
+// Colors the whole buffer. For a buffer switch, a theme change and a save.
 static void refreshHueColoring(bool forceReconfig = false) {
-    if (!g_coloringEnabled) return;
+    if (!g_coloringEnabled || !g_isMarkdownBuffer) return;
     HWND sci = getCurrentScintilla();
     if (!sci) return;
 
@@ -880,48 +1085,41 @@ static void refreshHueColoring(bool forceReconfig = false) {
     const char *buf = (const char *)::SendMessage(sci, SCI_GETCHARACTERPOINTER, 0, 0);
     if (!buf) return;
 
-    clearAllHueIndicators(sci, len);
+    colorRange(sci, buf, len, 0, len);
+}
 
-    std::vector<BoxMatch> boxes;
-    findDrawnBoxes(buf, len, boxes);
-    for (const auto &box : boxes) {
-        if (box.endPos <= box.startPos) continue;
-        int bgInd = INDIC_HUE_BG_BASE + box.colorId;
-        ::SendMessage(sci, SCI_SETINDICATORCURRENT, bgInd, 0);
-        ::SendMessage(sci, SCI_INDICATORFILLRANGE, box.startPos, box.endPos - box.startPos);
+// Lines above and below the screen that are colored too, so a box that starts
+// above the screen keeps its color (a box is at most 200 lines long).
+#define HUE_COLOR_MARGIN_LINES 200
+
+// Colors only the lines on screen plus a margin. For typing and scrolling,
+// so a large file does not slow down the editor.
+static void refreshVisibleColoring() {
+    if (!g_coloringEnabled || !g_isMarkdownBuffer) return;
+    HWND sci = getCurrentScintilla();
+    if (!sci) return;
+
+    Sci_Position len = (Sci_Position)::SendMessage(sci, SCI_GETLENGTH, 0, 0);
+    if (len <= 0) return;
+    const char *buf = (const char *)::SendMessage(sci, SCI_GETCHARACTERPOINTER, 0, 0);
+    if (!buf) return;
+
+    Sci_Position lineCount = (Sci_Position)::SendMessage(sci, SCI_GETLINECOUNT, 0, 0);
+    if (lineCount <= 0) {
+        colorRange(sci, buf, len, 0, len);
+        return;
     }
+    Sci_Position firstVisible = (Sci_Position)::SendMessage(sci, SCI_GETFIRSTVISIBLELINE, 0, 0);
+    Sci_Position firstLine = (Sci_Position)::SendMessage(sci, SCI_DOCLINEFROMVISIBLE, firstVisible, 0);
+    Sci_Position onScreen = (Sci_Position)::SendMessage(sci, SCI_LINESONSCREEN, 0, 0);
 
-    colorAccConstructs(sci, buf, len);
-
-    std::vector<SpanMatch> spans;
-    parseInlineTags(buf, len, spans);
-    for (const auto &sp : spans) {
-        Sci_Position spanLen = sp.closePos - sp.openPos + 1;
-        if (spanLen <= 0) continue;
-
-        if (sp.hexBg != 0) {
-            ::SendMessage(sci, SCI_SETINDICATORCURRENT, INDIC_HUE_HEX_BG, 0);
-            ::SendMessage(sci, SCI_SETINDICATORVALUE, (LPARAM)(HexToBgr(sp.hexBg) | SC_INDICVALUEBIT), 0);
-            ::SendMessage(sci, SCI_INDICATORFILLRANGE, sp.openPos, spanLen);
-        } else if (sp.bgId != HUE_NONE) {
-            int bgInd = INDIC_HUE_BG_BASE + sp.bgId;
-            ::SendMessage(sci, SCI_SETINDICATORCURRENT, bgInd, 0);
-            ::SendMessage(sci, SCI_INDICATORFILLRANGE, sp.openPos, spanLen);
-        }
-
-        if (sp.hexFg != 0 && sp.contentLen > 0) {
-            ::SendMessage(sci, SCI_SETINDICATORCURRENT, INDIC_HUE_HEX_FG, 0);
-            ::SendMessage(sci, SCI_SETINDICATORVALUE, (LPARAM)(HexToBgr(sp.hexFg) | SC_INDICVALUEBIT), 0);
-            ::SendMessage(sci, SCI_INDICATORFILLRANGE, sp.contentStart, sp.contentLen);
-        } else if (sp.fgId != HUE_NONE && sp.contentLen > 0) {
-            int fgInd = INDIC_HUE_FG_BASE + sp.fgId;
-            ::SendMessage(sci, SCI_SETINDICATORCURRENT, fgInd, 0);
-            ::SendMessage(sci, SCI_INDICATORFILLRANGE, sp.contentStart, sp.contentLen);
-        } else if (sp.bgId != HUE_NONE || sp.hexBg != 0) {
-            ::SendMessage(sci, SCI_SETINDICATORCURRENT, INDIC_HUE_BODY_FG, 0);
-            ::SendMessage(sci, SCI_INDICATORFILLRANGE, sp.openPos, spanLen);
-        }
-    }
+    Sci_Position fromLine = std::max<Sci_Position>(0, firstLine - HUE_COLOR_MARGIN_LINES);
+    Sci_Position toLine = std::min<Sci_Position>(lineCount - 1, firstLine + onScreen + HUE_COLOR_MARGIN_LINES);
+    Sci_Position from = (Sci_Position)::SendMessage(sci, SCI_POSITIONFROMLINE, fromLine, 0);
+    Sci_Position to = (toLine + 1 < lineCount)
+        ? (Sci_Position)::SendMessage(sci, SCI_POSITIONFROMLINE, toLine + 1, 0)
+        : len;
+    colorRange(sci, buf, len, from, to);
 }
 
 // ---------------------------------------------------------------------------
@@ -965,7 +1163,9 @@ static bool readUtf8File(const std::wstring &path, std::string &content) {
     return true;
 }
 
-static bool runProcessHidden(const std::wstring &cmdLine) {
+// Runs a command without a window and waits at most timeoutMs. A process that
+// takes longer is stopped, so it cannot write a late result.
+static bool runProcessHidden(const std::wstring &cmdLine, DWORD timeoutMs = 15000) {
     STARTUPINFOW si = { sizeof(si) };
     si.dwFlags = STARTF_USESHOWWINDOW;
     si.wShowWindow = SW_HIDE;
@@ -978,47 +1178,76 @@ static bool runProcessHidden(const std::wstring &cmdLine) {
         CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi
     );
     if (!ok) return false;
-    ::WaitForSingleObject(pi.hProcess, 5000);
     DWORD exitCode = 1;
-    ::GetExitCodeProcess(pi.hProcess, &exitCode);
+    if (::WaitForSingleObject(pi.hProcess, timeoutMs) == WAIT_OBJECT_0) {
+        ::GetExitCodeProcess(pi.hProcess, &exitCode);
+    } else {
+        ::TerminateProcess(pi.hProcess, 1);
+        ::WaitForSingleObject(pi.hProcess, 1000);
+    }
     ::CloseHandle(pi.hProcess);
     ::CloseHandle(pi.hThread);
     return (exitCode == 0);
 }
 
-void updateDockedPreview(bool force) {
-    if (!g_hDockWnd) return;
-    // Activate the OLE control only after docking has reparented and shown it.
-    if (!g_pWebHost) {
-        g_pWebHost = new WebHost(g_hDockWnd);
-        if (!g_pWebHost->CreateBrowser()) {
-            delete g_pWebHost;
-            g_pWebHost = nullptr;
-            ::MessageBoxW(g_nppData._nppHandle, L"The embedded browser could not be initialized. Use Plugins > Hue Markdown > Open HTML Preview in Browser.", L"Hue Markdown preview error", MB_OK | MB_ICONERROR);
-            return;
-        }
-    }
-    HWND sci = getCurrentScintilla();
-    if (!sci) return;
-
-    std::string content = getBufferUtf8(sci);
-    if (!force && content == g_lastRenderedContent) {
-        return;
-    }
-    g_lastRenderedContent = content;
-
+// A temp file name that is unique for this Notepad++ process and this job,
+// so two buffers, two instances or a slow render cannot share a file.
+static std::wstring tempFilePath(const wchar_t *name, LONG job, const wchar_t *ext) {
     wchar_t tempDir[MAX_PATH] = { 0 };
     ::GetTempPathW(MAX_PATH, tempDir);
-    std::wstring inFile = std::wstring(tempDir) + L"hue-dock-preview-in.hue.md";
-    std::wstring outFile = std::wstring(tempDir) + L"hue-dock-preview.html";
+    wchar_t buf[64] = { 0 };
+    swprintf_s(buf, L"hue-%lu-%ld-", ::GetCurrentProcessId(), job);
+    return std::wstring(tempDir) + buf + name + ext;
+}
 
-    if (!writeUtf8File(inFile, content)) return;
+static volatile LONG g_tempJob = 0;
+static inline LONG nextTempJob() { return ::InterlockedIncrement(&g_tempJob); }
 
-    std::wstring cmd = hueCliCommand() + L" html \"" + inFile + L"\" --standalone -o \"" + outFile + L"\"";
+static std::string escapeHtml(const std::string &content) {
+    std::string escaped;
+    escaped.reserve(content.size());
+    for (char c : content) {
+        switch (c) {
+            case '&': escaped += "&amp;"; break;
+            case '<': escaped += "&lt;"; break;
+            case '>': escaped += "&gt;"; break;
+            case '"': escaped += "&quot;"; break;
+            default:  escaped.push_back(c); break;
+        }
+    }
+    return escaped;
+}
 
-    bool renderedWithNode = runProcessHidden(cmd);
+// Docked preview. The render runs on a worker thread, so the editor stays
+// responsive. Each render has a number; a result that is not the newest is
+// dropped, so a slow old render cannot replace a newer preview.
+#define WM_HUE_PREVIEW_DONE (WM_APP + 1)
+#define TIMER_PREVIEW       1001
+#define TIMER_COLORING      1002
+
+struct PreviewJob {
+    LONG gen;
+    std::wstring cmd;
+    std::wstring inFile;
+    std::wstring outFile;
+    std::string content;
+    bool rendered;
+    HMODULE module;   // a reference to this DLL for the worker thread, or null
+};
+
+static volatile LONG g_previewGen = 0;
+static std::wstring g_shownPreviewFile;
+
+static void finishPreview(PreviewJob *job) {
+    ::DeleteFileW(job->inFile.c_str());
+    if (job->gen != g_previewGen || !g_pWebHost) {
+        ::DeleteFileW(job->outFile.c_str());
+        delete job;
+        return;
+    }
+
     std::string htmlContent;
-    if (renderedWithNode && readUtf8File(outFile, htmlContent)) {
+    if (job->rendered && readUtf8File(job->outFile, htmlContent)) {
         // Inject IE-edge meta and static fallback styling for embedded WebBrowser
         std::string injectMeta = "<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n"
             "<style>\n"
@@ -1060,25 +1289,86 @@ void updateDockedPreview(bool force) {
         if (headPos != std::string::npos) {
             htmlContent.insert(headPos + 6, "\n" + injectMeta);
         }
-        writeUtf8File(outFile, htmlContent);
+        writeUtf8File(job->outFile, htmlContent);
     } else {
-        std::string escaped;
-        escaped.reserve(content.size());
-        for (char c : content) {
-            switch (c) {
-                case '&': escaped += "&amp;"; break;
-                case '<': escaped += "&lt;"; break;
-                case '>': escaped += "&gt;"; break;
-                case '"': escaped += "&quot;"; break;
-                default:  escaped.push_back(c); break;
-            }
-        }
-        std::string fallback = "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"><title>Hue Preview</title><style>body{font-family:sans-serif;padding:16px;}</style></head><body><pre>" + escaped + "</pre></body></html>";
-        writeUtf8File(outFile, fallback);
+        std::string fallback = "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"><title>Hue Preview</title><style>body{font-family:sans-serif;padding:16px;}</style></head><body><pre>" + escapeHtml(job->content) + "</pre></body></html>";
+        writeUtf8File(job->outFile, fallback);
     }
 
-    if (FAILED(g_pWebHost->Navigate(outFile.c_str()))) {
+    if (FAILED(g_pWebHost->Navigate(job->outFile.c_str()))) {
         ::MessageBoxW(g_nppData._nppHandle, L"The embedded browser could not open the rendered HTML file.", L"Hue Markdown preview error", MB_OK | MB_ICONERROR);
+    }
+    // The browser has its own copy of the old page now.
+    if (!g_shownPreviewFile.empty() && g_shownPreviewFile != job->outFile) {
+        ::DeleteFileW(g_shownPreviewFile.c_str());
+    }
+    g_shownPreviewFile = job->outFile;
+    delete job;
+}
+
+static DWORD WINAPI previewWorker(LPVOID param) {
+    PreviewJob *job = static_cast<PreviewJob*>(param);
+    // Copy now: after the post, the UI thread owns the job and deletes it.
+    HMODULE module = job->module;
+    job->rendered = runProcessHidden(job->cmd, 15000);
+    if (!g_hDockWnd || !::PostMessageW(g_hDockWnd, WM_HUE_PREVIEW_DONE, 0, (LPARAM)job)) {
+        ::DeleteFileW(job->inFile.c_str());
+        ::DeleteFileW(job->outFile.c_str());
+        delete job;
+    }
+    // Release the DLL reference last, so Notepad++ cannot unload the code
+    // this thread runs while it renders.
+    if (module) ::FreeLibraryAndExitThread(module, 0);
+    return 0;
+}
+
+void updateDockedPreview(bool force) {
+    if (!g_hDockWnd) return;
+    // Activate the OLE control only after docking has reparented and shown it.
+    if (!g_pWebHost) {
+        g_pWebHost = new WebHost(g_hDockWnd);
+        if (!g_pWebHost->CreateBrowser()) {
+            delete g_pWebHost;
+            g_pWebHost = nullptr;
+            ::MessageBoxW(g_nppData._nppHandle, L"The embedded browser could not be initialized. Use Plugins > Hue Markdown > Open HTML Preview in Browser.", L"Hue Markdown preview error", MB_OK | MB_ICONERROR);
+            return;
+        }
+    }
+    HWND sci = getCurrentScintilla();
+    if (!sci) return;
+
+    std::string content = getBufferUtf8(sci);
+    if (!force && content == g_lastRenderedContent) {
+        return;
+    }
+    g_lastRenderedContent = content;
+
+    PreviewJob *job = new PreviewJob();
+    job->gen = ::InterlockedIncrement(&g_previewGen);
+    LONG id = nextTempJob();
+    job->inFile = tempFilePath(L"preview-in", id, L".hue.md");
+    job->outFile = tempFilePath(L"preview", id, L".html");
+    job->content = content;
+    job->rendered = false;
+    job->module = nullptr;
+    if (!writeUtf8File(job->inFile, content)) {
+        delete job;
+        return;
+    }
+    job->cmd = hueCliCommand() + L" html \"" + job->inFile + L"\" --standalone -o \"" + job->outFile + L"\"";
+
+    if (g_hModule) {
+        ::GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&previewWorker), &job->module);
+    }
+    HANDLE thread = ::CreateThread(nullptr, 0, previewWorker, job, 0, nullptr);
+    if (thread) {
+        ::CloseHandle(thread);
+    } else {
+        if (job->module) ::FreeLibrary(job->module);
+        job->module = nullptr;
+        // No thread: render here, as before.
+        job->rendered = runProcessHidden(job->cmd, 15000);
+        finishPreview(job);
     }
 }
 
@@ -1100,10 +1390,9 @@ void __cdecl cmdOpenBrowserPreview() {
     HWND sci = getCurrentScintilla();
     if (!sci) return;
     std::string content = getBufferUtf8(sci);
-    wchar_t tempDir[MAX_PATH] = { 0 };
-    ::GetTempPathW(MAX_PATH, tempDir);
-    std::wstring inFile = std::wstring(tempDir) + L"hue-browser-preview-in.hue.md";
-    std::wstring outFile = std::wstring(tempDir) + L"hue-browser-preview.html";
+    LONG id = nextTempJob();
+    std::wstring inFile = tempFilePath(L"browser-preview-in", id, L".hue.md");
+    std::wstring outFile = tempFilePath(L"browser-preview", id, L".html");
 
     if (!writeUtf8File(inFile, content)) return;
 
@@ -1123,10 +1412,9 @@ void __cdecl cmdDowngradeToGitHub() {
     if (!sci) return;
 
     std::string content = getBufferUtf8(sci);
-    wchar_t tempDir[MAX_PATH] = { 0 };
-    ::GetTempPathW(MAX_PATH, tempDir);
-    std::wstring inFile = std::wstring(tempDir) + L"hue-npp-downgrade-in.hue.md";
-    std::wstring outFile = std::wstring(tempDir) + L"hue-npp-downgrade-out.md";
+    LONG id = nextTempJob();
+    std::wstring inFile = tempFilePath(L"downgrade-in", id, L".hue.md");
+    std::wstring outFile = tempFilePath(L"downgrade-out", id, L".md");
 
     if (!writeUtf8File(inFile, content)) return;
 
@@ -1243,10 +1531,17 @@ LRESULT CALLBACK DockWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
             return 0;
         }
         case WM_TIMER: {
-            if (wParam == 1001) {
-                ::KillTimer(hWnd, 1001);
+            if (wParam == TIMER_PREVIEW) {
+                ::KillTimer(hWnd, TIMER_PREVIEW);
                 updateDockedPreview(false);
+            } else if (wParam == TIMER_COLORING) {
+                ::KillTimer(hWnd, TIMER_COLORING);
+                refreshVisibleColoring();
             }
+            return 0;
+        }
+        case WM_HUE_PREVIEW_DONE: {
+            finishPreview(reinterpret_cast<PreviewJob*>(lParam));
             return 0;
         }
         case WM_DESTROY: {
@@ -1343,6 +1638,8 @@ extern "C" __declspec(dllexport) void __cdecl beNotified(SCNotification *notifyC
                 ::SendMessage(g_nppData._nppHandle, NPPM_DMMREGASDCKDLG, 0, (LPARAM)&tbData);
             }
 
+            allocateIndicators();
+            g_isMarkdownBuffer = currentFileIsMarkdown();
             refreshHueColoring(true);
             break;
         }
@@ -1356,6 +1653,7 @@ extern "C" __declspec(dllexport) void __cdecl beNotified(SCNotification *notifyC
         case NPPN_FILEOPENED:
         case NPPN_WORDSTYLESUPDATED:
         case NPPN_DARKMODECHANGED:
+            g_isMarkdownBuffer = currentFileIsMarkdown();
             refreshHueColoring(true);
             if (g_hDockWnd && ::IsWindowVisible(g_hDockWnd)) {
                 updateDockedPreview(true);
@@ -1363,6 +1661,8 @@ extern "C" __declspec(dllexport) void __cdecl beNotified(SCNotification *notifyC
             break;
 
         case NPPN_FILESAVED:
+            // Save As can change the file type.
+            g_isMarkdownBuffer = currentFileIsMarkdown();
             refreshHueColoring(true);
             if (g_autoPreviewOnSave && g_hDockWnd && ::IsWindowVisible(g_hDockWnd)) {
                 updateDockedPreview(true);
@@ -1370,14 +1670,19 @@ extern "C" __declspec(dllexport) void __cdecl beNotified(SCNotification *notifyC
             break;
 
         case SCN_UPDATEUI:
-            refreshHueColoring(false);
+            // Scrolling shows new lines: color them after a short pause.
+            // Caret moves and selections change nothing, so they do no work.
+            if ((notifyCode->updated & SC_UPDATE_V_SCROLL) && g_hDockWnd) {
+                ::SetTimer(g_hDockWnd, TIMER_COLORING, 100, NULL);
+            }
             break;
 
         case SCN_MODIFIED:
             if (notifyCode->modificationType & (SC_MOD_INSERTTEXT | SC_MOD_DELETETEXT)) {
-                refreshHueColoring(false);
+                // Color after a pause in typing, and only the lines near the screen.
+                if (g_hDockWnd) ::SetTimer(g_hDockWnd, TIMER_COLORING, 150, NULL);
                 if (g_hDockWnd && ::IsWindowVisible(g_hDockWnd)) {
-                    ::SetTimer(g_hDockWnd, 1001, 350, NULL);
+                    ::SetTimer(g_hDockWnd, TIMER_PREVIEW, 350, NULL);
                 }
             }
             break;

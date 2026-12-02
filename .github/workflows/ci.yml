@@ -4,6 +4,8 @@ on:
   push:
     branches: ["main"]
   pull_request:
+  # Run by hand on a branch: gh workflow run ci.yml --ref <branch>
+  workflow_dispatch:
 
 jobs:
   test:
@@ -42,6 +44,26 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/check-release-sync.js
+
+  notepadpp:
+    # Builds hue-md.dll with MSVC and runs the native tests: indicator fills
+    # against a mock Notepad++, and a render in the embedded browser control.
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and test the Notepad++ plugin
+        shell: pwsh
+        run: ./packages/notepadpp-hue/test.ps1
 
   emacs:
     runs-on: ubuntu-latest

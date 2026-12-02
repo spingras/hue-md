@@ -1,5 +1,8 @@
 #include "../src/HueMarkdownPlugin.cpp"
 
+// The repository root, from HUE_MD_ROOT (test.ps1 sets it).
+static const std::wstring g_repoRoot = hueRootFromEnv();
+
 struct WebHostTestAccess {
     static bool contains(WebHost &host, const wchar_t *expected) {
         IDispatch *dispatch = nullptr;

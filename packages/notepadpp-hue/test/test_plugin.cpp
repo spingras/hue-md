@@ -73,6 +73,9 @@ static std::vector<FillRecord> g_fills;
 static HWND g_registeredPanel = nullptr;
 static int g_showRequests = 0;
 static bool g_rightDock = false;
+// The mock host hands out indicators 40 to 56 (NPPM_ALLOCATEINDICATOR).
+static const int kIndicBase = 40;
+static int g_allocRequests = 0;
 
 static LRESULT CALLBACK MockSciWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     switch (msg) {
@@ -84,6 +87,12 @@ static LRESULT CALLBACK MockSciWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARA
                 g_rightDock = (data->mask & 0x70000000) == 0x10000000;
             }
             g_registeredPanel = *reinterpret_cast<HWND*>(lParam);
+            return TRUE;
+        // NPPM_ALLOCATEINDICATOR, from the public Notepad_plus_msgs.h.
+        case WM_USER + 1000 + 113:
+            ++g_allocRequests;
+            if (wParam != 17) return FALSE;
+            *reinterpret_cast<int*>(lParam) = kIndicBase;
             return TRUE;
         case WM_USER + 1000 + 30:
             if (reinterpret_cast<HWND>(lParam) == g_registeredPanel) ++g_showRequests;
@@ -126,6 +135,9 @@ int wmain(int argc, wchar_t **argv) {
     std::ostringstream oss;
     oss << ifs.rdbuf();
     g_docBuffer = oss.str();
+    // Cases the demo does not hold: black and short hex values, and Hue
+    // syntax inside code, which must stay plain.
+    g_docBuffer += "\nHex: {#000000: black} {#abc: short} and `{red: in code}`\n\n```\n{red: in fence}\n```\n";
 
     HMODULE hDll = ::LoadLibraryW(argv[1]);
     if (!hDll) {
@@ -188,11 +200,23 @@ int wmain(int argc, wchar_t **argv) {
 
     printf("Total indicator fills on demo.hue.md: %zu\n", g_fills.size());
     bool foundPassing = false, foundWarn = false, foundBlocked = false, foundFalsePositive = false;
+    bool foundBlack = false, foundShort = false, foundCode = false, outsideAllocation = false;
+    const int hexFg = kIndicBase + 14;
     for (const auto &f : g_fills) {
-        if (f.snippet == "passing" && f.indicator == 11) foundPassing = true; // 8 + HUE_GREEN(3) = 11
-        if (f.snippet == "71%" && f.indicator == 9) foundWarn = true;         // 8 + HUE_ORANGE(1) = 9
-        if (f.snippet == "blocked" && f.indicator == 8) foundBlocked = true;  // 8 + HUE_RED(0) = 8
+        if (f.snippet == "passing" && f.indicator == kIndicBase + 3) foundPassing = true; // HUE_GREEN
+        if (f.snippet == "71%" && f.indicator == kIndicBase + 1) foundWarn = true;        // HUE_ORANGE
+        if (f.snippet == "blocked" && f.indicator == kIndicBase + 0) foundBlocked = true; // HUE_RED
         if (f.snippet == "1" || f.snippet == "value") foundFalsePositive = true;
+        if (f.snippet == "black" && f.indicator == hexFg) foundBlack = true;
+        if (f.snippet == "short" && f.indicator == hexFg) foundShort = true;
+        if (f.snippet == "in code" || f.snippet == "in fence") foundCode = true;
+        if (f.indicator < kIndicBase || f.indicator >= kIndicBase + 17) outsideAllocation = true;
+    }
+    printf("Checks: allocRequests=%d, black=%d, short=%d, codeColored=%d, outsideAllocation=%d\n",
+           g_allocRequests, foundBlack, foundShort, foundCode, outsideAllocation);
+    if (g_allocRequests != 1 || !foundBlack || !foundShort || foundCode || outsideAllocation) {
+        printf("TEST FAILED\n");
+        return 1;
     }
 
     printf("Checks: passing(green)=%d, 71%%(orange)=%d, blocked(red)=%d, falsePositive=%d\n",
