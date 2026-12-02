@@ -1,0 +1,89 @@
+{
+  "port": "github-hue (content script)",
+  "note": "Examples where the content script, on GitHub-like HTML, makes other Hue elements than the JavaScript parser finds. Compared without positions; box sides and bottoms are not compared. GitHub keeps [ ] and [x] as its own checkboxes; they count as tasks.",
+  "passed": 111,
+  "total": 120,
+  "differences": [
+    {
+      "example": 19,
+      "file": "spec/spec.md",
+      "number": 19,
+      "missing": [
+        "span style={\"fg\":\"red\"}"
+      ],
+      "extra": []
+    },
+    {
+      "example": 24,
+      "file": "spec/spec.md",
+      "number": 24,
+      "missing": [
+        "span style={\"fg\":\"red\"}"
+      ],
+      "extra": []
+    },
+    {
+      "example": 32,
+      "file": "spec/spec.md",
+      "number": 32,
+      "missing": [],
+      "extra": [
+        "span style={\"fg\":\"red\"}"
+      ]
+    },
+    {
+      "example": 64,
+      "file": "spec/spec.md",
+      "number": 64,
+      "missing": [],
+      "extra": [
+        "diff-add"
+      ]
+    },
+    {
+      "example": 70,
+      "file": "spec/spec.md",
+      "number": 70,
+      "missing": [],
+      "extra": [
+        "kbd"
+      ]
+    },
+    {
+      "example": 83,
+      "file": "spec/spec.md",
+      "number": 83,
+      "missing": [
+        "box-top"
+      ],
+      "extra": []
+    },
+    {
+      "example": 99,
+      "file": "spec/acc/ACC.md",
+      "number": 9,
+      "missing": [
+        "box-top"
+      ],
+      "extra": []
+    },
+    {
+      "example": 105,
+      "file": "spec/acc/ACC.md",
+      "number": 15,
+      "missing": [],
+      "extra": [
+        "kbd"
+      ]
+    },
+    {
+      "example": 113,
+      "file": "spec/acc/ACC.md",
+      "number": 23,
+      "missing": [],
+      "extra": [
+        "diff-add"
+      ]
+    }
+  ]
+}
