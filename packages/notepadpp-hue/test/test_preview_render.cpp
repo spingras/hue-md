@@ -47,7 +47,8 @@ int main() {
                 TranslateMessage(&message);
                 DispatchMessageW(&message);
             }
-            if (WebHostTestAccess::contains(host, L"Hue demo") && WebHostTestAccess::contains(host, L"passing")) { result = 0; break; }
+            // The demo's heading and a span from its first line.
+            if (WebHostTestAccess::contains(host, L"Hue Markdown") &&WebHostTestAccess::contains(host, L"passing")) { result = 0; break; }
             MsgWaitForMultipleObjects(0, nullptr, FALSE, 50, QS_ALLINPUT);
         }
         DeleteFileW(file.c_str());
