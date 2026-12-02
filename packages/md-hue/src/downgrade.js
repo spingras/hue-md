@@ -6,7 +6,7 @@
 // It rewrites the source text instead of re-serializing a syntax tree, so
 // everything that is not Hue stays byte-for-byte as the author wrote it.
 import MarkdownIt from 'markdown-it'
-import hue, { findInlineHue, parseTop, stripSide, parseSplitBoxes } from '../../../src/index.js'
+import hue, { findInlineHue, parseTop, stripInterior, parseSplitBoxes } from '../../../src/index.js'
 
 // GitHub alert type for each palette color. Gray and unstyled boxes become plain quotes.
 export const ALERTS = {
@@ -100,7 +100,7 @@ function boxToAlert (lines, opts) {
   const parsed = parseTop(lines[0].slice(prefix.length).trimStart())
   const style = parsed?.style || { fg: null, bg: null }
   const title = parsed?.title || ''
-  const interior = lines.slice(1, -1).map((l) => stripSide(l.slice(Math.min(prefix.length, linePrefix(l).length)).trimStart()))
+  const interior = stripInterior(lines.slice(1, -1).map((l) => l.slice(Math.min(prefix.length, linePrefix(l).length)).trimStart()))
   return renderAlertLines(style, title, interior, prefix, opts)
 }
 

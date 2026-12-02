@@ -12,7 +12,7 @@
 // Each node carries `data.hName` / `data.hProperties` (and `data.hChildren`
 // for leaves), so remark-rehype renders it without any custom handler.
 import { fromMarkdown } from 'mdast-util-from-markdown'
-import { matchProgressBar, parseSpec, parseSplitBoxes, parseTop, stripSide, styleClasses } from 'markdown-it-hue/core'
+import { matchProgressBar, parseSpec, parseSplitBoxes, parseTop, stripInterior, styleClasses } from 'markdown-it-hue/core'
 import { isDiffSpec } from './syntax.js'
 
 function spanData (style) {
@@ -128,7 +128,7 @@ export function hueFromMarkdown (getOptions) {
       }, token)
       return
     }
-    this.enter(boxNode(parseTop(lines[0].trimEnd()), lines.slice(1, -1).map(stripSide), token.start.line), token)
+    this.enter(boxNode(parseTop(lines[0].trimEnd()), stripInterior(lines.slice(1, -1)), token.start.line), token)
   }
 
   function exitNode (token) {

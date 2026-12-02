@@ -109,11 +109,49 @@ export function parseLabel (raw) {
 }
 
 // Interior line -> its content: drop the left border, one space, the right border and trailing space.
+// A line without a right border that ends in two or more spaces keeps two spaces,
+// so a Markdown hard line break inside a box stays a hard line break.
 export function stripSide (text) {
   let t = text.replace(BOX_SIDE, '')
   if (t.startsWith(' ')) t = t.slice(1)
-  t = t.replace(/\s*[│|]\s*$/, '')
-  return t.replace(/\s+$/, '')
+  const right = /\s*[│|]\s*$/
+  const bordered = right.test(t)
+  t = t.replace(right, '')
+  const hardBreak = !bordered && / {2,}$/.test(t) && t.trim() !== ''
+  t = t.replace(/\s+$/, '')
+  return hardBreak ? t + '  ' : t
+}
+
+// All interior lines of one box -> their contents (stripSide on each line).
+// One exception: inside nested boxes, a line that holds only side characters,
+// no more than the nesting depth, is the nested boxes' own empty line
+// ("| |" -> "|"), not a line with an outer right border. Only nested boxes
+// with a top and a matching bottom line count, so an unclosed box or a
+// box-like line in a code block changes nothing. Every other line is the
+// same as with stripSide.
+export function stripInterior (lines) {
+  const plain = lines.map(stripSide)
+  // Box borders in each line, after the side characters of any nested boxes
+  const kind = plain.map((p) => {
+    const s = p.replace(/^(?:[│|] ?)+/, '').trim()
+    if (s && s.split(/\s{2,}/).every((seg) => BOX_BOTTOM.test(seg))) return parseTop(s) ? 'either' : 'bottom'
+    return parseTop(s) ? 'top' : null
+  })
+  const step = new Array(lines.length).fill(0)
+  const open = []
+  kind.forEach((k, i) => {
+    if ((k === 'bottom' || k === 'either') && open.length) { step[open.pop()] = 1; step[i] = -1 } else if (k === 'top' || k === 'either') open.push(i)
+  })
+
+  let depth = 0
+  return lines.map((line, i) => {
+    let t = line.replace(BOX_SIDE, '')
+    if (t.startsWith(' ')) t = t.slice(1)
+    const sides = /^(?:[│|] *)+$/.test(t) ? t.replace(/ /g, '').length : 0
+    const content = depth > 0 && sides > 0 && sides <= depth ? t.trimEnd() : plain[i]
+    depth += step[i]
+    return content
+  })
 }
 
 // ---------------------------------------------------------------- v0.2: split box columns
@@ -128,9 +166,13 @@ export function findBoxColumnStarts (line) {
   return starts
 }
 
+// Side-by-side boxes starting at lines[0]. `lines` is an array, or a function
+// (i) -> line text that returns undefined after the last line, so a parser can
+// read lines on demand. Returns { cols: [{ top, inner }], lineCount } or null.
 export function parseSplitBoxes (lines) {
-  if (!lines.length) return null
-  const first = lines[0]
+  const at = typeof lines === 'function' ? lines : (i) => lines[i]
+  const first = at(0)
+  if (first === undefined) return null
   const starts = findBoxColumnStarts(first)
   if (starts.length < 2) return null
 
@@ -143,8 +185,9 @@ export function parseSplitBoxes (lines) {
   }
 
   let endIdx = -1
-  for (let i = 1; i < lines.length; i++) {
-    const text = lines[i]
+  for (let i = 1; ; i++) {
+    const text = at(i)
+    if (text === undefined) break
     for (let k = 0; k < starts.length; k++) {
       const seg = (k < starts.length - 1 ? text.slice(starts[k], starts[k + 1]) : text.slice(starts[k])).trimEnd()
       if (cols[k].closed) {
@@ -152,7 +195,7 @@ export function parseSplitBoxes (lines) {
       } else if (BOX_BOTTOM.test(seg)) {
         cols[k].closed = true
       } else if (BOX_SIDE.test(seg)) {
-        cols[k].inner.push(stripSide(seg))
+        cols[k].inner.push(seg)
       } else {
         return null
       }
@@ -164,7 +207,7 @@ export function parseSplitBoxes (lines) {
   }
 
   if (endIdx === -1) return null
-  return { cols, lineCount: endIdx + 1 }
+  return { cols: cols.map((c) => ({ top: c.top, inner: stripInterior(c.inner) })), lineCount: endIdx + 1 }
 }
 
 // ---------------------------------------------------------------- v0.2: multi-state tasks

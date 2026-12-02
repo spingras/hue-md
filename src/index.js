@@ -24,6 +24,7 @@ import {
   parseLabel,
   parseTop,
   stripSide,
+  stripInterior,
   styleClasses,
   BOX_TOP,
   BOX_BOTTOM,
@@ -405,47 +406,46 @@ function parseInterior (state, lines, firstLine) {
   }
 }
 
+// Box tokens: open, optional title, the parsed interior, close.
+function pushBox (state, opts, top, inner, startLine, endLine) {
+  const { style, title, corners } = top
+  const open = state.push('hue_box_open', 'div', 1)
+  open.attrs = styleAttrs(style, opts, 'box')
+  open.attrs.push(['role', 'note'])
+  open.block = true
+  open.map = [startLine, endLine]
+  open.meta = { style, title, corners }
+
+  if (title) {
+    const t = state.push('hue_box_title_open', 'div', 1)
+    t.attrs = [['class', 'hue-box-title']]
+    const il = state.push('inline', '', 0)
+    il.content = title
+    il.map = [startLine, startLine + 1]
+    il.children = []
+    state.push('hue_box_title_close', 'div', -1)
+  }
+
+  parseInterior(state, inner, startLine + 1)
+  state.push('hue_box_close', 'div', -1).block = true
+}
+
 function hueSplitBox (opts) {
   return function hue_split_box (state, startLine, endLine, silent) {
     if (state.sCount[startLine] - state.blkIndent >= 4) return false
     const baseIndent = state.tShift[startLine]
     const first = lineText(state, startLine)
-    const starts = findBoxColumnStarts(first)
-    if (starts.length < 2) return false
+    if (findBoxColumnStarts(first).length < 2) return false
 
-    const cols = []
-    for (let k = 0; k < starts.length; k++) {
-      const seg = first.slice(starts[k], starts[k + 1]).trimEnd()
-      const top = parseTop(seg)
-      if (!top) return false
-      cols.push({ top, inner: [], closed: false })
-    }
-
-    let endIdx = -1
-    for (let line = startLine + 1; line < endLine; line++) {
-      const text = rawLineWithIndent(state, line, baseIndent)
-      for (let k = 0; k < starts.length; k++) {
-        const seg = (k < starts.length - 1 ? text.slice(starts[k], starts[k + 1]) : text.slice(starts[k])).trimEnd()
-        if (cols[k].closed) {
-          if (seg.trim() !== '') return false
-        } else if (BOX_BOTTOM.test(seg)) {
-          cols[k].closed = true
-        } else if (BOX_SIDE.test(seg)) {
-          cols[k].inner.push(stripSide(seg))
-        } else {
-          return false
-        }
-      }
-      if (cols.every((c) => c.closed)) {
-        endIdx = line
-        break
-      }
-    }
-
-    if (endIdx === -1) return false
+    const split = parseSplitBoxes((i) => {
+      if (i === 0) return first
+      const line = startLine + i
+      return line < endLine ? rawLineWithIndent(state, line, baseIndent) : undefined
+    })
+    if (!split) return false
     if (silent) return true
 
-    const lineCount = endIdx - startLine + 1
+    const { cols, lineCount } = split
     const wrapOpen = state.push('hue_columns_open', 'div', 1)
     wrapOpen.attrs = [['class', `hue-columns hue-columns-${cols.length}`]]
     if (opts.inlineStyles) {
@@ -455,28 +455,7 @@ function hueSplitBox (opts) {
     wrapOpen.map = [startLine, startLine + lineCount]
     wrapOpen.meta = { columns: cols.length }
 
-    for (const col of cols) {
-      const { style, title, corners } = col.top
-      const open = state.push('hue_box_open', 'div', 1)
-      open.attrs = styleAttrs(style, opts, 'box')
-      open.attrs.push(['role', 'note'])
-      open.block = true
-      open.map = [startLine, startLine + lineCount]
-      open.meta = { style, title, corners }
-
-      if (title) {
-        const t = state.push('hue_box_title_open', 'div', 1)
-        t.attrs = [['class', 'hue-box-title']]
-        const il = state.push('inline', '', 0)
-        il.content = title
-        il.map = [startLine, startLine + 1]
-        il.children = []
-        state.push('hue_box_title_close', 'div', -1)
-      }
-
-      parseInterior(state, col.inner, startLine + 1)
-      state.push('hue_box_close', 'div', -1).block = true
-    }
+    for (const col of cols) pushBox(state, opts, col.top, col.inner, startLine, startLine + lineCount)
 
     state.push('hue_columns_close', 'div', -1).block = true
     state.line = startLine + lineCount
@@ -497,34 +476,34 @@ function hueBox (opts) {
       const text = lineText(state, line)
       if (BOX_BOTTOM.test(text)) { closed = true; break }
       if (!BOX_SIDE.test(text)) return false
-      inner.push(stripSide(text))
+      inner.push(text)
     }
     if (!closed) return false
     if (silent) return true
 
-    const { style, title, corners } = top
-    const open = state.push('hue_box_open', 'div', 1)
-    open.attrs = styleAttrs(style, opts, 'box')
-    open.attrs.push(['role', 'note'])
-    open.block = true
-    open.map = [startLine, line + 1]
-    open.meta = { style, title, corners }
-
-    if (title) {
-      const t = state.push('hue_box_title_open', 'div', 1)
-      t.attrs = [['class', 'hue-box-title']]
-      const il = state.push('inline', '', 0)
-      il.content = title
-      il.map = [startLine, startLine + 1]
-      il.children = []
-      state.push('hue_box_title_close', 'div', -1)
-    }
-
-    parseInterior(state, inner, startLine + 1)
-
-    state.push('hue_box_close', 'div', -1).block = true
+    pushBox(state, opts, top, stripInterior(inner), startLine, line + 1)
     state.line = line + 1
     return true
+  }
+}
+
+// Box interiors show each line on its own line (CSS `white-space: pre-line`).
+// - With inline styles there is no stylesheet, so box paragraphs get the rule inline.
+// - A line break inside a box renders as a bare <br>: "<br>\n" would show an extra
+//   empty line under pre-line. This covers hard breaks and, with `breaks: true`, soft breaks.
+function hueBoxLines (opts) {
+  return function hue_box_lines (state) {
+    let depth = 0
+    for (const t of state.tokens) {
+      if (t.type === 'hue_box_open') depth++
+      else if (t.type === 'hue_box_close') depth--
+      else if (depth > 0 && t.type === 'paragraph_open' && opts.inlineStyles) t.attrSet('style', 'white-space:pre-line')
+      else if (depth > 0 && t.type === 'inline' && t.children) {
+        for (const c of t.children) {
+          if (c.type === 'hardbreak' || c.type === 'softbreak') c.meta = { ...(c.meta || {}), hueBox: true }
+        }
+      }
+    }
   }
 }
 
@@ -607,6 +586,19 @@ export default function hue (md, options = {}) {
   })
 
   md.core.ruler.after('inline', 'hue_tasks', hueTaskRule(opts))
+  md.core.ruler.after('hue_tasks', 'hue_box_lines', hueBoxLines(opts))
+
+  const br = (o) => (o.xhtmlOut ? '<br />' : '<br>')
+  const hardbreak = md.renderer.rules.hardbreak
+  md.renderer.rules.hardbreak = (tokens, idx, o, env, self) => {
+    if (tokens[idx].meta?.hueBox) return br(o)
+    return hardbreak ? hardbreak(tokens, idx, o, env, self) : br(o) + '\n'
+  }
+  const softbreak = md.renderer.rules.softbreak
+  md.renderer.rules.softbreak = (tokens, idx, o, env, self) => {
+    if (tokens[idx].meta?.hueBox && o.breaks) return br(o)
+    return softbreak ? softbreak(tokens, idx, o, env, self) : (o.breaks ? br(o) + '\n' : '\n')
+  }
 
   md.renderer.rules.hue_task_box = (tokens, idx, o, env, self) => {
     const t = tokens[idx]
@@ -650,6 +642,7 @@ export {
   parseLabel,
   parseTop,
   stripSide,
+  stripInterior,
   BOX_TOP,
   BOX_BOTTOM,
   BOX_SIDE,

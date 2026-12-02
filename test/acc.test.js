@@ -50,8 +50,10 @@ const v1SpecText = readFileSync(new URL('../spec/spec.md', import.meta.url), 'ut
 const v1End = v1SpecText.split('\n').indexOf('# Diff spans') + 1
 const v1Examples = parseSpecExamples(v1SpecText).filter((ex) => ex.line < v1End)
 
-test('ACC backward compatibility: all 58 Hue v0.1 spec examples pass unchanged with hueNext', () => {
-  assert.equal(v1Examples.length, 58)
+// 58 examples from v0.1, plus two added later in the Interior section
+// (a hard break in a box, and empty lines in a nested box).
+test('ACC backward compatibility: all 60 Hue v0.1 section spec examples pass with hueNext', () => {
+  assert.equal(v1Examples.length, 60)
   for (const ex of v1Examples) {
     assert.equal(md.render(ex.markdown), ex.html, `v0.1 spec example ${ex.number} failed`)
   }

@@ -654,7 +654,26 @@ reference stylesheet sets `white-space: pre-line` on box paragraphs so
 the browser shows that newline as a line break. The GFM downgrade
 writes a hard line break (two trailing spaces) and terminals keep the
 lines as drawn. So `│ one` and `│ two` render as one `<p>` that
-holds both lines and displays them as two lines.
+holds both lines and displays them as two lines. With inline styles
+(no stylesheet), box paragraphs carry `white-space: pre-line` in their
+`style` attribute instead.
+
+A line without a right border that ends in two or more spaces is a
+Markdown hard line break, as outside a box. Inside a box it renders as
+a bare `<br>` without a newline, so it does not add an empty line
+under `pre-line`. On a line with a right border, spaces before the
+border are padding, not a break:
+
+```````````````````````````````` example
++-- ok
+| one  
+| two
++--
+.
+<div class="hue-box hue-box-green" role="note">
+<p>one<br />two</p>
+</div>
+````````````````````````````````
 
 Boxes nest:
 
@@ -668,6 +687,28 @@ Boxes nest:
 <div class="hue-box hue-box-blue" role="note">
 <div class="hue-box hue-box-red" role="note">
 <p>inner</p>
+</div>
+</div>
+````````````````````````````````
+
+Inside a nested box that has a top and a bottom line, a line that
+holds only side characters (no more than the nesting depth) is an
+empty line of the nested box, not an outer right border. So the
+nested box keeps its blank lines:
+
+```````````````````````````````` example
++-- ok
+| +-- warn
+| | one
+| |
+| | two
+| +--
++--
+.
+<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-orange" role="note">
+<p>one</p>
+<p>two</p>
 </div>
 </div>
 ````````````````````````````````

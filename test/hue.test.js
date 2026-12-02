@@ -221,3 +221,41 @@ test('split box and nested box interiors map to their lines in the file', () => 
   ])
 })
 
+
+test('box lines show on their own line with inline styles too', () => {
+  const html = new MarkdownIt().use(hue, { inlineStyles: true }).render('+-- ok\n| one\n| two\n+--')
+  assert.match(html, /<p style="white-space:pre-line">one\ntwo<\/p>/)
+})
+
+test('two trailing spaces in a box keep a hard break, as a bare <br>', () => {
+  const md = new MarkdownIt().use(hue)
+  assert.match(md.render('+-- ok\n| one  \n| two\n+--'), /<p>one<br>two<\/p>/)
+  // Spaces before a right border are padding, not a break
+  assert.match(md.render('┌─ ok ─┐\n│ a   │\n│ b   │\n└──────┘'), /<p>a\nb<\/p>/)
+  // Outside a box nothing changes
+  assert.match(md.render('a  \nb'), /<p>a<br>\nb<\/p>/)
+})
+
+test('with breaks: true, soft breaks in a box are a bare <br>', () => {
+  const html = new MarkdownIt({ breaks: true }).use(hue).render('+-- ok\n| one\n| two\n+--\n\nc\nd')
+  assert.match(html, /<p>one<br>two<\/p>/)
+  assert.match(html, /<p>c<br>\nd<\/p>/)
+})
+
+test('nested | boxes keep their empty lines, at any depth', () => {
+  const md = new MarkdownIt().use(hue)
+  const two = md.render('+-- ok\n| +-- info\n| | +-- warn\n| | | a\n| | |\n| | | b\n| | +--\n| |\n| | c\n| +--\n+--')
+  assert.match(two, /hue-box-orange" role="note">\n<p>a<\/p>\n<p>b<\/p>\n<\/div>\n<p>c<\/p>/)
+})
+
+test('nested-box rule leaves other side-only lines as before', () => {
+  const md = new MarkdownIt().use(hue)
+  // An open top with right borders on the sides
+  assert.match(md.render('┌─ ok T\n│ a │\n└─'), /<p>a<\/p>/)
+  // A side-only line with no nested box around it
+  assert.match(md.render('+-- ok\n| |\n| x\n+--'), /<p>x<\/p>/)
+  // An inner box that never closes
+  assert.match(md.render('+-- ok\n| +-- warn\n| | a\n| |\n+--'), /<p>\+-- warn\n\| a<\/p>/)
+  // A box-like line inside a code block
+  assert.match(md.render('+-- ok\n| ```\n| +-- note\n| |\n| ```\n+--'), /<code>\+-- note\n\n<\/code>/)
+})

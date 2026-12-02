@@ -31,7 +31,7 @@ import {
   isValidKeycap,
   parseSplitBoxes,
   parseTop,
-  stripSide,
+  stripInterior,
   styleClasses
 } from './core.js'
 
@@ -342,11 +342,11 @@ export function boxSegments (lines) {
         const t = lines[j].replace(/^\s+/, '')
         if (BOX_BOTTOM.test(t)) { closed = true; break }
         if (!BOX_SIDE.test(t)) break
-        inner.push(stripSide(t))
+        inner.push(t)
       }
       if (closed) {
         flush()
-        segs.push({ type: 'box', top, inner })
+        segs.push({ type: 'box', top, inner: stripInterior(inner) })
         found = true
         i = j + 1
         continue

@@ -38,6 +38,7 @@ export default function remarkHue () {
   return function transformer (tree) {
     unwrapFences(tree)
     tasks(tree, null)
+    boxBreaks(tree, false)
   }
 
   function unwrapFences (parent) {
@@ -53,6 +54,20 @@ export default function remarkHue () {
       unwrapFences(node)
     }
   }
+}
+
+// ---------------------------------------------------------------- box line breaks
+
+// Box interiors show each line on its own line (CSS `white-space: pre-line`).
+// remark-rehype writes a newline after each <br>, which would show as an extra
+// empty line there, so a break inside a box becomes a bare <br>.
+function boxBreaks (node, inBox) {
+  if (!node.children) return
+  const here = inBox || node.type === 'hueBox'
+  node.children.forEach((child, i) => {
+    if (here && child.type === 'break') node.children[i] = { type: 'hueBreak', data: { hName: 'br' } }
+    else boxBreaks(child, here)
+  })
 }
 
 // ---------------------------------------------------------------- tasks
