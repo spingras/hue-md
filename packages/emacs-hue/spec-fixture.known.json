@@ -1,0 +1,573 @@
+{
+  "port": "emacs-hue",
+  "note": "Examples where hue-markdown-fontify-buffer makes other Hue tokens than the JavaScript parser finds. Box top and bottom lines compare as one kind; styles are not compared.",
+  "passed": 72,
+  "total": 120,
+  "differences": [
+    {
+      "example": 9,
+      "file": "spec/spec.md",
+      "number": 9,
+      "missing": [
+        "span@0-11"
+      ],
+      "extra": []
+    },
+    {
+      "example": 15,
+      "file": "spec/spec.md",
+      "number": 15,
+      "missing": [
+        "span@0-19"
+      ],
+      "extra": [
+        "span@0-12"
+      ]
+    },
+    {
+      "example": 18,
+      "file": "spec/spec.md",
+      "number": 18,
+      "missing": [
+        "span@0-29"
+      ],
+      "extra": []
+    },
+    {
+      "example": 23,
+      "file": "spec/spec.md",
+      "number": 23,
+      "missing": [
+        "span@0-56"
+      ],
+      "extra": [
+        "span@0-28"
+      ]
+    },
+    {
+      "example": 27,
+      "file": "spec/spec.md",
+      "number": 27,
+      "missing": [],
+      "extra": [
+        "span@4-12"
+      ]
+    },
+    {
+      "example": 48,
+      "file": "spec/spec.md",
+      "number": 48,
+      "missing": [
+        "box-border@19-29",
+        "box-border@53-63",
+        "box-side@36-37",
+        "box-side@45-46"
+      ],
+      "extra": []
+    },
+    {
+      "example": 49,
+      "file": "spec/spec.md",
+      "number": 49,
+      "missing": [
+        "box-border@40-43",
+        "box-border@9-17",
+        "box-side@20-21",
+        "box-side@32-33"
+      ],
+      "extra": []
+    },
+    {
+      "example": 53,
+      "file": "spec/spec.md",
+      "number": 53,
+      "missing": [
+        "box-border@2-12",
+        "box-border@28-38",
+        "box-side@15-16",
+        "box-side@24-25"
+      ],
+      "extra": []
+    },
+    {
+      "example": 61,
+      "file": "spec/spec.md",
+      "number": 61,
+      "missing": [
+        "diff-add@6-27",
+        "diff-del@29-53"
+      ],
+      "extra": []
+    },
+    {
+      "example": 62,
+      "file": "spec/spec.md",
+      "number": 62,
+      "missing": [
+        "diff-add@0-36",
+        "diff-del@41-62"
+      ],
+      "extra": []
+    },
+    {
+      "example": 63,
+      "file": "spec/spec.md",
+      "number": 63,
+      "missing": [
+        "diff-add@0-37"
+      ],
+      "extra": []
+    },
+    {
+      "example": 65,
+      "file": "spec/spec.md",
+      "number": 65,
+      "missing": [
+        "kbd@17-26",
+        "kbd@29-34",
+        "kbd@6-14"
+      ],
+      "extra": []
+    },
+    {
+      "example": 66,
+      "file": "spec/spec.md",
+      "number": 66,
+      "missing": [
+        "kbd@23-33",
+        "kbd@37-47",
+        "kbd@4-19"
+      ],
+      "extra": []
+    },
+    {
+      "example": 67,
+      "file": "spec/spec.md",
+      "number": 67,
+      "missing": [
+        "kbd@13-22",
+        "kbd@24-31",
+        "kbd@33-39",
+        "kbd@4-11",
+        "kbd@44-49"
+      ],
+      "extra": []
+    },
+    {
+      "example": 71,
+      "file": "spec/spec.md",
+      "number": 71,
+      "missing": [
+        "progress@32-48",
+        "progress@57-73",
+        "progress@6-23",
+        "progress@79-95"
+      ],
+      "extra": []
+    },
+    {
+      "example": 72,
+      "file": "spec/spec.md",
+      "number": 72,
+      "missing": [
+        "progress@8-23"
+      ],
+      "extra": []
+    },
+    {
+      "example": 73,
+      "file": "spec/spec.md",
+      "number": 73,
+      "missing": [
+        "progress@7-21"
+      ],
+      "extra": []
+    },
+    {
+      "example": 75,
+      "file": "spec/spec.md",
+      "number": 75,
+      "missing": [
+        "task@106-109",
+        "task@2-5",
+        "task@27-30",
+        "task@55-58",
+        "task@80-83"
+      ],
+      "extra": []
+    },
+    {
+      "example": 76,
+      "file": "spec/spec.md",
+      "number": 76,
+      "missing": [
+        "task@3-6"
+      ],
+      "extra": []
+    },
+    {
+      "example": 77,
+      "file": "spec/spec.md",
+      "number": 77,
+      "missing": [
+        "task@2-5"
+      ],
+      "extra": []
+    },
+    {
+      "example": 80,
+      "file": "spec/spec.md",
+      "number": 80,
+      "missing": [
+        "box-border@0-20",
+        "box-border@165-168",
+        "box-border@195-198",
+        "box-border@30-51",
+        "box-side@110-111",
+        "box-side@140-141",
+        "box-side@52-53",
+        "box-side@82-83"
+      ],
+      "extra": []
+    },
+    {
+      "example": 81,
+      "file": "spec/spec.md",
+      "number": 81,
+      "missing": [
+        "box-border@0-21",
+        "box-border@113-134",
+        "box-border@23-44",
+        "box-border@90-111",
+        "box-side@45-46",
+        "box-side@65-66",
+        "box-side@68-69",
+        "box-side@88-89"
+      ],
+      "extra": []
+    },
+    {
+      "example": 82,
+      "file": "spec/spec.md",
+      "number": 82,
+      "missing": [
+        "box-border@0-13",
+        "box-border@111-114",
+        "box-border@128-131",
+        "box-border@17-31",
+        "box-border@34-45",
+        "box-border@94-97",
+        "box-side@46-47",
+        "box-side@63-64",
+        "box-side@80-81"
+      ],
+      "extra": []
+    },
+    {
+      "example": 83,
+      "file": "spec/spec.md",
+      "number": 83,
+      "missing": [
+        "box-border@0-12",
+        "box-border@111-114",
+        "box-border@17-32",
+        "box-border@63-66",
+        "box-side@33-34",
+        "box-side@50-51",
+        "box-side@80-81"
+      ],
+      "extra": []
+    },
+    {
+      "example": 84,
+      "file": "spec/spec.md",
+      "number": 84,
+      "missing": [
+        "diff-add@83-93",
+        "kbd@37-47",
+        "progress@58-74",
+        "task@79-82"
+      ],
+      "extra": []
+    },
+    {
+      "example": 85,
+      "file": "spec/spec.md",
+      "number": 85,
+      "missing": [
+        "diff-add@13-27",
+        "kbd@33-47",
+        "task@9-12"
+      ],
+      "extra": []
+    },
+    {
+      "example": 88,
+      "file": "spec/spec.md",
+      "number": 88,
+      "missing": [
+        "diff-add@20-33",
+        "kbd@7-16"
+      ],
+      "extra": []
+    },
+    {
+      "example": 89,
+      "file": "spec/spec.md",
+      "number": 89,
+      "missing": [
+        "box-border@0-12",
+        "box-border@116-119",
+        "box-border@26-38",
+        "box-border@90-93",
+        "box-side@39-40",
+        "box-side@65-66",
+        "diff-add@73-89",
+        "diff-del@47-62",
+        "task@43-46",
+        "task@69-72"
+      ],
+      "extra": []
+    },
+    {
+      "example": 91,
+      "file": "spec/acc/ACC.md",
+      "number": 1,
+      "missing": [
+        "task@106-109",
+        "task@2-5",
+        "task@27-30",
+        "task@55-58",
+        "task@80-83"
+      ],
+      "extra": []
+    },
+    {
+      "example": 92,
+      "file": "spec/acc/ACC.md",
+      "number": 2,
+      "missing": [
+        "task@3-6"
+      ],
+      "extra": []
+    },
+    {
+      "example": 93,
+      "file": "spec/acc/ACC.md",
+      "number": 3,
+      "missing": [
+        "task@2-5"
+      ],
+      "extra": []
+    },
+    {
+      "example": 96,
+      "file": "spec/acc/ACC.md",
+      "number": 6,
+      "missing": [
+        "box-border@0-20",
+        "box-border@165-168",
+        "box-border@195-198",
+        "box-border@30-51",
+        "box-side@110-111",
+        "box-side@140-141",
+        "box-side@52-53",
+        "box-side@82-83"
+      ],
+      "extra": []
+    },
+    {
+      "example": 97,
+      "file": "spec/acc/ACC.md",
+      "number": 7,
+      "missing": [
+        "box-border@0-21",
+        "box-border@113-134",
+        "box-border@23-44",
+        "box-border@90-111",
+        "box-side@45-46",
+        "box-side@65-66",
+        "box-side@68-69",
+        "box-side@88-89"
+      ],
+      "extra": []
+    },
+    {
+      "example": 98,
+      "file": "spec/acc/ACC.md",
+      "number": 8,
+      "missing": [
+        "box-border@0-13",
+        "box-border@111-114",
+        "box-border@128-131",
+        "box-border@17-31",
+        "box-border@34-45",
+        "box-border@94-97",
+        "box-side@46-47",
+        "box-side@63-64",
+        "box-side@80-81"
+      ],
+      "extra": []
+    },
+    {
+      "example": 99,
+      "file": "spec/acc/ACC.md",
+      "number": 9,
+      "missing": [
+        "box-border@0-12",
+        "box-border@111-114",
+        "box-border@17-32",
+        "box-border@63-66",
+        "box-side@33-34",
+        "box-side@50-51",
+        "box-side@80-81"
+      ],
+      "extra": []
+    },
+    {
+      "example": 100,
+      "file": "spec/acc/ACC.md",
+      "number": 10,
+      "missing": [
+        "kbd@17-26",
+        "kbd@29-34",
+        "kbd@6-14"
+      ],
+      "extra": []
+    },
+    {
+      "example": 101,
+      "file": "spec/acc/ACC.md",
+      "number": 11,
+      "missing": [
+        "kbd@23-33",
+        "kbd@37-47",
+        "kbd@4-19"
+      ],
+      "extra": []
+    },
+    {
+      "example": 102,
+      "file": "spec/acc/ACC.md",
+      "number": 12,
+      "missing": [
+        "kbd@13-22",
+        "kbd@24-31",
+        "kbd@33-39",
+        "kbd@4-11",
+        "kbd@44-49"
+      ],
+      "extra": []
+    },
+    {
+      "example": 106,
+      "file": "spec/acc/ACC.md",
+      "number": 16,
+      "missing": [
+        "progress@32-48",
+        "progress@57-73",
+        "progress@6-23",
+        "progress@79-95"
+      ],
+      "extra": []
+    },
+    {
+      "example": 107,
+      "file": "spec/acc/ACC.md",
+      "number": 17,
+      "missing": [
+        "progress@8-23"
+      ],
+      "extra": []
+    },
+    {
+      "example": 108,
+      "file": "spec/acc/ACC.md",
+      "number": 18,
+      "missing": [
+        "progress@7-21"
+      ],
+      "extra": []
+    },
+    {
+      "example": 110,
+      "file": "spec/acc/ACC.md",
+      "number": 20,
+      "missing": [
+        "diff-add@6-27",
+        "diff-del@29-53"
+      ],
+      "extra": []
+    },
+    {
+      "example": 111,
+      "file": "spec/acc/ACC.md",
+      "number": 21,
+      "missing": [
+        "diff-add@0-36",
+        "diff-del@41-62"
+      ],
+      "extra": []
+    },
+    {
+      "example": 112,
+      "file": "spec/acc/ACC.md",
+      "number": 22,
+      "missing": [
+        "diff-add@0-37"
+      ],
+      "extra": []
+    },
+    {
+      "example": 114,
+      "file": "spec/acc/ACC.md",
+      "number": 24,
+      "missing": [
+        "diff-add@83-93",
+        "kbd@37-47",
+        "progress@58-74",
+        "task@79-82"
+      ],
+      "extra": []
+    },
+    {
+      "example": 115,
+      "file": "spec/acc/ACC.md",
+      "number": 25,
+      "missing": [
+        "diff-add@13-27",
+        "kbd@33-47",
+        "task@9-12"
+      ],
+      "extra": []
+    },
+    {
+      "example": 118,
+      "file": "spec/acc/ACC.md",
+      "number": 28,
+      "missing": [
+        "diff-add@20-33",
+        "kbd@7-16"
+      ],
+      "extra": []
+    },
+    {
+      "example": 119,
+      "file": "spec/acc/ACC.md",
+      "number": 29,
+      "missing": [
+        "box-border@0-12",
+        "box-border@116-119",
+        "box-border@26-38",
+        "box-border@90-93",
+        "box-side@39-40",
+        "box-side@65-66",
+        "diff-add@73-89",
+        "diff-del@47-62",
+        "task@43-46",
+        "task@69-72"
+      ],
+      "extra": []
+    }
+  ]
+}
