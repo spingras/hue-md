@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import MarkdownIt from 'markdown-it'
 import hue from '../src/index.js'
 import { CASES, time } from '../scripts/bench-pathological.js'
@@ -34,6 +35,38 @@ for (const [name, make] of Object.entries(CASES)) {
     assertLinear(md, name, make)
   })
 }
+
+// ------------------------------------------------------------ cost against plain markdown-it
+// Hue's render time divided by plain markdown-it's on the same input, so the
+// machine speed cancels out. Measured on 2 December 2026: at most 6.7x on the
+// adversarial cases (nested boxes) and 1.44x on real documents. The limits
+// leave room for noise but fail when a change makes Hue several times slower.
+const MAX_RATIO_PATHOLOGICAL = 15
+const MAX_RATIO_DOCUMENTS = 2.5
+const plainMd = new MarkdownIt()
+const best5 = (fn) => Math.min(time(fn), time(fn), time(fn), time(fn), time(fn))
+
+function ratio (src) {
+  md.render(src) // warm-up
+  plainMd.render(src)
+  const hueMs = best5(() => md.render(src))
+  const plainMs = best5(() => plainMd.render(src))
+  return { hueMs, plainMs, r: hueMs / Math.max(plainMs, 1) }
+}
+
+for (const [name, make] of Object.entries(CASES)) {
+  test(`cost: ${name} stays under ${MAX_RATIO_PATHOLOGICAL}x plain markdown-it (n=20000)`, () => {
+    const { hueMs, plainMs, r } = ratio(make(20000))
+    assert.ok(r < MAX_RATIO_PATHOLOGICAL, `${name}: ${hueMs.toFixed(1)} ms against ${plainMs.toFixed(1)} ms plain (${r.toFixed(1)}x)`)
+  })
+}
+
+test(`cost: real documents stay under ${MAX_RATIO_DOCUMENTS}x plain markdown-it`, () => {
+  const root = new URL('../', import.meta.url)
+  const docs = ['README.md', 'demo/demo.hue.md', 'spec/spec.md'].map((f) => readFileSync(new URL(f, root), 'utf8')).join('\n\n')
+  const { hueMs, plainMs, r } = ratio(docs.repeat(5))
+  assert.ok(r < MAX_RATIO_DOCUMENTS, `${hueMs.toFixed(1)} ms against ${plainMs.toFixed(1)} ms plain (${r.toFixed(2)}x)`)
+})
 
 const mdHtml = new MarkdownIt('commonmark').use(hue) // raw HTML enabled
 const ANGLE_CASES = {

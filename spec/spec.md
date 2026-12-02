@@ -9,8 +9,8 @@ license: CC-BY-SA 4.0
 
 ## What is Hue Markdown?
 
-Hue Markdown ("Hue") is a strict superset of [CommonMark 0.31.2]
-that adds:
+Hue Markdown ("Hue") is an opt-in extension of [CommonMark 0.31.2].
+All 652 CommonMark examples render as they do without Hue. Hue adds:
 
 1. **Spans**: colored text and background shades, `{red: like this}`.
 2. **Boxes**: blocks whose border is drawn in the source with
@@ -44,9 +44,27 @@ Hue treat the file as ordinary Markdown. The media type is
 A conforming implementation:
 
 1. renders every CommonMark 0.31.2 example exactly as it would without
-   Hue (Hue adds syntax, it never changes the meaning of existing
-   CommonMark), and
+   Hue, and
 2. renders every example in this document as shown.
+
+## Compatibility
+
+Hue gives a meaning to some text that CommonMark shows as it is. When
+you turn Hue on for an existing document, this text changes:
+
+- `{word: text}`, where `word` is a color, an alias, `bg-` plus a
+  color, a hex color, `+` or `-`;
+- `[[Key]]` with a key name, and `[====..] 60%`;
+- the list items `- [-]`, `- [!]` and `- [?]`;
+- lines drawn as a box, and fenced code blocks with the info string
+  `hue`.
+
+To keep such text as it is, put a backslash before the first
+character (`\{red: x}`, `\[[Ctrl]]`, `- \[!]`, `\+-- info`), or put
+it in a code span or a code block. Hue never changes text in code.
+
+Inside a box, a line that ends with two spaces keeps its hard line
+break, as in CommonMark.
 
 ## About the examples
 

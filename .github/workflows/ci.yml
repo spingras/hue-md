@@ -21,6 +21,19 @@ jobs:
         with:
           node-version: "22"
 
+      # The ACC corpus gate (test/acc.test.js) needs 200 real README files.
+      # They are cached by the package list, so most runs download nothing.
+      - name: Restore README corpus
+        id: corpus
+        uses: actions/cache@v4
+        with:
+          path: corpus/readme
+          key: corpus-readme-${{ hashFiles('test/fixtures/corpus-readmes.txt') }}
+
+      - name: Download README corpus
+        if: steps.corpus.outputs.cache-hit != 'true'
+        run: node scripts/fetch-corpus.js test/fixtures/corpus-readmes.txt
+
       - name: Install & run full test suite
         run: |
           npm ci

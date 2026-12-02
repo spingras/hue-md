@@ -14,3 +14,5 @@ CODE_REVIEW.md
 COMMUNITY_PITCH.md
 PITCH.hue.md
 LAUNCH.hue.md
+.npmrc
+fe-dev-key.json

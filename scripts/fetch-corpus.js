@@ -1,10 +1,16 @@
 // Downloads README files for a list of npm package names (one per line) into corpus/readme/.
-// Usage: node scripts/fetch-corpus.js <names.txt>
+// Usage: node scripts/fetch-corpus.js <names.txt> [<out dir>]
+// Lines that start with # are comments. CI uses test/fixtures/corpus-readmes.txt.
+// Exits with 1 when a README is missing, so a short corpus fails loudly.
 // Sends only a fixed, anonymous User-Agent. Files are treated as data, never executed.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { resolve, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
-const names = readFileSync(process.argv[2], 'utf8').split('\n').map((s) => s.trim()).filter(Boolean)
-const out = new URL('../corpus/readme/', import.meta.url)
+const names = readFileSync(process.argv[2], 'utf8').split('\n').map((s) => s.trim()).filter((s) => s && !s.startsWith('#'))
+const out = process.argv[3]
+  ? pathToFileURL(resolve(process.argv[3]) + sep)
+  : new URL('../corpus/readme/', import.meta.url)
 mkdirSync(out, { recursive: true })
 const CANDIDATES = ['README.md', 'readme.md', 'Readme.md', 'README.markdown', 'readme.markdown']
 
@@ -30,3 +36,4 @@ await Promise.all(Array.from({ length: 8 }, async () => {
   }
 }))
 console.log(`saved ${ok} READMEs; no README for ${missing.length}: ${missing.join(', ')}`)
+if (missing.length > 0) process.exitCode = 1

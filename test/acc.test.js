@@ -59,7 +59,7 @@ test('ACC backward compatibility: all 60 Hue v0.1 section spec examples pass wit
   }
 })
 
-// ------------------------------------------------------------ Gate 3: CommonMark 0.31.2 Strict Superset
+// ------------------------------------------------------------ Gate 3: CommonMark 0.31.2 examples unchanged
 
 test('ACC CommonMark 0.31.2 gate: all 652 CommonMark examples render identically with hueNext', () => {
   const cmSpec = JSON.parse(readFileSync(new URL('./fixtures/commonmark-0.31.2.json', import.meta.url), 'utf8'))
@@ -71,8 +71,8 @@ test('ACC CommonMark 0.31.2 gate: all 652 CommonMark examples render identically
 
 // ------------------------------------------------------------ Gate 4: Real-World Corpus False-Positive Check
 
-// corpus/ is gitignored, so it only exists on machines that ran scripts/fetch-corpus.js.
-// Without it (e.g. GitHub Actions) this gate is skipped instead of failing.
+// corpus/ is gitignored. CI downloads corpus/readme from test/fixtures/corpus-readmes.txt
+// (cached). Without corpus/, for example in a fresh clone, this gate is skipped.
 const corpusRoot = fileURLToPath(new URL('../corpus', import.meta.url))
 const hasCorpus = existsSync(join(corpusRoot, 'readme')) || existsSync(join(corpusRoot, 'llm'))
 
