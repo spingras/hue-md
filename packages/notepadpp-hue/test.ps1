@@ -25,7 +25,8 @@ function Build-Test([string]$name) {
   $src = Join-Path $scriptDir "test\$name.cpp"
   $exe = Join-Path $outDir "$name.exe"
   $cmd = "`"$vcvars`" && cl.exe /nologo /EHsc /std:c++17 /W3 `"$src`" /Fe:`"$exe`" /Fo:`"$outDir\$name.obj`""
-  cmd.exe /c $cmd
+  # Out-Host: the compiler output must not become part of the return value.
+  cmd.exe /c $cmd | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "Compiling $name failed with exit code $LASTEXITCODE" }
   return $exe
 }

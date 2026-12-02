@@ -9,6 +9,8 @@
 #include <fstream>
 #include <sstream>
 
+#pragma comment(lib, "user32.lib")
+
 typedef intptr_t sptr_t;
 typedef uintptr_t uptr_t;
 typedef intptr_t Sci_Position;
