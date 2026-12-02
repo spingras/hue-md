@@ -110,6 +110,7 @@ const ansi = renderAnsi(source, { width: 80 })
 ```
 
 - The [specification](spec/spec.md) defines the v0.2 grammar with 90 executable examples.
+- The editor and browser ports highlight Hue with their own code. Each one runs the 120 spec and acceptance examples against the parser's tokens ([`spec/tokens.json`](spec/tokens.json)). Examples that match: GitHub content script 111/120, Neovim 97/120, Notepad++ 93/120, VS Code TextMate grammar 73/120, Emacs 72/120. Each port lists its differences in `spec-fixture.known.json` next to its tests.
 - The parser passes all 652 CommonMark 0.31.2 tests. It changes nothing in 200 npm READMEs and 50 AI answers.
 - All palette colors meet WCAG AA contrast (4.5:1) in light and dark mode.
 - [`packages/remark-hue`](packages/remark-hue/) parses the same syntax for remark and unified (not on npm yet).
