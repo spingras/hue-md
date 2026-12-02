@@ -3,7 +3,7 @@
 A minor mode for [Hue Markdown](https://spingras.github.io/hue-md/) in one Emacs Lisp file. It needs no Node.js and no other package, so it also works in Android Emacs (`org.gnu.emacs` and Termux).
 
 - Colors Hue spans and drawn boxes in the buffer, with the light or dark Hue palette to match the frame background.
-- Shows a preview in Emacs and converts the buffer to GitHub Markdown.
+- Shows a colored view of the source that follows your edits, and converts the buffer to GitHub Markdown.
 - Adds a **Hue** menu, so every command is one tap on a phone.
 
 Support is partial: the mode does not yet do everything that the parser does.
@@ -37,8 +37,8 @@ All commands are also in the **Hue** menu.
 | :--- | :--- | :--- |
 | `C-c C-h s` | `hue-markdown-insert-span` | Wraps the region or word in `{spec: ...}` |
 | `C-c C-h x` | `hue-markdown-insert-box` | Draws a box around the region or line |
-| `C-c C-h p` | `hue-markdown-preview-buffer` | Opens a preview in `*Hue Preview*` |
+| `C-c C-h p` | `hue-markdown-preview-buffer` | Shows the source with Hue colors and hidden delimiters in `*Hue Preview*`; it follows your edits |
 | `C-c C-h c` | `hue-markdown-toggle-conceal` | Hides or shows the `{spec: ` and `}` markup |
 | `C-c C-h d` | `hue-markdown-downgrade-buffer` | Converts the buffer to GitHub Markdown |
-| `C-c C-h b` | `hue-markdown-preview-browser` | Opens an HTML preview in the browser |
+| `C-c C-h b` | `hue-markdown-preview-browser` | Opens an HTML preview in the browser (uses `hue-markdown-cli-command`) |
 | `C-c C-h r` | `hue-markdown-fontify-buffer` | Colors the buffer again |

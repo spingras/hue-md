@@ -679,18 +679,54 @@ are slow to type manually."
     ('purple "IMPORTANT")
     (_       "NOTE")))
 
+(defun hue-markdown--backtick-run-end (line i)
+  "Return the index after the run of backticks that starts at I in LINE."
+  (let ((n (length line)))
+    (while (and (< i n) (eq (aref line i) ?`))
+      (setq i (1+ i)))
+    i))
+
+(defun hue-markdown--code-span-end (line i)
+  "Return the index after the code span that starts at I in LINE, or nil.
+A run of N backticks closes at the next run of exactly N backticks."
+  (let* ((n (length line))
+         (j (hue-markdown--backtick-run-end line i))
+         (run (- j i))
+         (found nil))
+    (while (and (< j n) (not found))
+      (if (eq (aref line j) ?`)
+          (let ((k (hue-markdown--backtick-run-end line j)))
+            (if (= (- k j) run)
+                (setq found k)
+              (setq j k)))
+        (setq j (1+ j))))
+    found))
+
 (defun hue-markdown--downgrade-spans-in-line (line)
   "Downgrade Hue inline spans in LINE to GitHub-compatible Markdown.
-Red and orange spans become `**bold**'; other spans become plain text."
+Red and orange spans become `**bold**'; other spans become plain text.
+Code spans and backslash escapes stay as they are, as in the parser."
   (let ((i 0)
         (n (length line))
         (out ""))
     (while (< i n)
       (let ((ch (aref line i)))
-        (if (not (eq ch ?{))
-            (progn
-              (setq out (concat out (char-to-string ch)))
-              (setq i (1+ i)))
+        (cond
+         ;; A backslash escape: keep both characters.
+         ((and (eq ch ?\\) (< (1+ i) n))
+          (setq out (concat out (substring line i (+ i 2))))
+          (setq i (+ i 2)))
+         ;; A code span: copy it as it is. A run without a closing run is
+         ;; plain backticks.
+         ((eq ch ?`)
+          (let ((end (or (hue-markdown--code-span-end line i)
+                         (hue-markdown--backtick-run-end line i))))
+            (setq out (concat out (substring line i end)))
+            (setq i end)))
+         ((not (eq ch ?{))
+          (setq out (concat out (char-to-string ch)))
+          (setq i (1+ i)))
+         (t
           (let ((colon-idx nil)
                 (max-colon (min n (+ i 1 64)))
                 (k (1+ i))
@@ -701,19 +737,21 @@ Red and orange spans become `**bold**'; other spans become plain text."
                  ((memq c '(?\r ?\n ?{ ?} ?`)) (setq abort t))
                  ((eq c ?:) (setq colon-idx k))))
               (setq k (1+ k)))
-            (if (and colon-idx
-                     (< (1+ colon-idx) n)
-                     (memq (aref line (1+ colon-idx)) '(?\s ?\t)))
+            ;; The space after the colon is optional: `{red:x}' is a span.
+            (if colon-idx
                 (let* ((spec-str (substring line (1+ i) colon-idx))
                        (style (hue-markdown-parse-spec spec-str)))
                   (if (not style)
                       (progn
                         (setq out (concat out "{"))
                         (setq i (1+ i)))
-                    (let ((body-start (+ colon-idx 2))
-                          (depth 1)
-                          (p (+ colon-idx 2))
-                          (close-brace nil))
+                    (let* ((body-start (let ((b (1+ colon-idx)))
+                                         (while (and (< b n) (memq (aref line b) '(?\s ?\t)))
+                                           (setq b (1+ b)))
+                                         b))
+                           (depth 1)
+                           (p body-start)
+                           (close-brace nil))
                       (while (and (< p n) (not close-brace))
                         (let ((pc (aref line p)))
                           (cond
@@ -734,7 +772,7 @@ Red and orange spans become `**bold**'; other spans become plain text."
                         (setq out (concat out "{"))
                         (setq i (1+ i))))))
               (setq out (concat out "{"))
-              (setq i (1+ i)))))))
+              (setq i (1+ i))))))))
     out))
 
 (defun hue-markdown-downgrade-string (src)
@@ -750,12 +788,26 @@ Red and orange spans become `**bold**'; other spans become plain text."
          (out nil))
     (while (< idx total)
       (let* ((line (aref vec idx))
-             (trimmed (replace-regexp-in-string "\\` \\{0,3\\}" "" line)))
+             (trimmed (replace-regexp-in-string "\\` \\{0,3\\}" "" line))
+             ;; (FENCE INFO) when the line looks like a code fence.
+             (fence-m (when (string-match "\\`\\(`\\{3,\\}\\|~\\{3,\\}\\)\\(.*\\)\\'" trimmed)
+                        (list (match-string 1 trimmed) (match-string 2 trimmed))))
+             ;; A fence opens outside a fence (a backtick fence has no backtick
+             ;; in its info string). Inside a fence, only a fence of the same
+             ;; character, at least as long and with no info string, closes it.
+             ;; Any other fence-like line is content and stays.
+             (fence-p (and fence-m
+                           (let ((fc (aref (car fence-m) 0))
+                                 (flen (length (car fence-m)))
+                                 (info (string-trim (cadr fence-m))))
+                             (if in-fence
+                                 (and (eq fc fence-char) (>= flen fence-len) (string-empty-p info))
+                               (not (and (eq fc ?`) (string-match-p "`" info))))))))
         (cond
          ;; Fenced code block
-         ((string-match "\\`\\(`\\{3,\\}\\|~\\{3,\\}\\)\\(.*\\)\\'" trimmed)
-          (let* ((fence (match-string 1 trimmed))
-                 (info (string-trim (match-string 2 trimmed)))
+         (fence-p
+          (let* ((fence (car fence-m))
+                 (info (string-trim (cadr fence-m)))
                  (fc (aref fence 0))
                  (flen (length fence)))
             (if (not in-fence)
@@ -766,11 +818,10 @@ Red and orange spans become `**bold**'; other spans become plain text."
                         is-hue-fence (string-match-p "\\`hue\\(?:[ \t]\\|\\'\\)" info))
                   (unless is-hue-fence
                     (push line out)))
-              (when (and (eq fc fence-char) (>= flen fence-len))
-                (unless is-hue-fence
-                  (push line out))
-                (setq in-fence nil
-                      is-hue-fence nil))))
+              (unless is-hue-fence
+                (push line out))
+              (setq in-fence nil
+                    is-hue-fence nil)))
           (setq idx (1+ idx)))
 
          ((and in-fence (not is-hue-fence))
@@ -842,45 +893,93 @@ Red and orange spans become `**bold**'; other spans become plain text."
     (setq res (replace-regexp-in-string ">" "&gt;" res t t))
     res))
 
+(defvar-local hue-markdown--preview-buffer nil
+  "In a source buffer: the `*Hue Preview*' buffer that follows it.")
+
+(defvar-local hue-markdown--preview-timer nil
+  "In a source buffer: the pending preview update, or nil.")
+
+(defun hue-markdown--preview-fill (src-buf preview-buf)
+  "Copy SRC-BUF into PREVIEW-BUF and color it.
+Point and the window positions in PREVIEW-BUF stay where they were."
+  (when (and (buffer-live-p src-buf) (buffer-live-p preview-buf))
+    (let ((src (with-current-buffer src-buf
+                 (setq hue-markdown--preview-timer nil)
+                 (buffer-substring-no-properties (point-min) (point-max)))))
+      (with-current-buffer preview-buf
+        (let ((inhibit-read-only t)
+              (pt (point))
+              (starts (mapcar (lambda (w) (cons w (window-start w)))
+                              (get-buffer-window-list preview-buf nil t))))
+          (erase-buffer)
+          (insert src)
+          (hue-markdown-fontify-buffer)
+          (goto-char (min pt (point-max)))
+          (dolist (ws starts)
+            (set-window-start (car ws) (min (cdr ws) (point-max)))))))))
+
+(defun hue-markdown--preview-schedule (&rest _)
+  "Update the preview of this buffer when Emacs is idle for 0.3 seconds.
+Stops following when the preview buffer is gone."
+  (let ((src-buf (current-buffer))
+        (preview-buf hue-markdown--preview-buffer))
+    (if (not (buffer-live-p preview-buf))
+        (remove-hook 'after-change-functions #'hue-markdown--preview-schedule t)
+      (when hue-markdown--preview-timer
+        (cancel-timer hue-markdown--preview-timer))
+      (setq hue-markdown--preview-timer
+            (run-with-idle-timer 0.3 nil #'hue-markdown--preview-fill src-buf preview-buf)))))
+
 (defun hue-markdown-preview-buffer ()
-  "Open a live rendered preview of the current Hue Markdown buffer inside Emacs.
-Works out-of-the-box on Android Emacs and Desktop Emacs without needing an
-external browser or Node.js."
+  "Show the current buffer in `*Hue Preview*' with Hue colors.
+The span delimiters are hidden, and the preview follows edits in this
+buffer. It shows the source text with colors, not rendered Markdown: for
+HTML, use `hue-markdown-preview-browser'. Needs no browser or Node.js, so
+it also works on Android Emacs."
   (interactive)
-  (let* ((src (buffer-substring-no-properties (point-min) (point-max)))
-         (preview-buf (get-buffer-create "*Hue Preview*")))
+  (let ((src-buf (current-buffer))
+        (preview-buf (get-buffer-create "*Hue Preview*")))
     (with-current-buffer preview-buf
-      (let ((inhibit-read-only t))
-        (erase-buffer)
-        (insert src)
-        (goto-char (point-min))
-        (hue-markdown-mode 1)
-        (setq-local hue-markdown-conceal-delimiters t)
-        (add-to-invisibility-spec 'hue-markdown-delimiter)
-        (hue-markdown-fontify-buffer)
-        (read-only-mode 1)))
+      (setq-local hue-markdown-conceal-delimiters t)
+      (unless hue-markdown-mode
+        (hue-markdown-mode 1))
+      (add-to-invisibility-spec 'hue-markdown-delimiter)
+      (read-only-mode 1))
+    (hue-markdown--preview-fill src-buf preview-buf)
+    (setq hue-markdown--preview-buffer preview-buf)
+    (add-hook 'after-change-functions #'hue-markdown--preview-schedule nil t)
     (pop-to-buffer preview-buf)
-    (message "Hue in-Emacs preview updated (delimiters concealed; press q to close).")))
+    (message "Hue preview: follows your edits; delimiters are hidden.")))
+
+(defun hue-markdown--cli-script ()
+  "Return the md-hue CLI script of a hue-md checkout at `default-directory', or nil."
+  (let ((script (expand-file-name "packages/md-hue/bin/md-hue.js" default-directory)))
+    (and (file-exists-p script) script)))
 
 (defun hue-markdown-preview-browser ()
-  "Render current buffer to a standalone Hue HTML file and open in browser."
+  "Render current buffer to a standalone Hue HTML file and open in browser.
+Uses `hue-markdown-cli-command' when it is installed, else the CLI of a
+hue-md checkout. Without either, the page shows the source text."
   (interactive)
   (let* ((src (buffer-substring-no-properties (point-min) (point-max)))
          (in-file (make-temp-file "hue-emacs-" nil ".hue.md"))
-         (out-file (make-temp-file "hue-emacs-preview-" nil ".html")))
+         (out-file (make-temp-file "hue-emacs-preview-" nil ".html"))
+         (cli (executable-find hue-markdown-cli-command))
+         (script (hue-markdown--cli-script)))
     (with-temp-file in-file
       (insert src))
-    (if (and (executable-find "node")
-             (file-exists-p (expand-file-name "packages/md-hue/bin/md-hue.js" default-directory)))
-        (call-process "node" nil nil nil
-                      (expand-file-name "packages/md-hue/bin/md-hue.js" default-directory)
-                      "html" in-file "--standalone" "-o" out-file)
+    (cond
+     (cli
+      (call-process cli nil nil nil "html" in-file "--standalone" "-o" out-file))
+     ((and script (executable-find "node"))
+      (call-process "node" nil nil nil script "html" in-file "--standalone" "-o" out-file))
+     (t
       (with-temp-file out-file
         (insert "<!doctype html><html><head><meta charset=\"utf-8\">"
                 "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
                 "<title>Hue Preview</title></head><body><pre>"
                 (hue-markdown--escape-html src)
-                "</pre></body></html>")))
+                "</pre></body></html>"))))
     (browse-url-of-file out-file)))
 
 ;; ---------------------------------------------------------------------------
@@ -905,7 +1004,7 @@ external browser or Node.js."
     ["Wrap Region/Word in Hue Span..." hue-markdown-insert-span t]
     ["Wrap Region/Line in Hue Box..." hue-markdown-insert-box t]
     "---"
-    ["In-Emacs Clean Preview (Conceal Delimiters)" hue-markdown-preview-buffer t]
+    ["Colored Source View (Follows Edits)" hue-markdown-preview-buffer t]
     ["Toggle Hide {spec:} Delimiters" hue-markdown-toggle-conceal
      :style toggle :selected hue-markdown-conceal-delimiters]
     ["HTML Preview in Browser" hue-markdown-preview-browser t]

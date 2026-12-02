@@ -75,5 +75,49 @@
     (should (string-match-p "> \\*\\*Note title\\*\\*" out))
     (should (string-match-p "> Body line" out))))
 
+(ert-deftest hue-markdown-test-downgrade-code-and-escapes ()
+  "Code spans and backslash escapes stay literal; no space is needed after the colon."
+  (should (equal (hue-markdown-downgrade-string "a `{red: code}` b")
+                 "a `{red: code}` b"))
+  (should (equal (hue-markdown-downgrade-string "``{red: `x`}`` c")
+                 "``{red: `x`}`` c"))
+  (should (equal (hue-markdown-downgrade-string "\\{red: esc} d")
+                 "\\{red: esc} d"))
+  (should (equal (hue-markdown-downgrade-string "{red:x} and {blue:y}")
+                 "**x** and y"))
+  (should (equal (hue-markdown-downgrade-string "a ` lone {red: z}")
+                 "a ` lone **z**")))
+
+(ert-deftest hue-markdown-test-downgrade-fence-lines-kept ()
+  "A fence-like line inside a fence is content: it stays, and the fence stays open."
+  (should (equal (hue-markdown-downgrade-string "```\n```js\n{red: x}\n```")
+                 "```\n```js\n{red: x}\n```"))
+  (should (equal (hue-markdown-downgrade-string "~~~\n```\n~~~\n{red: y}")
+                 "~~~\n```\n~~~\n**y**")))
+
+(ert-deftest hue-markdown-test-preview-follows-edits ()
+  "The preview buffer shows the source with Hue colors and follows edits."
+  (let ((src (generate-new-buffer "hue-src")))
+    (unwind-protect
+        (with-current-buffer src
+          (insert "Status {ok: one}\n")
+          (save-window-excursion (save-current-buffer (hue-markdown-preview-buffer)))
+          (let ((preview hue-markdown--preview-buffer))
+            (should (buffer-live-p preview))
+            (should (equal (with-current-buffer preview (buffer-string)) "Status {ok: one}\n"))
+            (goto-char (point-max))
+            (insert "More {red: two}\n")
+            ;; The update waits for idle time; run the pending timer now.
+            (let ((timer hue-markdown--preview-timer))
+              (should (timerp timer))
+              (apply (timer--function timer) (timer--args timer)))
+            (with-current-buffer preview
+              (should (string-match-p "More {red: two}" (buffer-string)))
+              (should (> (length (overlays-in (point-min) (point-max))) 0)))
+            (kill-buffer preview)
+            (insert "x")
+            (should-not (memq #'hue-markdown--preview-schedule after-change-functions))))
+      (kill-buffer src))))
+
 (provide 'hue-markdown-test)
 ;;; hue-markdown-test.el ends here
