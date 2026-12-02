@@ -123,19 +123,35 @@ function closeOf (state, openPos) {
 
 // ---------------------------------------------------------------- inline color spans
 
-function spanHead (src, pos, posMax) {
+// "{spec: " at pos: the spec text and where the content starts, or null.
+// The spec ends at the first colon within maxLen characters and holds no newline or brace.
+function braceHead (src, pos, posMax, maxLen) {
   if (src.charCodeAt(pos) !== 0x7B /* { */) return null
-  const limit = Math.min(posMax, pos + 2 + MAX_SPEC_LEN)
+  const limit = Math.min(posMax, pos + maxLen)
   let colon = pos + 1
   while (colon < limit && src.charCodeAt(colon) !== 0x3A /* : */) colon++
   if (colon >= limit) return null
   const specText = src.slice(pos + 1, colon)
   if (/[\n{}]/.test(specText)) return null
-  const style = parseSpec(specText)
-  if (!style) return null
   let contentStart = colon + 1
   while (contentStart < posMax && src.charCodeAt(contentStart) === 0x20) contentStart++
-  return { specText, style, contentStart }
+  return { specText, contentStart }
+}
+
+function spanHead (src, pos, posMax) {
+  const head = braceHead(src, pos, posMax, 2 + MAX_SPEC_LEN)
+  const style = head && parseSpec(head.specText)
+  return style ? { ...head, style } : null
+}
+
+// After the open token: tokenize the content between contentStart and close, then push the close token.
+function wrapInline (state, open, contentStart, close, closeType) {
+  const oldMax = state.posMax
+  state.pos = contentStart
+  state.posMax = close
+  state.md.inline.tokenize(state)
+  state.posMax = oldMax
+  state.push(closeType, open.tag, -1).markup = '}'
 }
 
 let inlineMdTrue = null
@@ -143,16 +159,7 @@ let inlineMdFalse = null
 
 // Every span in a piece of inline source text: [{ open, contentStart, close, style }].
 export function findSpans (src, { html = true } = {}) {
-  if (!src.includes('{')) return []
-  const m = html
-    ? (inlineMdTrue ||= new MarkdownIt({ html: true }).use(hue))
-    : (inlineMdFalse ||= new MarkdownIt({ html: false }).use(hue))
-  const tokens = m.parseInline(src, {})
-  const spans = []
-  for (const ch of tokens[0]?.children || []) {
-    if (ch.type === 'hue_open' && ch.meta?.span) spans.push(ch.meta.span)
-  }
-  return spans
+  return findInlineHue(src, { html }).spans
 }
 
 // Every inline Hue construct (color spans, diff spans, keycaps) in inline source text.
@@ -188,14 +195,7 @@ function hueInline (opts) {
       open.markup = '{' + specText + ':'
       open.meta = { style, span: { open: pos, contentStart, close, style } }
 
-      const oldMax = state.posMax
-      state.pos = contentStart
-      state.posMax = close
-      state.md.inline.tokenize(state)
-      state.posMax = oldMax
-
-      const shut = state.push('hue_close', 'span', -1)
-      shut.markup = '}'
+      wrapInline(state, open, contentStart, close, 'hue_close')
     }
     state.pos = close + 1
     return true
@@ -205,18 +205,10 @@ function hueInline (opts) {
 // ---------------------------------------------------------------- v0.2: inline diff spans ({+: ...}, {-: ...})
 
 function diffHead (src, pos, posMax) {
-  if (src.charCodeAt(pos) !== 0x7B /* { */) return null
-  const limit = Math.min(posMax, pos + 10)
-  let colon = pos + 1
-  while (colon < limit && src.charCodeAt(colon) !== 0x3A /* : */) colon++
-  if (colon >= limit) return null
-  const specText = src.slice(pos + 1, colon)
-  if (/[\n{}]/.test(specText)) return null
-  const trimmed = specText.trim()
+  const head = braceHead(src, pos, posMax, 10)
+  const trimmed = head && head.specText.trim()
   if (trimmed !== '+' && trimmed !== '-') return null
-  let contentStart = colon + 1
-  while (contentStart < posMax && src.charCodeAt(contentStart) === 0x20) contentStart++
-  return { kind: trimmed === '+' ? 'add' : 'del', specText, contentStart }
+  return { ...head, kind: trimmed === '+' ? 'add' : 'del' }
 }
 
 function hueDiffRule (opts) {
@@ -240,14 +232,7 @@ function hueDiffRule (opts) {
       open.markup = `{${specText}:`
       open.meta = { kind, diff: { open: pos, contentStart, close, kind } }
 
-      const oldMax = state.posMax
-      state.pos = contentStart
-      state.posMax = close
-      state.md.inline.tokenize(state)
-      state.posMax = oldMax
-
-      const shut = state.push('hue_diff_close', tag, -1)
-      shut.markup = '}'
+      wrapInline(state, open, contentStart, close, 'hue_diff_close')
     }
     state.pos = close + 1
     return true
