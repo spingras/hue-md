@@ -147,15 +147,17 @@ export function runAction (options = {}) {
 
   if (shouldCommit && updatedTargets.length > 0) {
     console.log('[Hue Action] Committing changes...')
+    // The bot identity goes on this commit only, not into the repository config.
+    const identity = ['-c', 'user.name=github-actions[bot]', '-c', 'user.email=github-actions[bot]@users.noreply.github.com']
     try {
-      execFileSync('git', ['config', 'user.name', 'github-actions[bot]'], { cwd: rootDir })
-      execFileSync('git', ['config', 'user.email', 'github-actions[bot]@users.noreply.github.com'], { cwd: rootDir })
       execFileSync('git', ['add', '--', ...updatedTargets], { cwd: rootDir })
-      execFileSync('git', ['commit', '-m', commitMsg], { cwd: rootDir })
+      execFileSync('git', [...identity, 'commit', '-m', commitMsg], { cwd: rootDir })
       execFileSync('git', ['push'], { cwd: rootDir })
       console.log('[Hue Action]   ✓ Pushed commit with updated .md files')
     } catch (err) {
-      console.warn('[Hue Action] Note: Could not commit changes automatically:', err.message)
+      // The user asked for a commit and push. When either fails, the run fails.
+      console.error('[Hue Action] Error: could not commit and push the updated .md files:', err.message)
+      return { success: false, outOfSyncCount, skipped, processed, error: err.message }
     }
   }
 

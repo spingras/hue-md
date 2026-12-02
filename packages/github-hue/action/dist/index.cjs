@@ -6589,15 +6589,15 @@ function runAction(options = {}) {
   }
   if (shouldCommit && updatedTargets.length > 0) {
     console.log("[Hue Action] Committing changes...");
+    const identity = ["-c", "user.name=github-actions[bot]", "-c", "user.email=github-actions[bot]@users.noreply.github.com"];
     try {
-      (0, import_node_child_process.execFileSync)("git", ["config", "user.name", "github-actions[bot]"], { cwd: rootDir });
-      (0, import_node_child_process.execFileSync)("git", ["config", "user.email", "github-actions[bot]@users.noreply.github.com"], { cwd: rootDir });
       (0, import_node_child_process.execFileSync)("git", ["add", "--", ...updatedTargets], { cwd: rootDir });
-      (0, import_node_child_process.execFileSync)("git", ["commit", "-m", commitMsg], { cwd: rootDir });
+      (0, import_node_child_process.execFileSync)("git", [...identity, "commit", "-m", commitMsg], { cwd: rootDir });
       (0, import_node_child_process.execFileSync)("git", ["push"], { cwd: rootDir });
       console.log("[Hue Action]   \u2713 Pushed commit with updated .md files");
     } catch (err) {
-      console.warn("[Hue Action] Note: Could not commit changes automatically:", err.message);
+      console.error("[Hue Action] Error: could not commit and push the updated .md files:", err.message);
+      return { success: false, outOfSyncCount, skipped, processed, error: err.message };
     }
   }
   console.log(`[Hue Action] Done. ${files.length} processed, ${outOfSyncCount} updated, ${skipped.length} skipped.`);
