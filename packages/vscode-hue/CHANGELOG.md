@@ -2,7 +2,7 @@
 
 All notable changes to the `hue-md` extension are documented in this file.
 
-## [Unreleased]
+## [0.2.7] - 2026-12-02
 
 ### Changed
 - The preview updates 150 ms after you stop typing, without a reload: it keeps its scroll position and does not flash
@@ -12,6 +12,16 @@ All notable changes to the `hue-md` extension are documented in this file.
 ### Fixed
 - A colored span that continues on the next line is colored on both lines, also inside a box
 - Wrap Selection in Box puts the box on a new line when the selection starts after other text
+
+### Also in this release (all platforms)
+- A line in a box that ends in two spaces gives a line break, as in plain Markdown
+- A box inside a `|` box keeps its own border lines
+- Screen readers announce task states, box kinds and progress values; key combinations use one `<kbd>` per key; boxes and progress bars stay visible in Windows contrast themes
+- HTML with inline styles keeps the line breaks inside boxes
+- Notepad++: colors only Markdown files and only the visible lines, renders the preview without freezing the editor, colors `#000000`, skips Hue inside code, and asks Notepad++ for free indicator slots
+- Emacs: the GitHub conversion skips code spans and fences, `{red:x}` without a space works, and the preview follows your edits
+- Pre-commit hook: converts the staged text, handles file names with spaces, and stops the commit when a conversion fails
+- GitHub Action: reports a failed commit or push as a failure
 
 ## [0.2.6] - 2026-11-22
 

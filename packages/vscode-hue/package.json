@@ -2,7 +2,7 @@
   "name": "hue-md",
   "displayName": "Hue MD",
   "description": "Color spans, diff spans, key caps, progress bars, tasks and boxes for Markdown, with live preview and editor highlighting",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "publisher": "spingras",
   "license": "MIT",
   "icon": "media/icon.png",

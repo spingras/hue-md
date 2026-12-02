@@ -110,6 +110,7 @@
 .hue-columns { display: -ms-flexbox; display: flex; -ms-flex-wrap: nowrap; flex-wrap: nowrap; margin: 1em 0; align-items: stretch; }
 .hue-columns > .hue-box { -ms-flex: 1 1 0px; flex: 1 1 0px; margin: 0; box-sizing: border-box; }
 .hue-columns > .hue-box + .hue-box { margin-left: 16px; }
+.hue-kbd > .hue-key { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; }
 .hue-kbd { display: inline-block; padding: 0.1em 0.42em; font-size: 0.84em; line-height: 1.2; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--hue-text); background: var(--hue-neutral-bg); border: 1px solid var(--hue-gray); border-bottom-width: 2px; border-radius: 4px; }
 .hue-progress { display: inline-flex; align-items: center; gap: 0.45em; vertical-align: middle; font-variant-numeric: tabular-nums; }
 .hue-progress-track { display: inline-block; width: 5.5em; height: 0.55em; background: var(--hue-neutral-bg); border-radius: 999px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--hue-gray) 35%, transparent); }
@@ -121,6 +122,13 @@
 .hue-progress-label { font-size: 0.85em; font-weight: 600; color: var(--hue-text); }
 ins.hue-diff-add { color: var(--hue-green); background: var(--hue-green-bg); text-decoration: none; padding: 0 0.22em; border-radius: 3px; }
 del.hue-diff-del { color: var(--hue-red); background: var(--hue-red-bg); text-decoration: line-through; padding: 0 0.22em; border-radius: 3px; }
+/* Forced colors (Windows contrast themes) drop backgrounds and tints: keep boxes, bars and added text visible. */
+@media (forced-colors: active) {
+  .hue-box { border: 1px solid CanvasText; border-left-width: 4px; }
+  .hue-progress-track { border: 1px solid CanvasText; }
+  .hue-progress-fill { forced-color-adjust: none; background: Highlight; }
+  ins.hue-diff-add { text-decoration: underline; }
+}
 
 .frame { box-sizing: border-box; width: 1200px; height: 470px; padding: 18px; display: flex; gap: 18px;
   background: #ffffff; color: #1f2328; font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; border: 1px solid #d0d7de; border-radius: 12px; }
@@ -151,24 +159,24 @@ del.hue-diff-del { color: var(--hue-red); background: var(--hue-red-bg); text-de
 +-- ! Never Commit Secrets
 | Keep `.env` files out of git and rotate leaked keys {!: immediately}.
 +--</pre></div>
-<div class="pane"><div class="bar">Rendered output · info, ok, note, warn, !</div><div class="out"><div class="hue-box hue-box-blue" role="note">
+<div class="pane"><div class="bar">Rendered output · info, ok, note, warn, !</div><div class="out"><div class="hue-box hue-box-blue" role="note" aria-label="Effortless Boxes">
 <div class="hue-box-title">Effortless Boxes</div>
 <p>Start with <code>+--</code> followed by <code>info</code>, <code>ok</code>, <code>note</code>, <code>warn</code>, or <code>!</code>.
 Every <code>|</code> line automatically starts on a new line.</p>
 </div>
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Full Markdown Inside">
 <div class="hue-box-title">Full Markdown Inside</div>
 <p>Boxes support <strong>bold</strong>, <em>italics</em>, <code>inline code</code>, and <span class="hue hue-green">colored spans</span>.</p>
 </div>
-<div class="hue-box hue-box-purple" role="note">
+<div class="hue-box hue-box-purple" role="note" aria-label="GitHub Ready">
 <div class="hue-box-title">GitHub Ready</div>
 <p>Run <code>hue-md downgrade</code> to convert Hue boxes into native GitHub Alerts.</p>
 </div>
-<div class="hue-box hue-box-orange" role="note">
+<div class="hue-box hue-box-orange" role="note" aria-label="Heads Up">
 <div class="hue-box-title">Heads Up</div>
 <p>Public API endpoints are rate-limited to <span class="hue hue-orange">100 requests/min</span>.</p>
 </div>
-<div class="hue-box hue-box-red" role="note">
+<div class="hue-box hue-box-red" role="note" aria-label="Never Commit Secrets">
 <div class="hue-box-title">Never Commit Secrets</div>
 <p>Keep <code>.env</code> files out of git and rotate leaked keys <span class="hue hue-red">immediately</span>.</p>
 </div>

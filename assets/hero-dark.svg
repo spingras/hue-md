@@ -110,6 +110,7 @@
 .hue-columns { display: -ms-flexbox; display: flex; -ms-flex-wrap: nowrap; flex-wrap: nowrap; margin: 1em 0; align-items: stretch; }
 .hue-columns > .hue-box { -ms-flex: 1 1 0px; flex: 1 1 0px; margin: 0; box-sizing: border-box; }
 .hue-columns > .hue-box + .hue-box { margin-left: 16px; }
+.hue-kbd > .hue-key { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; }
 .hue-kbd { display: inline-block; padding: 0.1em 0.42em; font-size: 0.84em; line-height: 1.2; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--hue-text); background: var(--hue-neutral-bg); border: 1px solid var(--hue-gray); border-bottom-width: 2px; border-radius: 4px; }
 .hue-progress { display: inline-flex; align-items: center; gap: 0.45em; vertical-align: middle; font-variant-numeric: tabular-nums; }
 .hue-progress-track { display: inline-block; width: 5.5em; height: 0.55em; background: var(--hue-neutral-bg); border-radius: 999px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--hue-gray) 35%, transparent); }
@@ -121,6 +122,13 @@
 .hue-progress-label { font-size: 0.85em; font-weight: 600; color: var(--hue-text); }
 ins.hue-diff-add { color: var(--hue-green); background: var(--hue-green-bg); text-decoration: none; padding: 0 0.22em; border-radius: 3px; }
 del.hue-diff-del { color: var(--hue-red); background: var(--hue-red-bg); text-decoration: line-through; padding: 0 0.22em; border-radius: 3px; }
+/* Forced colors (Windows contrast themes) drop backgrounds and tints: keep boxes, bars and added text visible. */
+@media (forced-colors: active) {
+  .hue-box { border: 1px solid CanvasText; border-left-width: 4px; }
+  .hue-progress-track { border: 1px solid CanvasText; }
+  .hue-progress-fill { forced-color-adjust: none; background: Highlight; }
+  ins.hue-diff-add { text-decoration: underline; }
+}
 
 .frame { box-sizing: border-box; width: 1200px; height: 560px; padding: 18px; display: flex; gap: 18px;
   background: #0d1117; color: #e6edf3; font: 14.5px/1.48 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; border: 1px solid #30363d; border-radius: 12px; }
@@ -159,27 +167,27 @@ Preview: [[Ctrl+Shift+V]] · Progress: [========..] 80%
 <div class="pane"><div class="bar">Rendered by Hue · VS Code, Notepad++, Claude Code, web, terminal</div><div class="out"><h1>Release notes (v0.2)</h1>
 <p>Build: <span class="hue hue-green">passing</span> · Coverage: <span class="hue hue-orange">71%</span> · Deploy: <span class="hue hue-red">blocked</span><br />
 Diff: <ins class="hue hue-diff-add">added split boxes &amp; tasks</ins> · <del class="hue hue-diff-del">removed HTML spans</del><br />
-Preview: <kbd class="hue-kbd">Ctrl+Shift+V</kbd> · Progress: <span class="hue-progress hue-progress-blue" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:80%"></span></span><span class="hue-progress-label">80%</span></span></p>
+Preview: <kbd class="hue-kbd"><kbd class="hue-key">Ctrl</kbd>+<kbd class="hue-key">Shift</kbd>+<kbd class="hue-key">V</kbd></kbd> · Progress: <span class="hue-progress hue-progress-blue" role="progressbar" aria-label="Progress" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:80%"></span></span><span class="hue-progress-label">80%</span></span></p>
 <ul class="hue-task-list">
-<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" aria-hidden="true">&#10003;</span> Ship core v0.2 parser &amp; CLI slide deck</li>
-<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" aria-hidden="true">&#9680;</span> Update editor previews (<span class="hue hue-blue hue-bg-gray">VS Code &amp; Notepad++</span>)</li>
-<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" aria-hidden="true">!</span> Resolve <span class="hue hue-red">release blocker</span> before tagging</li>
-<li class="hue-task hue-task-question"><span class="hue-task-box hue-task-box-question" aria-hidden="true">?</span> Confirm keycap downgrade</li>
-<li class="hue-task hue-task-todo"><span class="hue-task-box hue-task-box-todo" aria-hidden="true">&#9744;</span> Announce the release</li>
+<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" role="img" aria-label="Done">&#10003;</span> Ship core v0.2 parser &amp; CLI slide deck</li>
+<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" role="img" aria-label="In progress">&#9680;</span> Update editor previews (<span class="hue hue-blue hue-bg-gray">VS Code &amp; Notepad++</span>)</li>
+<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" role="img" aria-label="Blocked">!</span> Resolve <span class="hue hue-red">release blocker</span> before tagging</li>
+<li class="hue-task hue-task-question"><span class="hue-task-box hue-task-box-question" role="img" aria-label="Question">?</span> Confirm keycap downgrade</li>
+<li class="hue-task hue-task-todo"><span class="hue-task-box hue-task-box-todo" role="img" aria-label="Todo">&#9744;</span> Announce the release</li>
 </ul>
 <div class="hue-columns hue-columns-2">
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Do this">
 <div class="hue-box-title">Do this</div>
 <p>Keep raw source readable.
 Use <code>ok</code>, <code>warn</code>, and <code>!</code>.</p>
 </div>
-<div class="hue-box hue-box-orange" role="note">
+<div class="hue-box hue-box-orange" role="note" aria-label="Avoid this">
 <div class="hue-box-title">Avoid this</div>
 <p>Pollute notes with <code>&lt;span&gt;</code> HTML.
 Trap docs in a JSX build step.</p>
 </div>
 </div>
-<div class="hue-box hue-box-red" role="note">
+<div class="hue-box hue-box-red" role="note" aria-label="Never commit secrets">
 <div class="hue-box-title">Never commit secrets</div>
 <p>Keep <code>.env</code> out of git and rotate leaked keys <span class="hue hue-red">immediately</span>.</p>
 </div>
