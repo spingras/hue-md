@@ -45,11 +45,11 @@ Inside a bullet or ordered list item, when the first inline text starts with `[m
 - [x] Ship ACC suite
 .
 <ul class="hue-task-list">
-<li class="hue-task hue-task-todo"><span class="hue-task-box hue-task-box-todo" aria-hidden="true">&#9744;</span> Write parser tests</li>
-<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" aria-hidden="true">&#9680;</span> Implement split boxes</li>
-<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" aria-hidden="true">!</span> Fix regression bug</li>
-<li class="hue-task hue-task-question"><span class="hue-task-box hue-task-box-question" aria-hidden="true">?</span> Confirm keycap list</li>
-<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" aria-hidden="true">&#10003;</span> Ship ACC suite</li>
+<li class="hue-task hue-task-todo"><span class="hue-task-box hue-task-box-todo" role="img" aria-label="Todo">&#9744;</span> Write parser tests</li>
+<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" role="img" aria-label="In progress">&#9680;</span> Implement split boxes</li>
+<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" role="img" aria-label="Blocked">!</span> Fix regression bug</li>
+<li class="hue-task hue-task-question"><span class="hue-task-box hue-task-box-question" role="img" aria-label="Question">?</span> Confirm keycap list</li>
+<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" role="img" aria-label="Done">&#10003;</span> Ship ACC suite</li>
 </ul>
 ````````````````````````````````
 
@@ -59,7 +59,7 @@ Uppercase `[X]` maps to the `done` state:
 1. [X] First milestone
 .
 <ol class="hue-task-list">
-<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" aria-hidden="true">&#10003;</span> First milestone</li>
+<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" role="img" aria-label="Done">&#10003;</span> First milestone</li>
 </ol>
 ````````````````````````````````
 
@@ -69,7 +69,7 @@ Inline formatting and Hue spans work inside task items:
 - [!] Resolve {red: critical} **build** error
 .
 <ul class="hue-task-list">
-<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" aria-hidden="true">!</span> Resolve <span class="hue hue-red">critical</span> <strong>build</strong> error</li>
+<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" role="img" aria-label="Blocked">!</span> Resolve <span class="hue hue-red">critical</span> <strong>build</strong> error</li>
 </ul>
 ````````````````````````````````
 
@@ -119,12 +119,12 @@ Two open ASCII boxes side by side:
 +--                           +--
 .
 <div class="hue-columns hue-columns-2">
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Good practice">
 <div class="hue-box-title">Good practice</div>
 <p>Return early on error.
 Keep state immutable.</p>
 </div>
-<div class="hue-box hue-box-orange" role="note">
+<div class="hue-box hue-box-orange" role="note" aria-label="Bad practice">
 <div class="hue-box-title">Bad practice</div>
 <p>Deeply nest conditionals.
 Mutate shared globals.</p>
@@ -140,11 +140,11 @@ Closed Unicode boxes side by side:
 └───────────────────┘  └───────────────────┘
 .
 <div class="hue-columns hue-columns-2">
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Client">
 <div class="hue-box-title">Client</div>
 <p>Sends <strong>JSON</strong></p>
 </div>
-<div class="hue-box hue-box-purple" role="note">
+<div class="hue-box hue-box-purple" role="note" aria-label="Server">
 <div class="hue-box-title">Server</div>
 <p>Validates schema</p>
 </div>
@@ -159,15 +159,15 @@ Three columns side by side:
 +--              +--              +--
 .
 <div class="hue-columns hue-columns-3">
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Plan">
 <div class="hue-box-title">Plan</div>
 <p>Draft spec</p>
 </div>
-<div class="hue-box hue-box-orange" role="note">
+<div class="hue-box hue-box-orange" role="note" aria-label="Build">
 <div class="hue-box-title">Build</div>
 <p>Run tests</p>
 </div>
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Ship">
 <div class="hue-box-title">Ship</div>
 <p>Tag release</p>
 </div>
@@ -183,11 +183,11 @@ Columns of unequal height (one column closes earlier than the other):
                  +--
 .
 <div class="hue-columns hue-columns-2">
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Short">
 <div class="hue-box-title">Short</div>
 <p>One line</p>
 </div>
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Longer">
 <div class="hue-box-title">Longer</div>
 <p>First line
 Second line</p>
@@ -224,7 +224,7 @@ Combined chord inside a single keycap:
 ```````````````````````````````` example
 Use [[Cmd+Shift+P]] or [[Alt+F4]] or [[Ctrl++]].
 .
-<p>Use <kbd class="hue-kbd">Cmd+Shift+P</kbd> or <kbd class="hue-kbd">Alt+F4</kbd> or <kbd class="hue-kbd">Ctrl++</kbd>.</p>
+<p>Use <kbd class="hue-kbd"><kbd class="hue-key">Cmd</kbd>+<kbd class="hue-key">Shift</kbd>+<kbd class="hue-key">P</kbd></kbd> or <kbd class="hue-kbd"><kbd class="hue-key">Alt</kbd>+<kbd class="hue-key">F4</kbd></kbd> or <kbd class="hue-kbd"><kbd class="hue-key">Ctrl</kbd>+<kbd class="hue-key">+</kbd></kbd>.</p>
 ````````````````````````````````
 
 Navigation, function, and symbol keys:
@@ -284,10 +284,10 @@ Active: [======....] 60%
 Warmup: [===.......] 30%
 Low: [=.........] 10%
 .
-<p>Done: <span class="hue-progress hue-progress-green" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:100%"></span></span><span class="hue-progress-label">100%</span></span>
-Active: <span class="hue-progress hue-progress-blue" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:60%"></span></span><span class="hue-progress-label">60%</span></span>
-Warmup: <span class="hue-progress hue-progress-orange" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:30%"></span></span><span class="hue-progress-label">30%</span></span>
-Low: <span class="hue-progress hue-progress-red" role="progressbar" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:10%"></span></span><span class="hue-progress-label">10%</span></span></p>
+<p>Done: <span class="hue-progress hue-progress-green" role="progressbar" aria-label="Progress" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:100%"></span></span><span class="hue-progress-label">100%</span></span>
+Active: <span class="hue-progress hue-progress-blue" role="progressbar" aria-label="Progress" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:60%"></span></span><span class="hue-progress-label">60%</span></span>
+Warmup: <span class="hue-progress hue-progress-orange" role="progressbar" aria-label="Progress" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:30%"></span></span><span class="hue-progress-label">30%</span></span>
+Low: <span class="hue-progress hue-progress-red" role="progressbar" aria-label="Progress" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:10%"></span></span><span class="hue-progress-label">10%</span></span></p>
 ````````````````````````````````
 
 Zero percent progress bar:
@@ -295,7 +295,7 @@ Zero percent progress bar:
 ```````````````````````````````` example
 Queued: [..........] 0%
 .
-<p>Queued: <span class="hue-progress hue-progress-red" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:0%"></span></span><span class="hue-progress-label">0%</span></span></p>
+<p>Queued: <span class="hue-progress hue-progress-red" role="progressbar" aria-label="Progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:0%"></span></span><span class="hue-progress-label">0%</span></span></p>
 ````````````````````````````````
 
 Hash and Unicode block characters also work:
@@ -303,7 +303,7 @@ Hash and Unicode block characters also work:
 ```````````````````````````````` example
 Build: [####----] 50%
 .
-<p>Build: <span class="hue-progress hue-progress-blue" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:50%"></span></span><span class="hue-progress-label">50%</span></span></p>
+<p>Build: <span class="hue-progress hue-progress-blue" role="progressbar" aria-label="Progress" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:50%"></span></span><span class="hue-progress-label">50%</span></span></p>
 ````````````````````````````````
 
 Brackets without a trailing percentage or shorter than 4 bar chars stay literal:
@@ -406,12 +406,12 @@ All ACC features compose inside boxes, split boxes, lists, and tables:
 | - [x] {+: Ready}
 +--
 .
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Keyboard &amp; Progress">
 <div class="hue-box-title">Keyboard &amp; Progress</div>
-<p>Press <kbd class="hue-kbd">Ctrl+K</kbd> to run:
-<span class="hue-progress hue-progress-blue" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:80%"></span></span><span class="hue-progress-label">80%</span></span></p>
+<p>Press <kbd class="hue-kbd"><kbd class="hue-key">Ctrl</kbd>+<kbd class="hue-key">K</kbd></kbd> to run:
+<span class="hue-progress hue-progress-blue" role="progressbar" aria-label="Progress" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:80%"></span></span><span class="hue-progress-label">80%</span></span></p>
 <ul class="hue-task-list">
-<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" aria-hidden="true">&#10003;</span> <ins class="hue hue-diff-add">Ready</ins></li>
+<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" role="img" aria-label="Done">&#10003;</span> <ins class="hue hue-diff-add">Ready</ins></li>
 </ul>
 </div>
 ````````````````````````````````
@@ -424,7 +424,7 @@ All ACC features compose inside boxes, split boxes, lists, and tables:
 ```
 .
 <ul class="hue-task-list">
-<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" aria-hidden="true">&#9680;</span> <ins class="hue hue-diff-add">Deploying</ins> with <kbd class="hue-kbd">Ctrl+Enter</kbd></li>
+<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" role="img" aria-label="In progress">&#9680;</span> <ins class="hue hue-diff-add">Deploying</ins> with <kbd class="hue-kbd"><kbd class="hue-key">Ctrl</kbd>+<kbd class="hue-key">Enter</kbd></kbd></li>
 </ul>
 ````````````````````````````````
 
@@ -463,16 +463,16 @@ Split boxes containing tasks and diff spans:
 +--                       +--
 .
 <div class="hue-columns hue-columns-2">
-<div class="hue-box hue-box-red" role="note">
+<div class="hue-box hue-box-red" role="note" aria-label="Before">
 <div class="hue-box-title">Before</div>
 <ul class="hue-task-list">
-<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" aria-hidden="true">!</span> <del class="hue hue-diff-del">Slow regex</del></li>
+<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" role="img" aria-label="Blocked">!</span> <del class="hue hue-diff-del">Slow regex</del></li>
 </ul>
 </div>
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="After">
 <div class="hue-box-title">After</div>
 <ul class="hue-task-list">
-<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" aria-hidden="true">&#10003;</span> <ins class="hue hue-diff-add">Linear scan</ins></li>
+<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" role="img" aria-label="Done">&#10003;</span> <ins class="hue hue-diff-add">Linear scan</ins></li>
 </ul>
 </div>
 </div>
@@ -485,7 +485,7 @@ Single box with spaces in its title is never mistaken for split columns:
 | Single column box.
 +--
 .
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Release Notes">
 <div class="hue-box-title">Release Notes</div>
 <p>Single column box.</p>
 </div>

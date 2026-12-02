@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import MarkdownIt from 'markdown-it'
-import hue, { COLORS, PAGE, parseSpec } from '../src/index.js'
+import hue, { COLORS, PAGE, parseSpec, css } from '../src/index.js'
 
 const md = new MarkdownIt().use(hue)
 const r = (s) => md.render(s).trim()
@@ -82,7 +82,7 @@ test('math formulas and set-builder notation stay literal', () => {
 test('unicode box with color and title, inner markdown parsed', () => {
   const out = r(['┌─ ! Careful ──┐', '│ **bold**     │', '│ - item       │', '└──────────────┘'].join('\n'))
   assert.equal(out, [
-    '<div class="hue-box hue-box-red" role="note">',
+    '<div class="hue-box hue-box-red" role="note" aria-label="Careful">',
     '<div class="hue-box-title">Careful</div>',
     '<p><strong>bold</strong></p>',
     '<ul>', '<li>item</li>', '</ul>',
@@ -101,7 +101,7 @@ test('minimal open ascii box (+-- info Title / | content / +--)', () => {
     '| Second point',
     '+--'
   ].join('\n'))
-  assert.match(out, /<div class="hue-box hue-box-blue" role="note">/)
+  assert.match(out, /<div class="hue-box hue-box-blue" role="note" aria-label="Pro Tip">/)
   assert.match(out, /<div class="hue-box-title">Pro Tip<\/div>/)
   assert.match(out, /<p>First point\nSecond point<\/p>/)
 })
@@ -245,7 +245,7 @@ test('with breaks: true, soft breaks in a box are a bare <br>', () => {
 test('nested | boxes keep their empty lines, at any depth', () => {
   const md = new MarkdownIt().use(hue)
   const two = md.render('+-- ok\n| +-- info\n| | +-- warn\n| | | a\n| | |\n| | | b\n| | +--\n| |\n| | c\n| +--\n+--')
-  assert.match(two, /hue-box-orange" role="note">\n<p>a<\/p>\n<p>b<\/p>\n<\/div>\n<p>c<\/p>/)
+  assert.match(two, /hue-box-orange" role="note" aria-label="Warning">\n<p>a<\/p>\n<p>b<\/p>\n<\/div>\n<p>c<\/p>/)
 })
 
 test('nested-box rule leaves other side-only lines as before', () => {
@@ -258,4 +258,57 @@ test('nested-box rule leaves other side-only lines as before', () => {
   assert.match(md.render('+-- ok\n| +-- warn\n| | a\n| |\n+--'), /<p>\+-- warn\n\| a<\/p>/)
   // A box-like line inside a code block
   assert.match(md.render('+-- ok\n| ```\n| +-- note\n| |\n| ```\n+--'), /<code>\+-- note\n\n<\/code>/)
+})
+
+// Any text color with any background: {red bg-yellow: ...}
+for (const mode of ['light', 'dark']) {
+  test(`WCAG AA ${mode}: every text color on every background shade`, () => {
+    const low = []
+    for (const [f, fc] of Object.entries(COLORS)) {
+      for (const [b, bc] of Object.entries(COLORS)) {
+        const r = contrast(fc[mode].fg, bc[mode].bg)
+        if (r < 4.5) low.push(`${f} on bg-${b}: ${r.toFixed(2)}`)
+      }
+    }
+    assert.deepEqual(low, [])
+  })
+}
+
+// ------------------------------------------------------------ accessibility without color
+
+test('task state is a text label, not only a colored glyph', () => {
+  const html = r('- [-] a\n- [!] b\n- [?] c\n- [x] d\n- [ ] e')
+  for (const label of ['In progress', 'Blocked', 'Question', 'Done', 'Todo']) {
+    assert.match(html, new RegExp(`role="img" aria-label="${label}"`))
+  }
+  assert.doesNotMatch(html, /aria-hidden/)
+})
+
+test('a box is named by its title, or by its kind when it has none', () => {
+  assert.match(r('+-- ok Ship **it** {ok: now}\n| a\n+--'), /role="note" aria-label="Ship it now"/)
+  assert.match(r('+-- warn\n| a\n+--'), /role="note" aria-label="Warning"/)
+  assert.match(r('+-- !\n| a\n+--'), /role="note" aria-label="Caution"/)
+  assert.match(r('+-- gray\n| a\n+--'), /role="note">/)
+})
+
+test('a progress bar has a name and hides its drawing', () => {
+  const html = r('[=====.....] 50%')
+  assert.match(html, /role="progressbar" aria-label="Progress"/)
+  assert.match(html, /<span class="hue-progress-track" aria-hidden="true">/)
+})
+
+test('a key combination nests one <kbd> per key; a single key does not', () => {
+  assert.match(r('[[Ctrl+Shift+P]]'), /<kbd class="hue-kbd"><kbd class="hue-key">Ctrl<\/kbd>\+<kbd class="hue-key">Shift<\/kbd>\+<kbd class="hue-key">P<\/kbd><\/kbd>/)
+  assert.match(r('[[Ctrl++]]'), /<kbd class="hue-key">Ctrl<\/kbd>\+<kbd class="hue-key">\+<\/kbd>/)
+  assert.match(r('[[Esc]]'), /<kbd class="hue-kbd">Esc<\/kbd>/)
+  // The stylesheet takes the inner keys' own look away, so the key cap looks the same
+  assert.match(css(), /\.hue-kbd > \.hue-key \{ font: inherit; color: inherit; background: none; border: 0;/)
+})
+
+test('forced colors mode keeps boxes, progress bars and added text visible', () => {
+  const block = css().split('@media (forced-colors: active) {')[1]
+  assert.ok(block, 'forced-colors block')
+  assert.match(block, /\.hue-box \{ border: 1px solid CanvasText/)
+  assert.match(block, /\.hue-progress-fill \{ forced-color-adjust: none; background: Highlight; \}/)
+  assert.match(block, /ins\.hue-diff-add \{ text-decoration: underline; \}/)
 })

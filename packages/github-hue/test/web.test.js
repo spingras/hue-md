@@ -140,15 +140,15 @@ test('demo: [-] [!] [?] become Hue task states, [ ] and [x] stay GitHub checkbox
 
 test('demo: key caps and progress bars', async () => {
   const out = (await rendered(demo)).innerHTML
-  assert.match(out, /<kbd class="hue-kbd">Ctrl\+Shift\+V<\/kbd>/)
+  assert.match(out, /<kbd class="hue-kbd"><kbd class="hue-key">Ctrl<\/kbd>\+<kbd class="hue-key">Shift<\/kbd>\+<kbd class="hue-key">V<\/kbd><\/kbd>/)
   assert.match(out, /<kbd class="hue-kbd">Esc<\/kbd>/)
-  assert.match(out, /<span class="hue-progress hue-progress-blue" role="progressbar" aria-valuenow="80"[^>]*><span class="hue-progress-track"><span class="hue-progress-fill" style="width:80%"><\/span><\/span><span class="hue-progress-label">80%<\/span><\/span>/)
-  assert.match(out, /<span class="hue-progress hue-progress-green" role="progressbar" aria-valuenow="100"/)
+  assert.match(out, /<span class="hue-progress hue-progress-blue" role="progressbar" aria-label="Progress" aria-valuenow="80"[^>]*><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:80%"><\/span><\/span><span class="hue-progress-label">80%<\/span><\/span>/)
+  assert.match(out, /<span class="hue-progress hue-progress-green" role="progressbar" aria-label="Progress" aria-valuenow="100"/)
 })
 
 test('```hue fences render as Hue; other code blocks stay code', async () => {
   const root = await rendered('```hue\n{ok: inside a fence}\n\n+-- ok Fenced box\n| hi\n+--\n```\n\n```\n+-- info Not a box\n| text\n+--\n```\n')
-  assert.match(root.innerHTML, /<div class="hue-fence"><p><span class="hue hue-green">inside a fence<\/span><\/p>\n<div class="hue-box hue-box-green" role="note">/)
+  assert.match(root.innerHTML, /<div class="hue-fence"><p><span class="hue hue-green">inside a fence<\/span><\/p>\n<div class="hue-box hue-box-green" role="note" aria-label="Fenced box">/)
   assert.equal(root.querySelectorAll('pre').length, 1)
   assert.match(root.querySelector('pre').textContent, /\+-- info Not a box/)
 })

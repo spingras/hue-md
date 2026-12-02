@@ -29,6 +29,8 @@ import {
   TASK_STATES,
   findBoxColumnStarts,
   isValidKeycap,
+  keyParts,
+  boxLabel,
   parseSplitBoxes,
   parseTop,
   stripInterior,
@@ -178,12 +180,13 @@ function tokensToFragment (doc, tokens) {
       stack.pop()
     } else if (t.type === 'hue_kbd') {
       const e = element(t)
-      e.textContent = t.content
+      fillKeycap(e, t.content)
       top.appendChild(e)
     } else if (t.type === 'hue_progress') {
       // Same structure as the hue_progress renderer rule in src/index.js (inlineStyles off).
       const e = element(t)
       const track = span('hue-progress-track')
+      track.setAttribute('aria-hidden', 'true')
       track.appendChild(span('hue-progress-fill', `width:${t.meta.pct}%`))
       const label = span('hue-progress-label')
       label.textContent = `${t.meta.pct}%`
@@ -194,6 +197,21 @@ function tokensToFragment (doc, tokens) {
     }
   }
   return stack.length === 1 ? frag : null
+}
+
+// Key cap text, with one inner <kbd class="hue-key"> per key for a key
+// combination: the same nodes as the hue_kbd renderer rule in src/index.js.
+function fillKeycap (kbd, text) {
+  const parts = keyParts(text) || [text]
+  if (parts.length === 1) { kbd.textContent = text; return }
+  const doc = kbd.ownerDocument
+  parts.forEach((p, i) => {
+    if (i) kbd.appendChild(doc.createTextNode('+'))
+    const key = doc.createElement('kbd')
+    key.className = 'hue-key'
+    key.textContent = p
+    kbd.appendChild(key)
+  })
 }
 
 function restorePlaceholders (root, held) {
@@ -237,7 +255,7 @@ export function hueKeycapLinks (root, isResolved) {
     if (isResolved && isResolved(target)) continue
     const kbd = a.ownerDocument.createElement('kbd')
     kbd.className = 'hue-kbd'
-    kbd.textContent = target
+    fillKeycap(kbd, target)
     a.parentNode.replaceChild(kbd, a)
   }
 }
@@ -251,7 +269,8 @@ const LITERAL_TASK_RE = /^\[([-!?])\]\s+/
 function taskBox (doc, info) {
   const box = doc.createElement('span')
   box.className = `hue-task-box hue-task-box-${info.name}`
-  box.setAttribute('aria-hidden', 'true')
+  box.setAttribute('role', 'img')
+  box.setAttribute('aria-label', info.label)
   // htmlSymbol is a character reference such as &#9680;; the text is that character.
   box.textContent = info.htmlSymbol.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
   return box
@@ -379,13 +398,17 @@ async function renderBox (doc, { top, inner }, render) {
   const box = doc.createElement('div')
   box.className = styleClasses(top.style, 'box').className.join(' ')
   box.setAttribute('role', 'note')
+  let titleText = ''
   if (top.title) {
     const title = doc.createElement('div')
     title.className = 'hue-box-title'
     title.textContent = top.title
     hueInline(title)
     box.appendChild(title)
+    titleText = title.textContent
   }
+  const label = boxLabel(top.style, titleText)
+  if (label) box.setAttribute('aria-label', label)
   const body = doc.createElement('div')
   body.className = 'hue-box-body'
   box.appendChild(body)

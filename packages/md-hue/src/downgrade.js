@@ -7,16 +7,10 @@
 // everything that is not Hue stays byte-for-byte as the author wrote it.
 import MarkdownIt from 'markdown-it'
 import hue, { findInlineHue, parseTop, stripInterior, parseSplitBoxes } from '../../../src/index.js'
+import { ALERTS } from '../../../src/core.js'
 
 // GitHub alert type for each palette color. Gray and unstyled boxes become plain quotes.
-export const ALERTS = {
-  red: 'CAUTION',
-  orange: 'WARNING',
-  yellow: 'WARNING',
-  green: 'TIP',
-  blue: 'NOTE',
-  purple: 'IMPORTANT'
-}
+export { ALERTS }
 
 const STRONG = new Set(['red', 'orange']) // text colors that carry a warning: keep them visible as bold
 

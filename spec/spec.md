@@ -471,7 +471,7 @@ A box can interrupt a paragraph.
 │ Hello, **box**. │
 └─────────────────┘
 .
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Note">
 <p>Hello, <strong>box</strong>.</p>
 </div>
 ````````````````````````````````
@@ -483,7 +483,7 @@ A style and a title:
 │ Keep `.env` out of git.  │
 └──────────────────────────┘
 .
-<div class="hue-box hue-box-red" role="note">
+<div class="hue-box hue-box-red" role="note" aria-label="Never commit secrets">
 <div class="hue-box-title">Never commit secrets</div>
 <p>Keep <code>.env</code> out of git.</p>
 </div>
@@ -496,7 +496,7 @@ A title without a style gives a neutral box:
 │ Plain box │
 └───────────┘
 .
-<div class="hue-box" role="note">
+<div class="hue-box" role="note" aria-label="Notes">
 <div class="hue-box-title">Notes</div>
 <p>Plain box</p>
 </div>
@@ -521,7 +521,7 @@ Once the title has started, tokens are part of the title:
 │ x          │
 └────────────┘
 .
-<div class="hue-box" role="note">
+<div class="hue-box" role="note" aria-label="Ready ok">
 <div class="hue-box-title">Ready ok</div>
 <p>x</p>
 </div>
@@ -534,7 +534,7 @@ Box styles use palette tokens only. A hex word starts the title:
 │ x          │
 └────────────┘
 .
-<div class="hue-box" role="note">
+<div class="hue-box" role="note" aria-label="#f00 Hot">
 <div class="hue-box-title">#f00 Hot</div>
 <p>x</p>
 </div>
@@ -547,7 +547,7 @@ Inline Markdown in the title:
 │ x                  │
 └────────────────────┘
 .
-<div class="hue-box hue-box-orange" role="note">
+<div class="hue-box hue-box-orange" role="note" aria-label="Read this">
 <div class="hue-box-title">Read <em>this</em></div>
 <p>x</p>
 </div>
@@ -562,7 +562,7 @@ ASCII:
 | All good.    |
 +--------------+
 .
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Saved">
 <div class="hue-box-title">Saved</div>
 <p>All good.</p>
 </div>
@@ -575,7 +575,7 @@ Rounded corners:
 │ Rounded │
 ╰─────────╯
 .
-<div class="hue-box hue-box-purple" role="note">
+<div class="hue-box hue-box-purple" role="note" aria-label="Important">
 <p>Rounded</p>
 </div>
 ````````````````````````````````
@@ -588,7 +588,7 @@ The right side border is optional, and borders need not line up:
 │ edges are fine │
 └──┘
 .
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Note">
 <p>ragged
 edges are fine</p>
 </div>
@@ -602,7 +602,7 @@ Minimal open borders without right corners are also supported for effortless typ
 | Second point
 +--
 .
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Pro Tip">
 <div class="hue-box-title">Pro Tip</div>
 <p>First point
 Second point</p>
@@ -637,7 +637,7 @@ The interior holds any blocks:
 │ ```             │
 └─────────────────┘
 .
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Tip">
 <p>Steps:</p>
 <ol>
 <li>Build</li>
@@ -670,7 +670,7 @@ border are padding, not a break:
 | two
 +--
 .
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Tip">
 <p>one<br />two</p>
 </div>
 ````````````````````````````````
@@ -684,8 +684,8 @@ Boxes nest:
 │ └────────┘   │
 └──────────────┘
 .
-<div class="hue-box hue-box-blue" role="note">
-<div class="hue-box hue-box-red" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Note">
+<div class="hue-box hue-box-red" role="note" aria-label="Caution">
 <p>inner</p>
 </div>
 </div>
@@ -705,8 +705,8 @@ nested box keeps its blank lines:
 | +--
 +--
 .
-<div class="hue-box hue-box-green" role="note">
-<div class="hue-box hue-box-orange" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Tip">
+<div class="hue-box hue-box-orange" role="note" aria-label="Warning">
 <p>one</p>
 <p>two</p>
 </div>
@@ -734,7 +734,7 @@ Before
 After
 .
 <p>Before</p>
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Tip">
 <p>x</p>
 </div>
 <p>After</p>
@@ -752,7 +752,7 @@ A box inside a list item:
 <ul>
 <li>
 <p>item</p>
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Tip">
 <p>x</p>
 </div>
 </li>
@@ -767,7 +767,7 @@ A box inside a block quote:
 > └────────┘
 .
 <blockquote>
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Note">
 <p>quoted</p>
 </div>
 </blockquote>
@@ -839,7 +839,7 @@ Markdown, as if the fence were not there.
 └──────┘
 ```
 .
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Tip">
 <p>yes</p>
 </div>
 ````````````````````````````````
@@ -910,7 +910,11 @@ Escaped or empty diff spans stay literal text:
 # Key caps
 
 `[[Key]]` renders as `<kbd class="hue-kbd">Key</kbd>` when `Key` is a
-keyboard key or a chord of keys joined by `+`:
+keyboard key or a chord of keys joined by `+`. A chord holds one inner
+`<kbd class="hue-key">` per key, joined by `+`, as the HTML standard
+describes for key combinations: `[[Ctrl+C]]` renders as
+`<kbd class="hue-kbd"><kbd class="hue-key">Ctrl</kbd>+<kbd class="hue-key">C</kbd></kbd>`.
+The stylesheet gives the inner keys no look of their own.
 
 1. **Named keys** (case-insensitive): `Ctrl`, `Control`, `Shift`, `Alt`, `Option`, `Opt`, `Cmd`, `Command`, `Super`, `Meta`, `Win`, `Fn`, `Enter`, `Return`, `Esc`, `Escape`, `Tab`, `Space`, `Spacebar`, `Backspace`, `Bksp`, `Delete`, `Del`, `Insert`, `Ins`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PgUp`, `PageUp`, `PgDn`, `PageDown`, `CapsLock`, `Caps`, `NumLock`, `ScrollLock`, `PrtSc`, `PrintScreen`, `Pause`, `Break`, `Menu`, `Clear`, `F1`–`F24`.
 2. **Single uppercase letter or key symbol**: `A`–`Z`, `/`, `?`, `+`, `-`, `=`, `~`, `⌘`, `⌥`, `⇧`, `⌃`, `⏎`, `⌫`, `⇥`, `⎋`, `↑`, `↓`, `←`, `→`.
@@ -935,7 +939,7 @@ Combined chord inside a single keycap:
 ```````````````````````````````` example
 Use [[Cmd+Shift+P]] or [[Alt+F4]] or [[Ctrl++]].
 .
-<p>Use <kbd class="hue-kbd">Cmd+Shift+P</kbd> or <kbd class="hue-kbd">Alt+F4</kbd> or <kbd class="hue-kbd">Ctrl++</kbd>.</p>
+<p>Use <kbd class="hue-kbd"><kbd class="hue-key">Cmd</kbd>+<kbd class="hue-key">Shift</kbd>+<kbd class="hue-key">P</kbd></kbd> or <kbd class="hue-kbd"><kbd class="hue-key">Alt</kbd>+<kbd class="hue-key">F4</kbd></kbd> or <kbd class="hue-kbd"><kbd class="hue-key">Ctrl</kbd>+<kbd class="hue-key">+</kbd></kbd>.</p>
 ````````````````````````````````
 
 Navigation, function, and symbol keys:
@@ -994,10 +998,10 @@ Active: [======....] 60%
 Warmup: [===.......] 30%
 Low: [=.........] 10%
 .
-<p>Done: <span class="hue-progress hue-progress-green" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:100%"></span></span><span class="hue-progress-label">100%</span></span>
-Active: <span class="hue-progress hue-progress-blue" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:60%"></span></span><span class="hue-progress-label">60%</span></span>
-Warmup: <span class="hue-progress hue-progress-orange" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:30%"></span></span><span class="hue-progress-label">30%</span></span>
-Low: <span class="hue-progress hue-progress-red" role="progressbar" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:10%"></span></span><span class="hue-progress-label">10%</span></span></p>
+<p>Done: <span class="hue-progress hue-progress-green" role="progressbar" aria-label="Progress" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:100%"></span></span><span class="hue-progress-label">100%</span></span>
+Active: <span class="hue-progress hue-progress-blue" role="progressbar" aria-label="Progress" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:60%"></span></span><span class="hue-progress-label">60%</span></span>
+Warmup: <span class="hue-progress hue-progress-orange" role="progressbar" aria-label="Progress" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:30%"></span></span><span class="hue-progress-label">30%</span></span>
+Low: <span class="hue-progress hue-progress-red" role="progressbar" aria-label="Progress" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:10%"></span></span><span class="hue-progress-label">10%</span></span></p>
 ````````````````````````````````
 
 Zero percent progress bar:
@@ -1005,7 +1009,7 @@ Zero percent progress bar:
 ```````````````````````````````` example
 Queued: [..........] 0%
 .
-<p>Queued: <span class="hue-progress hue-progress-red" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:0%"></span></span><span class="hue-progress-label">0%</span></span></p>
+<p>Queued: <span class="hue-progress hue-progress-red" role="progressbar" aria-label="Progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:0%"></span></span><span class="hue-progress-label">0%</span></span></p>
 ````````````````````````````````
 
 Hash and Unicode block characters also work:
@@ -1013,7 +1017,7 @@ Hash and Unicode block characters also work:
 ```````````````````````````````` example
 Build: [####----] 50%
 .
-<p>Build: <span class="hue-progress hue-progress-blue" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:50%"></span></span><span class="hue-progress-label">50%</span></span></p>
+<p>Build: <span class="hue-progress hue-progress-blue" role="progressbar" aria-label="Progress" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:50%"></span></span><span class="hue-progress-label">50%</span></span></p>
 ````````````````````````````````
 
 Brackets without a trailing percentage or shorter than 4 bar chars stay literal:
@@ -1040,8 +1044,10 @@ at least one space, is a task. Tasks extend the GitHub task list
 
 The item gets the classes `hue-task hue-task-<state>`, its list gets
 `hue-task-list`, and the item starts with
-`<span class="hue-task-box hue-task-box-<state>" aria-hidden="true">`
-holding the HTML symbol.
+`<span class="hue-task-box hue-task-box-<state>" role="img" aria-label="<Label>">`
+holding the HTML symbol. The label is the state name a reader hears:
+`Todo`, `In progress`, `Blocked`, `Question` or `Done`, so the state does
+not rest on color or the glyph alone.
 
 ```````````````````````````````` example
 - [ ] Write parser tests
@@ -1051,11 +1057,11 @@ holding the HTML symbol.
 - [x] Ship ACC suite
 .
 <ul class="hue-task-list">
-<li class="hue-task hue-task-todo"><span class="hue-task-box hue-task-box-todo" aria-hidden="true">&#9744;</span> Write parser tests</li>
-<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" aria-hidden="true">&#9680;</span> Implement split boxes</li>
-<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" aria-hidden="true">!</span> Fix regression bug</li>
-<li class="hue-task hue-task-question"><span class="hue-task-box hue-task-box-question" aria-hidden="true">?</span> Confirm keycap list</li>
-<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" aria-hidden="true">&#10003;</span> Ship ACC suite</li>
+<li class="hue-task hue-task-todo"><span class="hue-task-box hue-task-box-todo" role="img" aria-label="Todo">&#9744;</span> Write parser tests</li>
+<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" role="img" aria-label="In progress">&#9680;</span> Implement split boxes</li>
+<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" role="img" aria-label="Blocked">!</span> Fix regression bug</li>
+<li class="hue-task hue-task-question"><span class="hue-task-box hue-task-box-question" role="img" aria-label="Question">?</span> Confirm keycap list</li>
+<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" role="img" aria-label="Done">&#10003;</span> Ship ACC suite</li>
 </ul>
 ````````````````````````````````
 
@@ -1065,7 +1071,7 @@ Uppercase `[X]` maps to the `done` state:
 1. [X] First milestone
 .
 <ol class="hue-task-list">
-<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" aria-hidden="true">&#10003;</span> First milestone</li>
+<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" role="img" aria-label="Done">&#10003;</span> First milestone</li>
 </ol>
 ````````````````````````````````
 
@@ -1075,7 +1081,7 @@ Inline formatting and Hue spans work inside task items:
 - [!] Resolve {red: critical} **build** error
 .
 <ul class="hue-task-list">
-<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" aria-hidden="true">!</span> Resolve <span class="hue hue-red">critical</span> <strong>build</strong> error</li>
+<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" role="img" aria-label="Blocked">!</span> Resolve <span class="hue hue-red">critical</span> <strong>build</strong> error</li>
 </ul>
 ````````````````````````````````
 
@@ -1124,12 +1130,12 @@ Two open ASCII boxes side by side:
 +--                           +--
 .
 <div class="hue-columns hue-columns-2">
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Good practice">
 <div class="hue-box-title">Good practice</div>
 <p>Return early on error.
 Keep state immutable.</p>
 </div>
-<div class="hue-box hue-box-orange" role="note">
+<div class="hue-box hue-box-orange" role="note" aria-label="Bad practice">
 <div class="hue-box-title">Bad practice</div>
 <p>Deeply nest conditionals.
 Mutate shared globals.</p>
@@ -1145,11 +1151,11 @@ Closed Unicode boxes side by side:
 └───────────────────┘  └───────────────────┘
 .
 <div class="hue-columns hue-columns-2">
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Client">
 <div class="hue-box-title">Client</div>
 <p>Sends <strong>JSON</strong></p>
 </div>
-<div class="hue-box hue-box-purple" role="note">
+<div class="hue-box hue-box-purple" role="note" aria-label="Server">
 <div class="hue-box-title">Server</div>
 <p>Validates schema</p>
 </div>
@@ -1164,15 +1170,15 @@ Three columns side by side:
 +--              +--              +--
 .
 <div class="hue-columns hue-columns-3">
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Plan">
 <div class="hue-box-title">Plan</div>
 <p>Draft spec</p>
 </div>
-<div class="hue-box hue-box-orange" role="note">
+<div class="hue-box hue-box-orange" role="note" aria-label="Build">
 <div class="hue-box-title">Build</div>
 <p>Run tests</p>
 </div>
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Ship">
 <div class="hue-box-title">Ship</div>
 <p>Tag release</p>
 </div>
@@ -1188,11 +1194,11 @@ Columns of unequal height (one column closes earlier than the other):
                  +--
 .
 <div class="hue-columns hue-columns-2">
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="Short">
 <div class="hue-box-title">Short</div>
 <p>One line</p>
 </div>
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Longer">
 <div class="hue-box-title">Longer</div>
 <p>First line
 Second line</p>
@@ -1212,12 +1218,12 @@ and never inside code:
 | - [x] {+: Ready}
 +--
 .
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Keyboard &amp; Progress">
 <div class="hue-box-title">Keyboard &amp; Progress</div>
-<p>Press <kbd class="hue-kbd">Ctrl+K</kbd> to run:
-<span class="hue-progress hue-progress-blue" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track"><span class="hue-progress-fill" style="width:80%"></span></span><span class="hue-progress-label">80%</span></span></p>
+<p>Press <kbd class="hue-kbd"><kbd class="hue-key">Ctrl</kbd>+<kbd class="hue-key">K</kbd></kbd> to run:
+<span class="hue-progress hue-progress-blue" role="progressbar" aria-label="Progress" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:80%"></span></span><span class="hue-progress-label">80%</span></span></p>
 <ul class="hue-task-list">
-<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" aria-hidden="true">&#10003;</span> <ins class="hue hue-diff-add">Ready</ins></li>
+<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" role="img" aria-label="Done">&#10003;</span> <ins class="hue hue-diff-add">Ready</ins></li>
 </ul>
 </div>
 ````````````````````````````````
@@ -1230,7 +1236,7 @@ and never inside code:
 ```
 .
 <ul class="hue-task-list">
-<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" aria-hidden="true">&#9680;</span> <ins class="hue hue-diff-add">Deploying</ins> with <kbd class="hue-kbd">Ctrl+Enter</kbd></li>
+<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" role="img" aria-label="In progress">&#9680;</span> <ins class="hue hue-diff-add">Deploying</ins> with <kbd class="hue-kbd"><kbd class="hue-key">Ctrl</kbd>+<kbd class="hue-key">Enter</kbd></kbd></li>
 </ul>
 ````````````````````````````````
 
@@ -1269,16 +1275,16 @@ Split boxes containing tasks and diff spans:
 +--                       +--
 .
 <div class="hue-columns hue-columns-2">
-<div class="hue-box hue-box-red" role="note">
+<div class="hue-box hue-box-red" role="note" aria-label="Before">
 <div class="hue-box-title">Before</div>
 <ul class="hue-task-list">
-<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" aria-hidden="true">!</span> <del class="hue hue-diff-del">Slow regex</del></li>
+<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" role="img" aria-label="Blocked">!</span> <del class="hue hue-diff-del">Slow regex</del></li>
 </ul>
 </div>
-<div class="hue-box hue-box-green" role="note">
+<div class="hue-box hue-box-green" role="note" aria-label="After">
 <div class="hue-box-title">After</div>
 <ul class="hue-task-list">
-<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" aria-hidden="true">&#10003;</span> <ins class="hue hue-diff-add">Linear scan</ins></li>
+<li class="hue-task hue-task-done"><span class="hue-task-box hue-task-box-done" role="img" aria-label="Done">&#10003;</span> <ins class="hue hue-diff-add">Linear scan</ins></li>
 </ul>
 </div>
 </div>
@@ -1291,7 +1297,7 @@ Single box with spaces in its title is never mistaken for split columns:
 | Single column box.
 +--
 .
-<div class="hue-box hue-box-blue" role="note">
+<div class="hue-box hue-box-blue" role="note" aria-label="Release Notes">
 <div class="hue-box-title">Release Notes</div>
 <p>Single column box.</p>
 </div>
@@ -1305,18 +1311,21 @@ Single box with spaces in its title is never mistaken for split columns:
 |-----------|---------|------------------------|
 | span | `span` | `hue`, then `hue-<color>` for the text color and `hue-bg-<color>` for the background. Aliases are written as their color |
 | span with hex colors | `span` | `hue` plus a `style` attribute with `color:` and/or `background:` |
-| box | `div` | `hue-box`, plus `hue-box-<color>` when the style has a text color (or else a background color); `role="note"` |
+| box | `div` | `hue-box`, plus `hue-box-<color>` when the style has a text color (or else a background color); `role="note"`; `aria-label` with the title as plain text, or else the box kind (`Caution` for red, `Warning` for orange and yellow, `Tip` for green, `Note` for blue, `Important` for purple; none for gray or no color) |
 | box title | `div` | `hue-box-title`, the first child of the box |
 | side-by-side boxes | `div` | `hue-columns hue-columns-<N>` around the `N` boxes |
 | diff span | `ins` / `del` | `hue hue-diff-add` / `hue hue-diff-del` |
-| key cap | `kbd` | `hue-kbd` |
-| progress bar | `span` | `hue-progress hue-progress-<color>`, `role="progressbar"`, `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax="100"`; holds `span.hue-progress-track > span.hue-progress-fill` (`style="width:N%"`) and `span.hue-progress-label` |
-| task | `li` | `hue-task hue-task-<state>`, starting with `span.hue-task-box.hue-task-box-<state>` (`aria-hidden="true"`); its list gets `hue-task-list` |
+| key cap | `kbd` | `hue-kbd`; a chord holds one `kbd.hue-key` per key, joined by `+` |
+| progress bar | `span` | `hue-progress hue-progress-<color>`, `role="progressbar"`, `aria-label="Progress"`, `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax="100"`; holds `span.hue-progress-track` (`aria-hidden="true"`) `> span.hue-progress-fill` (`style="width:N%"`) and `span.hue-progress-label` |
+| task | `li` | `hue-task hue-task-<state>`, starting with `span.hue-task-box.hue-task-box-<state>` (`role="img"`, `aria-label` with the state label); its list gets `hue-task-list` |
 
 The reference stylesheet maps each color to a text color and a
 background shade for light and dark themes. Every pair meets WCAG 2.x
 AA contrast (4.5:1): colored text on the page, body text on each
-background shade, and colored text on its own shade.
+background shade, and colored text on its own shade. In forced-colors
+mode (Windows high contrast), boxes and progress bars keep a system-color
+border and an added line marks inserted text, so no meaning rests on the
+author's colors.
 
 ## Other targets
 

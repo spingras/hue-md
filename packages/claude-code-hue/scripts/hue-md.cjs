@@ -5559,6 +5559,19 @@ function styleClasses(style, kind, { inlineStyles = false } = {}) {
   if (style.bgHex) css2.push(`background:${style.bgHex}`);
   return { className: classes, style: css2.length ? css2.join(";") : null };
 }
+var ALERTS = {
+  red: "CAUTION",
+  orange: "WARNING",
+  yellow: "WARNING",
+  green: "TIP",
+  blue: "NOTE",
+  purple: "IMPORTANT"
+};
+function boxLabel(style, titleText = "") {
+  if (titleText.trim()) return titleText.trim();
+  const kind = ALERTS[style.fg || style.bg];
+  return kind ? kind[0] + kind.slice(1).toLowerCase() : null;
+}
 var BOX_TOP = /^([┌╭+])([─\-]+)(.*?)\s*$/;
 var BOX_BOTTOM = /^(?:[└╰][─\-]+[┘╯]?|\+[─\-]+\+?)\s*$/;
 var BOX_SIDE = /^[│|]/;
@@ -5599,8 +5612,37 @@ function parseLabel(raw) {
 function stripSide(text2) {
   let t = text2.replace(BOX_SIDE, "");
   if (t.startsWith(" ")) t = t.slice(1);
-  t = t.replace(/\s*[│|]\s*$/, "");
-  return t.replace(/\s+$/, "");
+  const right = /\s*[│|]\s*$/;
+  const bordered = right.test(t);
+  t = t.replace(right, "");
+  const hardBreak = !bordered && / {2,}$/.test(t) && t.trim() !== "";
+  t = t.replace(/\s+$/, "");
+  return hardBreak ? t + "  " : t;
+}
+function stripInterior(lines) {
+  const plain = lines.map(stripSide);
+  const kind = plain.map((p) => {
+    const s = p.replace(/^(?:[│|] ?)+/, "").trim();
+    if (s && s.split(/\s{2,}/).every((seg) => BOX_BOTTOM.test(seg))) return parseTop(s) ? "either" : "bottom";
+    return parseTop(s) ? "top" : null;
+  });
+  const step = new Array(lines.length).fill(0);
+  const open = [];
+  kind.forEach((k, i) => {
+    if ((k === "bottom" || k === "either") && open.length) {
+      step[open.pop()] = 1;
+      step[i] = -1;
+    } else if (k === "top" || k === "either") open.push(i);
+  });
+  let depth = 0;
+  return lines.map((line, i) => {
+    let t = line.replace(BOX_SIDE, "");
+    if (t.startsWith(" ")) t = t.slice(1);
+    const sides = /^(?:[│|] *)+$/.test(t) ? t.replace(/ /g, "").length : 0;
+    const content = depth > 0 && sides > 0 && sides <= depth ? t.trimEnd() : plain[i];
+    depth += step[i];
+    return content;
+  });
 }
 function findBoxColumnStarts(line) {
   const starts = [0];
@@ -5612,8 +5654,9 @@ function findBoxColumnStarts(line) {
   return starts;
 }
 function parseSplitBoxes(lines) {
-  if (!lines.length) return null;
-  const first = lines[0];
+  const at = typeof lines === "function" ? lines : (i) => lines[i];
+  const first = at(0);
+  if (first === void 0) return null;
   const starts = findBoxColumnStarts(first);
   if (starts.length < 2) return null;
   const cols = [];
@@ -5624,8 +5667,9 @@ function parseSplitBoxes(lines) {
     cols.push({ top, inner: [], closed: false });
   }
   let endIdx = -1;
-  for (let i = 1; i < lines.length; i++) {
-    const text2 = lines[i];
+  for (let i = 1; ; i++) {
+    const text2 = at(i);
+    if (text2 === void 0) break;
     for (let k = 0; k < starts.length; k++) {
       const seg = (k < starts.length - 1 ? text2.slice(starts[k], starts[k + 1]) : text2.slice(starts[k])).trimEnd();
       if (cols[k].closed) {
@@ -5633,7 +5677,7 @@ function parseSplitBoxes(lines) {
       } else if (BOX_BOTTOM.test(seg)) {
         cols[k].closed = true;
       } else if (BOX_SIDE.test(seg)) {
-        cols[k].inner.push(stripSide(seg));
+        cols[k].inner.push(seg);
       } else {
         return null;
       }
@@ -5644,7 +5688,7 @@ function parseSplitBoxes(lines) {
     }
   }
   if (endIdx === -1) return null;
-  return { cols, lineCount: endIdx + 1 };
+  return { cols: cols.map((c) => ({ top: c.top, inner: stripInterior(c.inner) })), lineCount: endIdx + 1 };
 }
 var TASK_STATES = {
   " ": { name: "todo", color: "gray", label: "Todo", icon: "\u2610", htmlSymbol: "&#9744;" },
@@ -5738,13 +5782,16 @@ var KEY_NAMES = /* @__PURE__ */ new Set([
 ]);
 var KEY_SYMBOLS = /* @__PURE__ */ new Set(["\u2318", "\u2325", "\u21E7", "\u2303", "\u23CE", "\u232B", "\u21E5", "\u238B", "\u2191", "\u2193", "\u2190", "\u2192", "/", "?", "+", "-", "=", "~", "`", "[", "]", "\\", ";", "'", ",", ".", "*", "<", ">"]);
 function isValidKeycap(raw) {
-  if (!raw || raw.length > 32 || /[\n\r\t]/.test(raw)) return false;
-  if (raw !== raw.trim()) return false;
+  return keyParts(raw) !== null;
+}
+function keyParts(raw) {
+  if (!raw || raw.length > 32 || /[\n\r\t]/.test(raw)) return null;
+  if (raw !== raw.trim()) return null;
   if (!raw.includes("+") || raw === "+") {
-    if (KEY_NAMES.has(raw.toLowerCase())) return true;
-    if (KEY_SYMBOLS.has(raw)) return true;
-    if (/^[A-Z]$/.test(raw)) return true;
-    return false;
+    if (KEY_NAMES.has(raw.toLowerCase())) return [raw];
+    if (KEY_SYMBOLS.has(raw)) return [raw];
+    if (/^[A-Z]$/.test(raw)) return [raw];
+    return null;
   }
   const parts = [];
   let cur = "";
@@ -5756,21 +5803,21 @@ function isValidKeycap(raw) {
         parts.push(cur);
         cur = "";
       } else {
-        return false;
+        return null;
       }
     } else {
       cur += raw[i];
     }
   }
   if (cur !== "") parts.push(cur);
-  if (parts.length < 2) return false;
+  if (parts.length < 2) return null;
   for (const p of parts) {
     if (KEY_NAMES.has(p.toLowerCase())) continue;
     if (KEY_SYMBOLS.has(p)) continue;
     if (/^[A-Za-z0-9]$/.test(p)) continue;
-    return false;
+    return null;
   }
-  return true;
+  return parts;
 }
 var PROGRESS_RE = /^\[([=#■█]{0,40})([.\-_░ ]{0,40})\]\s*(\d{1,3})%/;
 function progressColor(pct) {
@@ -5892,19 +5939,30 @@ function closeOf(state, openPos) {
   }
   return entry.match[openPos];
 }
-function spanHead(src2, pos, posMax) {
+function braceHead(src2, pos, posMax, maxLen) {
   if (src2.charCodeAt(pos) !== 123) return null;
-  const limit = Math.min(posMax, pos + 2 + MAX_SPEC_LEN);
+  const limit = Math.min(posMax, pos + maxLen);
   let colon = pos + 1;
   while (colon < limit && src2.charCodeAt(colon) !== 58) colon++;
   if (colon >= limit) return null;
   const specText = src2.slice(pos + 1, colon);
   if (/[\n{}]/.test(specText)) return null;
-  const style = parseSpec(specText);
-  if (!style) return null;
   let contentStart = colon + 1;
   while (contentStart < posMax && src2.charCodeAt(contentStart) === 32) contentStart++;
-  return { specText, style, contentStart };
+  return { specText, contentStart };
+}
+function spanHead(src2, pos, posMax) {
+  const head = braceHead(src2, pos, posMax, 2 + MAX_SPEC_LEN);
+  const style = head && parseSpec(head.specText);
+  return style ? { ...head, style } : null;
+}
+function wrapInline(state, open, contentStart, close, closeType) {
+  const oldMax = state.posMax;
+  state.pos = contentStart;
+  state.posMax = close;
+  state.md.inline.tokenize(state);
+  state.posMax = oldMax;
+  state.push(closeType, open.tag, -1).markup = "}";
 }
 var inlineMdTrue = null;
 var inlineMdFalse = null;
@@ -5935,31 +5993,17 @@ function hueInline(opts) {
       open.attrs = styleAttrs(style, opts, "span");
       open.markup = "{" + specText + ":";
       open.meta = { style, span: { open: pos, contentStart, close, style } };
-      const oldMax = state.posMax;
-      state.pos = contentStart;
-      state.posMax = close;
-      state.md.inline.tokenize(state);
-      state.posMax = oldMax;
-      const shut = state.push("hue_close", "span", -1);
-      shut.markup = "}";
+      wrapInline(state, open, contentStart, close, "hue_close");
     }
     state.pos = close + 1;
     return true;
   };
 }
 function diffHead(src2, pos, posMax) {
-  if (src2.charCodeAt(pos) !== 123) return null;
-  const limit = Math.min(posMax, pos + 10);
-  let colon = pos + 1;
-  while (colon < limit && src2.charCodeAt(colon) !== 58) colon++;
-  if (colon >= limit) return null;
-  const specText = src2.slice(pos + 1, colon);
-  if (/[\n{}]/.test(specText)) return null;
-  const trimmed = specText.trim();
+  const head = braceHead(src2, pos, posMax, 10);
+  const trimmed = head && head.specText.trim();
   if (trimmed !== "+" && trimmed !== "-") return null;
-  let contentStart = colon + 1;
-  while (contentStart < posMax && src2.charCodeAt(contentStart) === 32) contentStart++;
-  return { kind: trimmed === "+" ? "add" : "del", specText, contentStart };
+  return { ...head, kind: trimmed === "+" ? "add" : "del" };
 }
 function hueDiffRule(opts) {
   return function hue_diff(state, silent) {
@@ -5980,13 +6024,7 @@ function hueDiffRule(opts) {
       }
       open.markup = `{${specText}:`;
       open.meta = { kind, diff: { open: pos, contentStart, close, kind } };
-      const oldMax = state.posMax;
-      state.pos = contentStart;
-      state.posMax = close;
-      state.md.inline.tokenize(state);
-      state.posMax = oldMax;
-      const shut = state.push("hue_diff_close", tag, -1);
-      shut.markup = "}";
+      wrapInline(state, open, contentStart, close, "hue_diff_close");
     }
     state.pos = close + 1;
     return true;
@@ -6039,6 +6077,7 @@ function hueProgressRule(opts) {
     tok.attrs = [
       ["class", `hue-progress hue-progress-${hit.color}`],
       ["role", "progressbar"],
+      ["aria-label", "Progress"],
       ["aria-valuenow", String(hit.pct)],
       ["aria-valuemin", "0"],
       ["aria-valuemax", "100"]
@@ -6069,7 +6108,8 @@ function hueTaskRule(opts) {
       const boxToken = new state.Token("hue_task_box", "span", 0);
       boxToken.attrs = [
         ["class", `hue-task-box hue-task-box-${info.name}`],
-        ["aria-hidden", "true"]
+        ["role", "img"],
+        ["aria-label", info.label]
       ];
       if (opts.inlineStyles) {
         const p = COLORS[info.color].light;
@@ -6114,43 +6154,40 @@ function parseInterior(state, lines, firstLine) {
     if (m) state.tokens[i].map = [m[0] + firstLine, m[1] + firstLine];
   }
 }
+function pushBox(state, opts, top, inner2, startLine, endLine) {
+  const { style, title, corners } = top;
+  const open = state.push("hue_box_open", "div", 1);
+  open.attrs = styleAttrs(style, opts, "box");
+  open.attrs.push(["role", "note"]);
+  open.block = true;
+  open.map = [startLine, endLine];
+  open.meta = { style, title, corners };
+  if (title) {
+    const t = state.push("hue_box_title_open", "div", 1);
+    t.attrs = [["class", "hue-box-title"]];
+    const il = state.push("inline", "", 0);
+    il.content = title;
+    il.map = [startLine, startLine + 1];
+    il.children = [];
+    state.push("hue_box_title_close", "div", -1);
+  }
+  parseInterior(state, inner2, startLine + 1);
+  state.push("hue_box_close", "div", -1).block = true;
+}
 function hueSplitBox(opts) {
   return function hue_split_box(state, startLine, endLine, silent) {
     if (state.sCount[startLine] - state.blkIndent >= 4) return false;
     const baseIndent = state.tShift[startLine];
     const first = lineText(state, startLine);
-    const starts = findBoxColumnStarts(first);
-    if (starts.length < 2) return false;
-    const cols = [];
-    for (let k = 0; k < starts.length; k++) {
-      const seg = first.slice(starts[k], starts[k + 1]).trimEnd();
-      const top = parseTop(seg);
-      if (!top) return false;
-      cols.push({ top, inner: [], closed: false });
-    }
-    let endIdx = -1;
-    for (let line = startLine + 1; line < endLine; line++) {
-      const text2 = rawLineWithIndent(state, line, baseIndent);
-      for (let k = 0; k < starts.length; k++) {
-        const seg = (k < starts.length - 1 ? text2.slice(starts[k], starts[k + 1]) : text2.slice(starts[k])).trimEnd();
-        if (cols[k].closed) {
-          if (seg.trim() !== "") return false;
-        } else if (BOX_BOTTOM.test(seg)) {
-          cols[k].closed = true;
-        } else if (BOX_SIDE.test(seg)) {
-          cols[k].inner.push(stripSide(seg));
-        } else {
-          return false;
-        }
-      }
-      if (cols.every((c) => c.closed)) {
-        endIdx = line;
-        break;
-      }
-    }
-    if (endIdx === -1) return false;
+    if (findBoxColumnStarts(first).length < 2) return false;
+    const split = parseSplitBoxes((i) => {
+      if (i === 0) return first;
+      const line = startLine + i;
+      return line < endLine ? rawLineWithIndent(state, line, baseIndent) : void 0;
+    });
+    if (!split) return false;
     if (silent) return true;
-    const lineCount = endIdx - startLine + 1;
+    const { cols, lineCount } = split;
     const wrapOpen = state.push("hue_columns_open", "div", 1);
     wrapOpen.attrs = [["class", `hue-columns hue-columns-${cols.length}`]];
     if (opts.inlineStyles) {
@@ -6159,26 +6196,7 @@ function hueSplitBox(opts) {
     wrapOpen.block = true;
     wrapOpen.map = [startLine, startLine + lineCount];
     wrapOpen.meta = { columns: cols.length };
-    for (const col of cols) {
-      const { style, title, corners } = col.top;
-      const open = state.push("hue_box_open", "div", 1);
-      open.attrs = styleAttrs(style, opts, "box");
-      open.attrs.push(["role", "note"]);
-      open.block = true;
-      open.map = [startLine, startLine + lineCount];
-      open.meta = { style, title, corners };
-      if (title) {
-        const t = state.push("hue_box_title_open", "div", 1);
-        t.attrs = [["class", "hue-box-title"]];
-        const il = state.push("inline", "", 0);
-        il.content = title;
-        il.map = [startLine, startLine + 1];
-        il.children = [];
-        state.push("hue_box_title_close", "div", -1);
-      }
-      parseInterior(state, col.inner, startLine + 1);
-      state.push("hue_box_close", "div", -1).block = true;
-    }
+    for (const col of cols) pushBox(state, opts, col.top, col.inner, startLine, startLine + lineCount);
     state.push("hue_columns_close", "div", -1).block = true;
     state.line = startLine + lineCount;
     return true;
@@ -6199,32 +6217,38 @@ function hueBox(opts) {
         break;
       }
       if (!BOX_SIDE.test(text2)) return false;
-      inner2.push(stripSide(text2));
+      inner2.push(text2);
     }
     if (!closed) return false;
     if (silent) return true;
-    const { style, title, corners } = top;
-    const open = state.push("hue_box_open", "div", 1);
-    open.attrs = styleAttrs(style, opts, "box");
-    open.attrs.push(["role", "note"]);
-    open.block = true;
-    open.map = [startLine, line + 1];
-    open.meta = { style, title, corners };
-    if (title) {
-      const t = state.push("hue_box_title_open", "div", 1);
-      t.attrs = [["class", "hue-box-title"]];
-      const il = state.push("inline", "", 0);
-      il.content = title;
-      il.map = [startLine, startLine + 1];
-      il.children = [];
-      state.push("hue_box_title_close", "div", -1);
-    }
-    parseInterior(state, inner2, startLine + 1);
-    state.push("hue_box_close", "div", -1).block = true;
+    pushBox(state, opts, top, stripInterior(inner2), startLine, line + 1);
     state.line = line + 1;
     return true;
   };
 }
+function hueBoxLines(opts) {
+  return function hue_box_lines(state) {
+    let depth = 0;
+    state.tokens.forEach((t, i) => {
+      if (t.type === "hue_box_open") {
+        depth++;
+        const title = state.tokens[i + 1]?.type === "hue_box_title_open" ? plainText(state.tokens[i + 2]?.children) : "";
+        const label = boxLabel(t.meta.style, title);
+        if (label) t.attrSet("aria-label", label);
+      } else if (t.type === "hue_box_close") depth--;
+      else if (depth > 0 && t.type === "paragraph_open" && opts.inlineStyles) t.attrSet("style", "white-space:pre-line");
+      else if (depth > 0 && t.type === "inline" && t.children) {
+        for (const c of t.children) {
+          if (c.type === "hardbreak" || c.type === "softbreak") c.meta = { ...c.meta || {}, hueBox: true };
+        }
+      }
+    });
+  };
+}
+function plainText(children = []) {
+  return children.map((c) => c.children ? plainText(c.children) : ["text", "code_inline", "hue_kbd", "hue_progress", "softbreak", "hardbreak"].includes(c.type) ? c.type.endsWith("break") ? " " : c.content : "").join("");
+}
+var KEY_RESET = "font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0;box-shadow:none";
 function css({ prefix = "" } = {}) {
   const vars = (mode) => Object.entries(COLORS).map(([n, c]) => `  --hue-${n}: ${c[mode].fg};
   --hue-${n}-bg: ${c[mode].bg};`).join("\n");
@@ -6270,6 +6294,7 @@ ${prefix}.hue-task-box-done { border-color: var(--hue-green); color: var(--hue-g
 ${prefix}.hue-columns { display: -ms-flexbox; display: flex; -ms-flex-wrap: nowrap; flex-wrap: nowrap; margin: 1em 0; align-items: stretch; }
 ${prefix}.hue-columns > .hue-box { -ms-flex: 1 1 0px; flex: 1 1 0px; margin: 0; box-sizing: border-box; }
 ${prefix}.hue-columns > .hue-box + .hue-box { margin-left: 16px; }
+${prefix}.hue-kbd > .hue-key { ${KEY_RESET.replace(/;/g, "; ").replace(/:/g, ": ")}; }
 ${prefix}.hue-kbd { display: inline-block; padding: 0.1em 0.42em; font-size: 0.84em; line-height: 1.2; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--hue-text); background: var(--hue-neutral-bg); border: 1px solid var(--hue-gray); border-bottom-width: 2px; border-radius: 4px; }
 ${prefix}.hue-progress { display: inline-flex; align-items: center; gap: 0.45em; vertical-align: middle; font-variant-numeric: tabular-nums; }
 ${prefix}.hue-progress-track { display: inline-block; width: 5.5em; height: 0.55em; background: var(--hue-neutral-bg); border-radius: 999px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--hue-gray) 35%, transparent); }
@@ -6281,6 +6306,13 @@ ${prefix}.hue-progress-red .hue-progress-fill { background: var(--hue-red); }
 ${prefix}.hue-progress-label { font-size: 0.85em; font-weight: 600; color: var(--hue-text); }
 ${prefix}ins.hue-diff-add { color: var(--hue-green); background: var(--hue-green-bg); text-decoration: none; padding: 0 0.22em; border-radius: 3px; }
 ${prefix}del.hue-diff-del { color: var(--hue-red); background: var(--hue-red-bg); text-decoration: line-through; padding: 0 0.22em; border-radius: 3px; }
+/* Forced colors (Windows contrast themes) drop backgrounds and tints: keep boxes, bars and added text visible. */
+@media (forced-colors: active) {
+  ${prefix}.hue-box { border: 1px solid CanvasText; border-left-width: 4px; }
+  ${prefix}.hue-progress-track { border: 1px solid CanvasText; }
+  ${prefix}.hue-progress-fill { forced-color-adjust: none; background: Highlight; }
+  ${prefix}ins.hue-diff-add { text-decoration: underline; }
+}
 `;
 }
 function hue(md2, options = {}) {
@@ -6296,13 +6328,28 @@ function hue(md2, options = {}) {
     alt: ["paragraph", "reference", "blockquote", "list"]
   });
   md2.core.ruler.after("inline", "hue_tasks", hueTaskRule(opts));
+  md2.core.ruler.after("hue_tasks", "hue_box_lines", hueBoxLines(opts));
+  const br = (o) => o.xhtmlOut ? "<br />" : "<br>";
+  const hardbreak = md2.renderer.rules.hardbreak;
+  md2.renderer.rules.hardbreak = (tokens, idx, o, env, self) => {
+    if (tokens[idx].meta?.hueBox) return br(o);
+    return hardbreak ? hardbreak(tokens, idx, o, env, self) : br(o) + "\n";
+  };
+  const softbreak = md2.renderer.rules.softbreak;
+  md2.renderer.rules.softbreak = (tokens, idx, o, env, self) => {
+    if (tokens[idx].meta?.hueBox && o.breaks) return br(o);
+    return softbreak ? softbreak(tokens, idx, o, env, self) : o.breaks ? br(o) + "\n" : "\n";
+  };
   md2.renderer.rules.hue_task_box = (tokens, idx, o, env, self) => {
     const t = tokens[idx];
     return `<span${self.renderAttrs(t)}>${t.meta.htmlSymbol}</span> `;
   };
   md2.renderer.rules.hue_kbd = (tokens, idx, o, env, self) => {
     const t = tokens[idx];
-    return `<kbd${self.renderAttrs(t)}>${md2.utils.escapeHtml(t.content)}</kbd>`;
+    const parts = keyParts(t.content) || [t.content];
+    if (parts.length === 1) return `<kbd${self.renderAttrs(t)}>${md2.utils.escapeHtml(t.content)}</kbd>`;
+    const inner2 = opts.inlineStyles ? ` class="hue-key" style="${KEY_RESET}"` : ' class="hue-key"';
+    return `<kbd${self.renderAttrs(t)}>${parts.map((p) => `<kbd${inner2}>${md2.utils.escapeHtml(p)}</kbd>`).join("+")}</kbd>`;
   };
   md2.renderer.rules.hue_progress = (tokens, idx, o, env, self) => {
     const t = tokens[idx];
@@ -6310,7 +6357,7 @@ function hue(md2, options = {}) {
     const fillStyle = opts.inlineStyles ? `display:block;height:100%;width:${pct}%;background:${COLORS[color].light.fg}` : `width:${pct}%`;
     const trackStyle = opts.inlineStyles ? "display:inline-block;width:5.5em;height:0.55em;background:#f2f4f7;border-radius:999px;overflow:hidden" : "";
     const trackAttr = trackStyle ? ` style="${trackStyle}"` : "";
-    return `<span${self.renderAttrs(t)}><span class="hue-progress-track"${trackAttr}><span class="hue-progress-fill" style="${fillStyle}"></span></span><span class="hue-progress-label">${pct}%</span></span>`;
+    return `<span${self.renderAttrs(t)}><span class="hue-progress-track" aria-hidden="true"${trackAttr}><span class="hue-progress-fill" style="${fillStyle}"></span></span><span class="hue-progress-label">${pct}%</span></span>`;
   };
   if (opts.fence) {
     const fallback = md2.renderer.rules.fence || ((tokens, idx, o, env, self) => self.renderToken(tokens, idx, o));
@@ -6815,14 +6862,6 @@ function renderSlides(src2, { width = 80, theme = "dark", color = true, slide = 
 }
 
 // packages/md-hue/src/downgrade.js
-var ALERTS = {
-  red: "CAUTION",
-  orange: "WARNING",
-  yellow: "WARNING",
-  green: "TIP",
-  blue: "NOTE",
-  purple: "IMPORTANT"
-};
 var STRONG = /* @__PURE__ */ new Set(["red", "orange"]);
 function spanMarkers(style, content, mode) {
   const color = style.fg || style.bg;
@@ -6888,7 +6927,7 @@ function boxToAlert(lines, opts) {
   const parsed = parseTop(lines[0].slice(prefix.length).trimStart());
   const style = parsed?.style || { fg: null, bg: null };
   const title = parsed?.title || "";
-  const interior = lines.slice(1, -1).map((l) => stripSide(l.slice(Math.min(prefix.length, linePrefix(l).length)).trimStart()));
+  const interior = stripInterior(lines.slice(1, -1).map((l) => l.slice(Math.min(prefix.length, linePrefix(l).length)).trimStart()));
   return renderAlertLines(style, title, interior, prefix, opts);
 }
 function splitBoxesToAlerts(lines, opts) {
@@ -6993,6 +7032,7 @@ code { font-family: Consolas, Menlo, monospace; font-size: .9em; background: #f2
 .hue-columns { display: -ms-flexbox; display: flex; -ms-flex-wrap: nowrap; flex-wrap: nowrap; width: 100%; margin: 14px 0; }
 .hue-columns > .hue-box { -ms-flex: 1 1 0px; flex: 1 1 0px; margin: 0; }
 .hue-columns > .hue-box + .hue-box { margin-left: 16px; }
+.hue-kbd > .hue-key { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; }
 .hue-kbd { display: inline-block; padding: 1px 6px; font-size: 0.84em; font-family: Consolas, Menlo, monospace; color: #1f2328; background: #f2f4f7; border: 1px solid #98a2b3; border-bottom-width: 2px; border-radius: 4px; }
 .hue-progress { display: inline-block; vertical-align: middle; white-space: nowrap; }
 .hue-progress-track { display: inline-block; width: 72px; height: 8px; background: #eef0f2; border-radius: 99px; overflow: hidden; border: 1px solid #d0d7de; vertical-align: middle; margin-right: 6px; }

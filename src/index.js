@@ -35,6 +35,9 @@ import {
   KEY_NAMES,
   KEY_SYMBOLS,
   isValidKeycap,
+  keyParts,
+  boxLabel,
+  ALERTS,
   progressColor,
   matchProgressBar
 } from './core.js'
@@ -296,6 +299,7 @@ function hueProgressRule (opts) {
     tok.attrs = [
       ['class', `hue-progress hue-progress-${hit.color}`],
       ['role', 'progressbar'],
+      ['aria-label', 'Progress'],
       ['aria-valuenow', String(hit.pct)],
       ['aria-valuemin', '0'],
       ['aria-valuemax', '100']
@@ -334,7 +338,8 @@ function hueTaskRule (opts) {
       const boxToken = new state.Token('hue_task_box', 'span', 0)
       boxToken.attrs = [
         ['class', `hue-task-box hue-task-box-${info.name}`],
-        ['aria-hidden', 'true']
+        ['role', 'img'],
+        ['aria-label', info.label]
       ]
       if (opts.inlineStyles) {
         const p = COLORS[info.color].light
@@ -476,23 +481,38 @@ function hueBox (opts) {
 // - With inline styles there is no stylesheet, so box paragraphs get the rule inline.
 // - A line break inside a box renders as a bare <br>: "<br>\n" would show an extra
 //   empty line under pre-line. This covers hard breaks and, with `breaks: true`, soft breaks.
+// Each box also gets an accessible name (aria-label): its title as plain text,
+// or its kind ("Tip") when it has no title, so the type does not rest on color alone.
 function hueBoxLines (opts) {
   return function hue_box_lines (state) {
     let depth = 0
-    for (const t of state.tokens) {
-      if (t.type === 'hue_box_open') depth++
-      else if (t.type === 'hue_box_close') depth--
+    state.tokens.forEach((t, i) => {
+      if (t.type === 'hue_box_open') {
+        depth++
+        const title = state.tokens[i + 1]?.type === 'hue_box_title_open' ? plainText(state.tokens[i + 2]?.children) : ''
+        const label = boxLabel(t.meta.style, title)
+        if (label) t.attrSet('aria-label', label)
+      } else if (t.type === 'hue_box_close') depth--
       else if (depth > 0 && t.type === 'paragraph_open' && opts.inlineStyles) t.attrSet('style', 'white-space:pre-line')
       else if (depth > 0 && t.type === 'inline' && t.children) {
         for (const c of t.children) {
           if (c.type === 'hardbreak' || c.type === 'softbreak') c.meta = { ...(c.meta || {}), hueBox: true }
         }
       }
-    }
+    })
   }
 }
 
+// The text a reader sees in inline tokens, without markup.
+function plainText (children = []) {
+  return children.map((c) => (c.children ? plainText(c.children) : ['text', 'code_inline', 'hue_kbd', 'hue_progress', 'softbreak', 'hardbreak'].includes(c.type) ? (c.type.endsWith('break') ? ' ' : c.content) : '')).join('')
+}
+
 // ---------------------------------------------------------------- css
+
+// Inner keys of a key combination take the look of the outer key cap.
+// Plain properties, not `all: unset`, so the IE11 engine of the Notepad++ preview applies them.
+const KEY_RESET = 'font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0;box-shadow:none'
 
 export function css ({ prefix = '' } = {}) {
   const vars = (mode) => Object.entries(COLORS)
@@ -539,6 +559,7 @@ ${prefix}.hue-task-box-done { border-color: var(--hue-green); color: var(--hue-g
 ${prefix}.hue-columns { display: -ms-flexbox; display: flex; -ms-flex-wrap: nowrap; flex-wrap: nowrap; margin: 1em 0; align-items: stretch; }
 ${prefix}.hue-columns > .hue-box { -ms-flex: 1 1 0px; flex: 1 1 0px; margin: 0; box-sizing: border-box; }
 ${prefix}.hue-columns > .hue-box + .hue-box { margin-left: 16px; }
+${prefix}.hue-kbd > .hue-key { ${KEY_RESET.replace(/;/g, '; ').replace(/:/g, ': ')}; }
 ${prefix}.hue-kbd { display: inline-block; padding: 0.1em 0.42em; font-size: 0.84em; line-height: 1.2; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--hue-text); background: var(--hue-neutral-bg); border: 1px solid var(--hue-gray); border-bottom-width: 2px; border-radius: 4px; }
 ${prefix}.hue-progress { display: inline-flex; align-items: center; gap: 0.45em; vertical-align: middle; font-variant-numeric: tabular-nums; }
 ${prefix}.hue-progress-track { display: inline-block; width: 5.5em; height: 0.55em; background: var(--hue-neutral-bg); border-radius: 999px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--hue-gray) 35%, transparent); }
@@ -550,6 +571,13 @@ ${prefix}.hue-progress-red .hue-progress-fill { background: var(--hue-red); }
 ${prefix}.hue-progress-label { font-size: 0.85em; font-weight: 600; color: var(--hue-text); }
 ${prefix}ins.hue-diff-add { color: var(--hue-green); background: var(--hue-green-bg); text-decoration: none; padding: 0 0.22em; border-radius: 3px; }
 ${prefix}del.hue-diff-del { color: var(--hue-red); background: var(--hue-red-bg); text-decoration: line-through; padding: 0 0.22em; border-radius: 3px; }
+/* Forced colors (Windows contrast themes) drop backgrounds and tints: keep boxes, bars and added text visible. */
+@media (forced-colors: active) {
+  ${prefix}.hue-box { border: 1px solid CanvasText; border-left-width: 4px; }
+  ${prefix}.hue-progress-track { border: 1px solid CanvasText; }
+  ${prefix}.hue-progress-fill { forced-color-adjust: none; background: Highlight; }
+  ${prefix}ins.hue-diff-add { text-decoration: underline; }
+}
 `
 }
 
@@ -592,7 +620,12 @@ export default function hue (md, options = {}) {
 
   md.renderer.rules.hue_kbd = (tokens, idx, o, env, self) => {
     const t = tokens[idx]
-    return `<kbd${self.renderAttrs(t)}>${md.utils.escapeHtml(t.content)}</kbd>`
+    const parts = keyParts(t.content) || [t.content]
+    if (parts.length === 1) return `<kbd${self.renderAttrs(t)}>${md.utils.escapeHtml(t.content)}</kbd>`
+    // A key combination: one <kbd> per key inside the outer one, as the HTML spec describes.
+    // The inner keys carry no look of their own, so the key cap looks the same.
+    const inner = opts.inlineStyles ? ` class="hue-key" style="${KEY_RESET}"` : ' class="hue-key"'
+    return `<kbd${self.renderAttrs(t)}>${parts.map((p) => `<kbd${inner}>${md.utils.escapeHtml(p)}</kbd>`).join('+')}</kbd>`
   }
 
   md.renderer.rules.hue_progress = (tokens, idx, o, env, self) => {
@@ -605,7 +638,7 @@ export default function hue (md, options = {}) {
       ? 'display:inline-block;width:5.5em;height:0.55em;background:#f2f4f7;border-radius:999px;overflow:hidden'
       : ''
     const trackAttr = trackStyle ? ` style="${trackStyle}"` : ''
-    return `<span${self.renderAttrs(t)}><span class="hue-progress-track"${trackAttr}><span class="hue-progress-fill" style="${fillStyle}"></span></span><span class="hue-progress-label">${pct}%</span></span>`
+    return `<span${self.renderAttrs(t)}><span class="hue-progress-track" aria-hidden="true"${trackAttr}><span class="hue-progress-fill" style="${fillStyle}"></span></span><span class="hue-progress-label">${pct}%</span></span>`
   }
 
   if (opts.fence) {
@@ -637,6 +670,9 @@ export {
   KEY_NAMES,
   KEY_SYMBOLS,
   isValidKeycap,
+  keyParts,
+  boxLabel,
+  ALERTS,
   progressColor,
   matchProgressBar
 }

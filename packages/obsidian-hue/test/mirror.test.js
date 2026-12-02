@@ -36,7 +36,7 @@ test('Obsidian mirror check fails when the mirror would build different code', a
   const probe = path.join(repoDir, 'dist', 'mirror-test', 'drift-probe')
   const r = buildMirror('obsidian', probe)
   const dom = path.join(probe, 'hue', 'dom.js')
-  fs.writeFileSync(dom, fs.readFileSync(dom, 'utf8').replace("box.setAttribute('aria-hidden', 'true')", "box.setAttribute('aria-hidden', 'false')"))
+  fs.writeFileSync(dom, fs.readFileSync(dom, 'utf8').replace("track.setAttribute('aria-hidden', 'true')", "track.setAttribute('aria-hidden', 'false')"))
   assert.throws(() => checkMirror(probe, r), /main\.js differs/)
 })
 

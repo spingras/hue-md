@@ -62,6 +62,25 @@ export function styleClasses (style, kind, { inlineStyles = false } = {}) {
 
 // ---------------------------------------------------------------- boxes
 
+// Box color -> GitHub alert kind. The GFM downgrade writes these, and the
+// HTML uses them as the accessible name of a box that has no title.
+export const ALERTS = {
+  red: 'CAUTION',
+  orange: 'WARNING',
+  yellow: 'WARNING',
+  green: 'TIP',
+  blue: 'NOTE',
+  purple: 'IMPORTANT'
+}
+
+// Accessible name of a box: its title as plain text, or else its kind ("Tip").
+// Null for an untitled gray or uncolored box.
+export function boxLabel (style, titleText = '') {
+  if (titleText.trim()) return titleText.trim()
+  const kind = ALERTS[style.fg || style.bg]
+  return kind ? kind[0] + kind.slice(1).toLowerCase() : null
+}
+
 export const BOX_TOP = /^([┌╭+])([─\-]+)(.*?)\s*$/
 export const BOX_BOTTOM = /^(?:[└╰][─\-]+[┘╯]?|\+[─\-]+\+?)\s*$/
 export const BOX_SIDE = /^[│|]/
@@ -236,14 +255,20 @@ export const KEY_NAMES = new Set([
 export const KEY_SYMBOLS = new Set(['⌘', '⌥', '⇧', '⌃', '⏎', '⌫', '⇥', '⎋', '↑', '↓', '←', '→', '/', '?', '+', '-', '=', '~', '`', '[', ']', '\\', ';', "'", ',', '.', '*', '<', '>'])
 
 export function isValidKeycap (raw) {
-  if (!raw || raw.length > 32 || /[\n\r\t]/.test(raw)) return false
-  if (raw !== raw.trim()) return false
+  return keyParts(raw) !== null
+}
+
+// The keys of a valid key cap: "Ctrl+Shift+P" -> ['Ctrl', 'Shift', 'P'],
+// "Ctrl++" -> ['Ctrl', '+'], "Esc" -> ['Esc']. Null when the text is not a key cap.
+export function keyParts (raw) {
+  if (!raw || raw.length > 32 || /[\n\r\t]/.test(raw)) return null
+  if (raw !== raw.trim()) return null
 
   if (!raw.includes('+') || raw === '+') {
-    if (KEY_NAMES.has(raw.toLowerCase())) return true
-    if (KEY_SYMBOLS.has(raw)) return true
-    if (/^[A-Z]$/.test(raw)) return true
-    return false
+    if (KEY_NAMES.has(raw.toLowerCase())) return [raw]
+    if (KEY_SYMBOLS.has(raw)) return [raw]
+    if (/^[A-Z]$/.test(raw)) return [raw]
+    return null
   }
 
   const parts = []
@@ -256,22 +281,22 @@ export function isValidKeycap (raw) {
         parts.push(cur)
         cur = ''
       } else {
-        return false
+        return null
       }
     } else {
       cur += raw[i]
     }
   }
   if (cur !== '') parts.push(cur)
-  if (parts.length < 2) return false
+  if (parts.length < 2) return null
 
   for (const p of parts) {
     if (KEY_NAMES.has(p.toLowerCase())) continue
     if (KEY_SYMBOLS.has(p)) continue
     if (/^[A-Za-z0-9]$/.test(p)) continue
-    return false
+    return null
   }
-  return true
+  return parts
 }
 
 // ---------------------------------------------------------------- v0.2: progress bars ([======....] 60%)

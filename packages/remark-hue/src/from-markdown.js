@@ -12,7 +12,10 @@
 // Each node carries `data.hName` / `data.hProperties` (and `data.hChildren`
 // for leaves), so remark-rehype renders it without any custom handler.
 import { fromMarkdown } from 'mdast-util-from-markdown'
-import { matchProgressBar, parseSpec, parseSplitBoxes, parseTop, stripInterior, styleClasses } from 'markdown-it-hue/core'
+import { boxLabel, keyParts, matchProgressBar, parseSpec, parseSplitBoxes, parseTop, stripInterior, styleClasses } from 'markdown-it-hue/core'
+
+// The text a reader sees in mdast phrasing nodes, without markup.
+const plain = (nodes) => nodes.map((n) => n.type === 'hueProgress' ? `${n.pct}%` : n.children ? plain(n.children) : (n.value || '')).join('')
 import { isDiffSpec } from './syntax.js'
 
 function spanData (style) {
@@ -71,7 +74,12 @@ export function hueFromMarkdown (getOptions) {
   function enterKbd (token) {
     const raw = this.sliceSerialize(token)
     const value = raw.slice(2, -2)
-    this.enter({ type: 'hueKbd', value, data: { hName: 'kbd', hProperties: { className: ['hue-kbd'] }, hChildren: [text(value)] } }, token)
+    // A key combination holds one inner <kbd class="hue-key"> per key, as in src/index.js.
+    const parts = keyParts(value) || [value]
+    const hChildren = parts.length === 1
+      ? [text(value)]
+      : parts.flatMap((p, i) => [...(i ? [text('+')] : []), el('kbd', { className: ['hue-key'] }, [text(p)])])
+    this.enter({ type: 'hueKbd', value, data: { hName: 'kbd', hProperties: { className: ['hue-kbd'] }, hChildren } }, token)
   }
 
   function enterProgress (token) {
@@ -83,9 +91,9 @@ export function hueFromMarkdown (getOptions) {
       color,
       data: {
         hName: 'span',
-        hProperties: { className: ['hue-progress', `hue-progress-${color}`], role: 'progressbar', ariaValueNow: String(pct), ariaValueMin: '0', ariaValueMax: '100' },
+        hProperties: { className: ['hue-progress', `hue-progress-${color}`], role: 'progressbar', ariaLabel: 'Progress', ariaValueNow: String(pct), ariaValueMin: '0', ariaValueMax: '100' },
         hChildren: [
-          el('span', { className: ['hue-progress-track'] }, [el('span', { className: ['hue-progress-fill'], style: `width:${pct}%` })]),
+          el('span', { className: ['hue-progress-track'], ariaHidden: 'true' }, [el('span', { className: ['hue-progress-fill'], style: `width:${pct}%` })]),
           el('span', { className: ['hue-progress-label'] }, [text(`${pct}%`)])
         ]
       }
@@ -99,21 +107,24 @@ export function hueFromMarkdown (getOptions) {
     for (const child of interior.children) shiftLines(child, line)
 
     const children = interior.children
+    let titleText = ''
     if (top.title) {
       const parsed = fromMarkdown(top.title, options).children[0]
       const phrasing = parsed && parsed.type === 'paragraph' ? parsed.children : [text(top.title)]
       for (const c of phrasing) shiftLines(c, line - 1)
+      titleText = plain(phrasing)
       children.unshift({ type: 'hueBoxTitle', children: phrasing, data: { hName: 'div', hProperties: { className: ['hue-box-title'] } } })
     }
 
     const { className } = styleClasses(top.style, 'box')
+    const label = boxLabel(top.style, titleText)
     return {
       type: 'hueBox',
       style: top.style,
       title: top.title || null,
       corners: top.corners,
       children,
-      data: { hName: 'div', hProperties: { className, role: 'note' } }
+      data: { hName: 'div', hProperties: { className, role: 'note', ...(label ? { ariaLabel: label } : {}) } }
     }
   }
 

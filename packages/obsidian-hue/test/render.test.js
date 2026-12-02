@@ -256,16 +256,16 @@ test('demo: [-] [!] [?] become Hue task states, [ ] and [x] stay Obsidian checkb
 
 test('demo: key caps and progress bars', async () => {
   const out = await html(demo)
-  assert.match(out, /<kbd class="hue-kbd">Ctrl\+Shift\+V<\/kbd>/)
+  assert.match(out, /<kbd class="hue-kbd"><kbd class="hue-key">Ctrl<\/kbd>\+<kbd class="hue-key">Shift<\/kbd>\+<kbd class="hue-key">V<\/kbd><\/kbd>/)
   assert.match(out, /<kbd class="hue-kbd">Esc<\/kbd>/)
-  assert.match(out, /<span class="hue-progress hue-progress-blue" role="progressbar" aria-valuenow="80"[^>]*><span class="hue-progress-track"><span class="hue-progress-fill" style="width:80%"><\/span><\/span><span class="hue-progress-label">80%<\/span><\/span>/)
-  assert.match(out, /<span class="hue-progress hue-progress-green" role="progressbar" aria-valuenow="100"/)
+  assert.match(out, /<span class="hue-progress hue-progress-blue" role="progressbar" aria-label="Progress" aria-valuenow="80"[^>]*><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:80%"><\/span><\/span><span class="hue-progress-label">80%<\/span><\/span>/)
+  assert.match(out, /<span class="hue-progress hue-progress-green" role="progressbar" aria-label="Progress" aria-valuenow="100"/)
 })
 
 test('wikilinks to real notes, aliased links and non-keys stay links', async () => {
   const out = await html('[[Existing note]] [[Esc]] [[Ctrl+K]] [[Some page]]\n')
   assert.match(out, /<kbd class="hue-kbd">Esc<\/kbd>/)
-  assert.match(out, /<kbd class="hue-kbd">Ctrl\+K<\/kbd>/)
+  assert.match(out, /<kbd class="hue-kbd"><kbd class="hue-key">Ctrl<\/kbd>\+<kbd class="hue-key">K<\/kbd><\/kbd>/)
   assert.match(out, /<a data-href="Existing note"[^>]*>Existing note<\/a>/)
   assert.match(out, /<a data-href="Some page"[^>]*>Some page<\/a>/)
   notes.add('Esc')
@@ -313,7 +313,7 @@ test('nested boxes render', async () => {
 test('```hue fences render as Hue', async () => {
   const out = await html('```hue\n{ok: inside a fence}\n\n+-- ok Fenced box\n| hi\n+--\n```\n')
   assert.match(out, /<span class="hue hue-green">inside a fence<\/span>/)
-  assert.match(out, /<div class="hue-box hue-box-green" role="note"><div class="hue-box-title">Fenced box<\/div>/)
+  assert.match(out, /<div class="hue-box hue-box-green" role="note" aria-label="Fenced box"><div class="hue-box-title">Fenced box<\/div>/)
 })
 
 test('styles.css: shared layout plus colors for Obsidian light and dark themes', () => {

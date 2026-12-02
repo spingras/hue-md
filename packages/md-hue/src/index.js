@@ -22,6 +22,7 @@ code { font-family: Consolas, Menlo, monospace; font-size: .9em; background: #f2
 .hue-columns { display: -ms-flexbox; display: flex; -ms-flex-wrap: nowrap; flex-wrap: nowrap; width: 100%; margin: 14px 0; }
 .hue-columns > .hue-box { -ms-flex: 1 1 0px; flex: 1 1 0px; margin: 0; }
 .hue-columns > .hue-box + .hue-box { margin-left: 16px; }
+.hue-kbd > .hue-key { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; }
 .hue-kbd { display: inline-block; padding: 1px 6px; font-size: 0.84em; font-family: Consolas, Menlo, monospace; color: #1f2328; background: #f2f4f7; border: 1px solid #98a2b3; border-bottom-width: 2px; border-radius: 4px; }
 .hue-progress { display: inline-block; vertical-align: middle; white-space: nowrap; }
 .hue-progress-track { display: inline-block; width: 72px; height: 8px; background: #eef0f2; border-radius: 99px; overflow: hidden; border: 1px solid #d0d7de; vertical-align: middle; margin-right: 6px; }

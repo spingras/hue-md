@@ -97,7 +97,7 @@ function markTask (item, list) {
     state: info.name,
     data: {
       hName: 'span',
-      hProperties: { className: ['hue-task-box', `hue-task-box-${info.name}`], ariaHidden: 'true' },
+      hProperties: { className: ['hue-task-box', `hue-task-box-${info.name}`], role: 'img', ariaLabel: info.label },
       hChildren: [{ type: 'text', value: decodeSymbol(info.htmlSymbol) }]
     }
   }, { type: 'text', value: ' ' })

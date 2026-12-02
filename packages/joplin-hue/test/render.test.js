@@ -66,7 +66,7 @@ test('demo: boxes with titles, markdown and lists inside', async () => {
 		['orange', 'Heads Up'],
 		['red', 'Never Commit Secrets']
 	]) {
-		assert.match(html, new RegExp(`<div class="hue-box hue-box-${color}" role="note">\\s*<div class="hue-box-title">${title}</div>`))
+		assert.match(html, new RegExp(`<div class="hue-box hue-box-${color}" role="note" aria-label="${title}">\\s*<div class="hue-box-title">${title}</div>`))
 	}
 	assert.match(html, /Boxes support <strong>bold<\/strong>, <em>italics<\/em>/)
 	assert.match(html, /<li>Rotate any key that leaked <span class="hue hue-red">immediately<\/span><\/li>/)
@@ -83,14 +83,14 @@ test('box lines get one line break each with Joplin default settings', async () 
 
 test('demo: split boxes render side by side', async () => {
 	const { html } = await render(demo)
-	assert.match(html, /<div class="hue-columns hue-columns-2">\s*<div class="hue-box hue-box-green" role="note">\s*<div class="hue-box-title">Do this<\/div>[\s\S]*<div class="hue-box hue-box-orange" role="note">\s*<div class="hue-box-title">Avoid this<\/div>/)
+	assert.match(html, /<div class="hue-columns hue-columns-2">\s*<div class="hue-box hue-box-green" role="note" aria-label="Do this">\s*<div class="hue-box-title">Do this<\/div>[\s\S]*<div class="hue-box hue-box-orange" role="note" aria-label="Avoid this">\s*<div class="hue-box-title">Avoid this<\/div>/)
 })
 
 test('demo: multi-state tasks, with [ ] and [x] left to Joplin checkboxes', async () => {
 	const { html } = await render(demo)
-	assert.match(html, /<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" aria-hidden="true">&#9680;<\/span> Release notes <ins class="hue hue-diff-add">in progress<\/ins><\/li>/)
-	assert.match(html, /<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" aria-hidden="true">!<\/span> Launch post/)
-	assert.match(html, /<li class="hue-task hue-task-question"><span class="hue-task-box hue-task-box-question" aria-hidden="true">\?<\/span> More examples/)
+	assert.match(html, /<li class="hue-task hue-task-progress"><span class="hue-task-box hue-task-box-progress" role="img" aria-label="In progress">&#9680;<\/span> Release notes <ins class="hue hue-diff-add">in progress<\/ins><\/li>/)
+	assert.match(html, /<li class="hue-task hue-task-blocked"><span class="hue-task-box hue-task-box-blocked" role="img" aria-label="Blocked">!<\/span> Launch post/)
+	assert.match(html, /<li class="hue-task hue-task-question"><span class="hue-task-box hue-task-box-question" role="img" aria-label="Question">\?<\/span> More examples/)
 	// Joplin's own clickable checkboxes, which tick the note source when clicked
 	assert.match(html, /<input type="checkbox" id="md-checkbox-\d+"[^>]*checked="checked"><label[^>]*>Spec and tests pass<\/label>/)
 	assert.match(html, /<input type="checkbox" id="md-checkbox-\d+"[^>]*"><label[^>]*class="checkbox-label-unchecked">Announce the release<\/label>/)
@@ -106,10 +106,10 @@ test('plain checklists stay interactive Joplin checklists', async () => {
 
 test('demo: key caps and progress bars', async () => {
 	const { html } = await render(demo)
-	assert.match(html, /<kbd class="hue-kbd">Ctrl\+Shift\+V<\/kbd>/)
+	assert.match(html, /<kbd class="hue-kbd"><kbd class="hue-key">Ctrl<\/kbd>\+<kbd class="hue-key">Shift<\/kbd>\+<kbd class="hue-key">V<\/kbd><\/kbd>/)
 	assert.match(html, /<kbd class="hue-kbd">Esc<\/kbd>/)
-	assert.match(html, /<span class="hue-progress hue-progress-blue" role="progressbar" aria-valuenow="80"[^>]*><span class="hue-progress-track"><span class="hue-progress-fill" style="width:80%"><\/span><\/span><span class="hue-progress-label">80%<\/span><\/span>/)
-	assert.match(html, /<span class="hue-progress hue-progress-green" role="progressbar" aria-valuenow="100"/)
+	assert.match(html, /<span class="hue-progress hue-progress-blue" role="progressbar" aria-label="Progress" aria-valuenow="80"[^>]*><span class="hue-progress-track" aria-hidden="true"><span class="hue-progress-fill" style="width:80%"><\/span><\/span><span class="hue-progress-label">80%<\/span><\/span>/)
+	assert.match(html, /<span class="hue-progress hue-progress-green" role="progressbar" aria-label="Progress" aria-valuenow="100"/)
 })
 
 test('```hue fences render as Hue', async () => {

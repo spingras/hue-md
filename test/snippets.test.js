@@ -26,18 +26,18 @@ test('snippets/ is up to date with the VS Code snippets (run node scripts/build-
 })
 
 const EXPECT = {
-  'Hue Info Box': /<div class="hue-box hue-box-blue" role="note">\s*<div class="hue-box-title">Title<\/div>/,
+  'Hue Info Box': /<div class="hue-box hue-box-blue" role="note" aria-label="Title">\s*<div class="hue-box-title">Title<\/div>/,
   'Hue Warning Box': /<div class="hue-box hue-box-orange"/,
   'Hue OK / Success Box': /<div class="hue-box hue-box-green"/,
   'Hue Note Box': /<div class="hue-box hue-box-purple"/,
   'Hue Danger Box': /<div class="hue-box hue-box-red"/,
   'Hue Generic Box': /<div class="hue-box hue-box-blue"/,
-  'Hue Split Boxes (Side-by-Side)': /<div class="hue-columns hue-columns-2">\s*<div class="hue-box hue-box-green" role="note">\s*<div class="hue-box-title">Left title<\/div>[\s\S]*<div class="hue-box hue-box-orange" role="note">\s*<div class="hue-box-title">Right title<\/div>[\s\S]*Right content/,
+  'Hue Split Boxes (Side-by-Side)': /<div class="hue-columns hue-columns-2">\s*<div class="hue-box hue-box-green" role="note" aria-label="Left title">\s*<div class="hue-box-title">Left title<\/div>[\s\S]*<div class="hue-box hue-box-orange" role="note" aria-label="Right title">\s*<div class="hue-box-title">Right title<\/div>[\s\S]*Right content/,
   'Hue Rounded Box': /<div class="hue-box hue-box-blue"/,
   'Hue Color Span': /<span class="hue hue-blue">text<\/span>/,
   'Hue Diff Span': /<ins class="hue hue-diff-add">changed text<\/ins>/,
-  'Hue Key Cap': /<kbd class="hue-kbd">Ctrl\+Shift\+P<\/kbd>/,
-  'Hue Progress Bar': /<span class="hue-progress hue-progress-blue" role="progressbar" aria-valuenow="80"/,
+  'Hue Key Cap': /<kbd class="hue-kbd"><kbd class="hue-key">Ctrl<\/kbd>\+<kbd class="hue-key">Shift<\/kbd>\+<kbd class="hue-key">P<\/kbd><\/kbd>/,
+  'Hue Progress Bar': /<span class="hue-progress hue-progress-blue" role="progressbar" aria-label="Progress" aria-valuenow="80"/,
   'Hue Multi-State Task': /<li class="hue-task hue-task-todo">/
 }
 
