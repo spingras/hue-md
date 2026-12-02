@@ -135,6 +135,6 @@
   },
   "scripts": {
     "build": "node build.js",
-    "test": "node --test test/extension.test.js"
+    "test": "node --test test/extension.test.js test/editor.test.js"
   }
 }

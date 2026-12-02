@@ -6529,19 +6529,98 @@ function downgrade(src, opts = {}) {
   return out.join("\n");
 }
 
+// src/logic.js
+function wrapInBox({ text: text2, before, kind, title }) {
+  const lead = before.trim() !== "" ? "\n" : "";
+  const titleStr = title ? ` ${title}` : "";
+  const body = text2.split(/\r?\n/).map((l) => `| ${l}`).join("\n");
+  return `${lead}+-- ${kind}${titleStr}
+${body}
++--
+`;
+}
+function findRunHue(segments) {
+  if (segments.length === 0) return { spans: [], diffs: [], kbds: [] };
+  const bases = [];
+  let offset = 0;
+  for (const s of segments) {
+    bases.push(offset);
+    offset += s.text.length + 1;
+  }
+  const joined = segments.map((s) => s.text).join("\n");
+  const toRanges = (from, to) => {
+    const out = [];
+    for (let i = 0; i < segments.length; i++) {
+      const a = Math.max(from, bases[i]);
+      const b = Math.min(to, bases[i] + segments[i].text.length);
+      if (a < b) out.push({ line: segments[i].line, start: segments[i].start + a - bases[i], end: segments[i].start + b - bases[i] });
+    }
+    return out;
+  };
+  const { spans, diffs, kbds } = findInlineHue(joined, { html: false });
+  return {
+    spans: spans.map((sp) => ({ ...sp, ranges: toRanges(sp.open, sp.close + 1) })),
+    diffs: diffs.map((df) => ({ ...df, ranges: toRanges(df.open, df.close + 1) })),
+    kbds: kbds.map((kb) => ({ ...kb, ranges: toRanges(kb.open, kb.close) }))
+  };
+}
+function lineAnchors(md2) {
+  md2.core.ruler.push("hue_line_anchors", (state) => {
+    for (const t of state.tokens) {
+      if (t.map && t.nesting === 1) t.attrSet("data-line", String(t.map[0]));
+    }
+  });
+}
+var PREVIEW_SCRIPT = `
+(function () {
+  var root = document.getElementById('hue-root');
+  function scrollToLine (line) {
+    var els = root.querySelectorAll('[data-line]');
+    var prev = null, next = null;
+    for (var i = 0; i < els.length; i++) {
+      var l = +els[i].getAttribute('data-line');
+      if (l <= line) prev = { el: els[i], line: l };
+      else { next = { el: els[i], line: l }; break; }
+    }
+    if (!prev) { window.scrollTo(0, 0); return; }
+    var top = prev.el.getBoundingClientRect().top + window.scrollY;
+    if (next && next.line > prev.line) {
+      var nextTop = next.el.getBoundingClientRect().top + window.scrollY;
+      top += (nextTop - top) * (line - prev.line) / (next.line - prev.line);
+    }
+    window.scrollTo(0, top);
+  }
+  window.addEventListener('message', function (e) {
+    var m = e.data;
+    if (m.type === 'update') root.innerHTML = m.html;
+    else if (m.type === 'scroll') scrollToLine(m.line);
+  });
+})();
+`;
+
 // src/extension.js
-var mdEngine = new lib_default({ html: false, linkify: true }).use(hue);
+var previewEngine = new lib_default({ html: false, linkify: true }).use(hue).use(lineAnchors);
 var previewPanel = null;
 var previewDocUri = null;
 var isAutoClosingBox = false;
-function renderPreviewHtml(doc) {
-  const bodyHtml = mdEngine.render(doc.getText());
+var DECORATION_DELAY_MS = 100;
+var PREVIEW_DELAY_MS = 150;
+function makeNonce() {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let s = "";
+  for (let i = 0; i < 32; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+function renderPreviewHtml(doc, webview) {
+  const bodyHtml = previewEngine.render(doc.getText());
   const isDark = vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.Dark || vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.HighContrast;
   const themeAttr = isDark ? "dark" : "light";
+  const nonce = makeNonce();
   return `<!doctype html>
 <html lang="en" data-theme="${themeAttr}">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource} https: data:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 ${css()}
@@ -6572,9 +6651,40 @@ pre code { background: none; padding: 0; }
 </style>
 </head>
 <body>
+<div id="hue-root">
 ${bodyHtml}
+</div>
+<script nonce="${nonce}">${PREVIEW_SCRIPT}</script>
 </body>
 </html>`;
+}
+function findDocument(uri) {
+  return vscode.workspace.textDocuments.find((d) => d.uri.toString() === uri) || null;
+}
+function loadPreview(doc) {
+  if (!previewPanel) return;
+  previewDocUri = doc.uri.toString();
+  previewPanel.title = `Preview ${doc.fileName.split(/[\\/]/).pop()}`;
+  previewPanel.webview.html = renderPreviewHtml(doc, previewPanel.webview);
+}
+function pushPreview(doc) {
+  if (!previewPanel || doc.uri.toString() !== previewDocUri) return;
+  previewPanel.webview.postMessage({ type: "update", html: previewEngine.render(doc.getText()) });
+}
+function scrollPreview(line) {
+  if (previewPanel) previewPanel.webview.postMessage({ type: "scroll", line });
+}
+function debounce(fn, delay) {
+  let timer = null;
+  const run = (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      fn(...args);
+    }, delay);
+  };
+  run.cancel = () => clearTimeout(timer);
+  return run;
 }
 var decorationTypes = null;
 function initDecorations() {
@@ -6661,6 +6771,7 @@ function getHexDecorationType(types, fgHex, bgHex) {
 }
 var TASK_LINE_RE = /^(\s*(?:[-*+]|\d+\.)\s+)(\[([ xX\-!?])\])(?=\s)/;
 var FENCE_RE = /^(\s*)(`{3,}|~{3,})(.*)$/;
+var HEADING_RE = /^\s{0,3}#{1,6}(\s|$)/;
 function updateDecorations(editor) {
   if (!editor || !editor.document) return;
   const doc = editor.document;
@@ -6688,6 +6799,33 @@ function updateDecorations(editor) {
   let inOtherFence = false;
   let fenceMarker = "";
   let activeBoxCols = null;
+  let run = [];
+  let runInBox = false;
+  const flush = () => {
+    if (run.length === 0) return;
+    const { spans, diffs, kbds } = findRunHue(run);
+    run = [];
+    const ranges = (item) => item.ranges.map((r) => new vscode.Range(r.line, r.start, r.line, r.end));
+    for (const sp of spans) {
+      const { fg, bg, fgHex, bgHex } = sp.style;
+      if (fgHex || bgHex) {
+        const resolvedFg = fgHex || (fg && COLORS[fg] ? COLORS[fg].dark.fg : null);
+        const resolvedBg = bgHex || (bg && COLORS[bg] ? COLORS[bg].dark.bg : null);
+        const hexType = getHexDecorationType(types, resolvedFg, resolvedBg);
+        if (!hexRanges.has(hexType)) hexRanges.set(hexType, []);
+        hexRanges.get(hexType).push(...ranges(sp));
+      } else {
+        if (fg && fgRanges[fg]) fgRanges[fg].push(...ranges(sp));
+        if (bg && bgRanges[bg]) {
+          bgRanges[bg].push(...ranges(sp));
+        } else if (fg && bgRanges[fg]) {
+          bgRanges[fg].push(...ranges(sp));
+        }
+      }
+    }
+    for (const df of diffs) (df.kind === "add" ? diffAddRanges : diffDelRanges).push(...ranges(df));
+    for (const kb of kbds) kbdRanges.push(...ranges(kb));
+  };
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex];
     const fenceMatch = FENCE_RE.exec(line);
@@ -6695,11 +6833,13 @@ function updateDecorations(editor) {
       const marker = fenceMatch[2][0];
       const info = fenceMatch[3].trim().split(/\s+/)[0];
       if (!fenceMarker) {
+        flush();
         fenceMarker = marker;
         inOtherFence = info !== "hue";
         activeBoxCols = null;
         continue;
       } else if (marker === fenceMarker && fenceMatch[3].trim() === "") {
+        flush();
         fenceMarker = "";
         inOtherFence = false;
         activeBoxCols = null;
@@ -6709,6 +6849,8 @@ function updateDecorations(editor) {
     if (inOtherFence) continue;
     const indent = line.length - line.trimStart().length;
     const content = line.slice(indent);
+    let segment = { line: lineIndex, start: 0, text: line };
+    let isolated = false;
     const colStarts = findBoxColumnStarts(content);
     if (colStarts.length >= 1) {
       const parsedCols = [];
@@ -6725,6 +6867,7 @@ function updateDecorations(editor) {
         parsedCols.push({ segStart, segEnd: segStart + seg.length, top });
       }
       if (allValid) {
+        flush();
         activeBoxCols = [];
         for (const col of parsedCols) {
           const color = col.top.style?.fg || col.top.style?.bg || "default";
@@ -6796,15 +6939,31 @@ function updateDecorations(editor) {
           boxBorderRanges[s.color]?.push(new vscode.Range(lineIndex, s.start, lineIndex, s.end));
         }
         if (activeBoxCols.every((c) => c.closed)) {
+          flush();
           activeBoxCols = null;
           continue;
         }
+        if (bottomDecorations.length > 0 || activeBoxCols.length > 1) {
+          isolated = true;
+        } else if (sideDecorations.length > 0) {
+          const left = sideDecorations[0].end;
+          const right = sideDecorations.length > 1 ? sideDecorations[1].start : line.length;
+          segment = { line: lineIndex, start: left, text: line.slice(left, right) };
+        }
+        if (!runInBox) flush();
+        runInBox = true;
       } else {
+        flush();
         activeBoxCols = null;
       }
     } else if (BOX_BOTTOM.test(content)) {
+      flush();
       boxBorderRanges.default.push(new vscode.Range(lineIndex, indent, lineIndex, line.length));
       continue;
+    }
+    if (!activeBoxCols && runInBox) {
+      flush();
+      runInBox = false;
     }
     const taskMatch = TASK_LINE_RE.exec(line);
     if (taskMatch) {
@@ -6816,34 +6975,14 @@ function updateDecorations(editor) {
         taskRanges[taskState.color].push(new vscode.Range(lineIndex, bracketStart, lineIndex, bracketEnd));
       }
     }
-    if (line.includes("{") || line.includes("[[")) {
-      const { spans, diffs, kbds } = findInlineHue(line, { html: false });
-      for (const sp of spans) {
-        const range = new vscode.Range(lineIndex, sp.open, lineIndex, sp.close + 1);
-        const { fg, bg, fgHex, bgHex } = sp.style;
-        if (fgHex || bgHex) {
-          const resolvedFg = fgHex || (fg && COLORS[fg] ? COLORS[fg].dark.fg : null);
-          const resolvedBg = bgHex || (bg && COLORS[bg] ? COLORS[bg].dark.bg : null);
-          const hexType = getHexDecorationType(types, resolvedFg, resolvedBg);
-          if (!hexRanges.has(hexType)) hexRanges.set(hexType, []);
-          hexRanges.get(hexType).push(range);
-        } else {
-          if (fg && fgRanges[fg]) fgRanges[fg].push(range);
-          if (bg && bgRanges[bg]) {
-            bgRanges[bg].push(range);
-          } else if (fg && bgRanges[fg]) {
-            bgRanges[fg].push(range);
-          }
-        }
-      }
-      for (const df of diffs) {
-        const range = new vscode.Range(lineIndex, df.open, lineIndex, df.close + 1);
-        if (df.kind === "add") diffAddRanges.push(range);
-        else diffDelRanges.push(range);
-      }
-      for (const kb of kbds) {
-        kbdRanges.push(new vscode.Range(lineIndex, kb.open, lineIndex, kb.close));
-      }
+    if (segment.text.trim() === "") {
+      flush();
+    } else if (isolated || HEADING_RE.test(segment.text)) {
+      flush();
+      run.push(segment);
+      flush();
+    } else {
+      run.push(segment);
     }
     if (line.includes("[") && line.includes("%")) {
       let searchPos = 0;
@@ -6862,6 +7001,7 @@ function updateDecorations(editor) {
       }
     }
   }
+  flush();
   for (const c of Object.keys(COLORS)) {
     editor.setDecorations(types.fg[c], fgRanges[c]);
     editor.setDecorations(types.bg[c], bgRanges[c]);
@@ -6903,21 +7043,18 @@ function activate(context) {
       return;
     }
     const doc = editor.document;
-    previewDocUri = doc.uri.toString();
-    const fileName = doc.fileName.split(/[\\/]/).pop();
     if (previewPanel) {
-      previewPanel.title = `Preview ${fileName}`;
-      previewPanel.webview.html = renderPreviewHtml(doc);
+      loadPreview(doc);
       previewPanel.reveal(vscode.ViewColumn.Beside, true);
       return;
     }
     previewPanel = vscode.window.createWebviewPanel(
       "hueMdPreview",
-      `Preview ${fileName}`,
+      "Preview",
       { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
-      { enableScripts: false }
+      { enableScripts: true }
     );
-    previewPanel.webview.html = renderPreviewHtml(doc);
+    loadPreview(doc);
     previewPanel.onDidDispose(() => {
       previewPanel = null;
       previewDocUri = null;
@@ -6983,13 +7120,8 @@ function activate(context) {
     if (!choice) return;
     const title = await vscode.window.showInputBox({ prompt: "Enter box title (optional)", placeHolder: "Pro Tip" });
     if (title === void 0) return;
-    const titleStr = title ? ` ${title}` : "";
-    const lines = selectedText.split(/\r?\n/);
-    const boxedLines = lines.map((l) => `| ${l}`);
-    const replacement = `+-- ${choice.label}${titleStr}
-${boxedLines.join("\n")}
-+--
-`;
+    const before = editor.document.lineAt(selection.start.line).text.slice(0, selection.start.character);
+    const replacement = wrapInBox({ text: selectedText, before, kind: choice.label, title });
     await editor.edit((editBuilder) => {
       editBuilder.replace(selection, replacement);
     });
@@ -6997,17 +7129,31 @@ ${boxedLines.join("\n")}
   context.subscriptions.push(wrapBoxCmd);
   let activeEditor = vscode.window.activeTextEditor;
   if (activeEditor) updateDecorations(activeEditor);
+  const decorateLater = debounce((editor) => {
+    if (editor === activeEditor) updateDecorations(editor);
+  }, DECORATION_DELAY_MS);
+  const previewLater = debounce(pushPreview, PREVIEW_DELAY_MS);
+  context.subscriptions.push({ dispose: () => {
+    decorateLater.cancel();
+    previewLater.cancel();
+  } });
   vscode.window.onDidChangeActiveTextEditor((editor) => {
     activeEditor = editor;
     if (editor) {
       updateDecorations(editor);
       if (previewPanel && (editor.document.languageId === "hue-markdown" || editor.document.languageId === "markdown")) {
-        previewDocUri = editor.document.uri.toString();
-        const fileName = editor.document.fileName.split(/[\\/]/).pop();
-        previewPanel.title = `Preview ${fileName}`;
-        previewPanel.webview.html = renderPreviewHtml(editor.document);
+        loadPreview(editor.document);
       }
     }
+  }, null, context.subscriptions);
+  vscode.window.onDidChangeTextEditorVisibleRanges((event) => {
+    if (event.textEditor.document.uri.toString() !== previewDocUri) return;
+    const first = event.visibleRanges[0];
+    if (first) scrollPreview(first.start.line);
+  }, null, context.subscriptions);
+  vscode.window.onDidChangeActiveColorTheme(() => {
+    const doc = previewDocUri && findDocument(previewDocUri);
+    if (doc) loadPreview(doc);
   }, null, context.subscriptions);
   vscode.workspace.onDidChangeTextDocument(async (event) => {
     const doc = event.document;
@@ -7053,11 +7199,9 @@ ${boxedLines.join("\n")}
           }
         }
       }
-      updateDecorations(activeEditor);
+      decorateLater(activeEditor);
     }
-    if (previewPanel && doc.uri.toString() === previewDocUri) {
-      previewPanel.webview.html = renderPreviewHtml(doc);
-    }
+    if (previewPanel && doc.uri.toString() === previewDocUri) previewLater(doc);
   }, null, context.subscriptions);
   return {
     extendMarkdownIt(md2) {

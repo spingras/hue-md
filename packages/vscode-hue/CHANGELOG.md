@@ -2,6 +2,17 @@
 
 All notable changes to the `hue-md` extension are documented in this file.
 
+## [Unreleased]
+
+### Changed
+- The preview updates 150 ms after you stop typing, without a reload: it keeps its scroll position and does not flash
+- The preview follows the editor when you scroll
+- Editor colors wait 100 ms after the last change
+
+### Fixed
+- A colored span that continues on the next line is colored on both lines, also inside a box
+- Wrap Selection in Box puts the box on a new line when the selection starts after other text
+
 ## [0.2.6] - 2026-11-22
 
 ### Also in this release (other platforms)
