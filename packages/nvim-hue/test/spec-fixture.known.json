@@ -1,0 +1,247 @@
+{
+  "port": "nvim-hue",
+  "note": "Examples where lua/hue-md/parse.lua finds other Hue tokens than the JavaScript parser. Box top and bottom lines compare as one kind.",
+  "passed": 97,
+  "total": 120,
+  "differences": [
+    {
+      "example": 18,
+      "file": "spec/spec.md",
+      "number": 18,
+      "missing": [
+        "span@0-29 style={\"fg\":\"red\"}"
+      ],
+      "extra": []
+    },
+    {
+      "example": 23,
+      "file": "spec/spec.md",
+      "number": 23,
+      "missing": [
+        "span@0-56 style={\"fg\":\"red\"}"
+      ],
+      "extra": [
+        "span@0-28 style={\"fg\":\"red\"}"
+      ]
+    },
+    {
+      "example": 27,
+      "file": "spec/spec.md",
+      "number": 27,
+      "missing": [],
+      "extra": [
+        "span@4-12 style={\"fg\":\"red\"}"
+      ]
+    },
+    {
+      "example": 34,
+      "file": "spec/spec.md",
+      "number": 34,
+      "missing": [
+        "box-side@38-39"
+      ],
+      "extra": []
+    },
+    {
+      "example": 35,
+      "file": "spec/spec.md",
+      "number": 35,
+      "missing": [
+        "box-side@56-57"
+      ],
+      "extra": []
+    },
+    {
+      "example": 36,
+      "file": "spec/spec.md",
+      "number": 36,
+      "missing": [
+        "box-side@26-27"
+      ],
+      "extra": []
+    },
+    {
+      "example": 37,
+      "file": "spec/spec.md",
+      "number": 37,
+      "missing": [
+        "box-side@18-19"
+      ],
+      "extra": []
+    },
+    {
+      "example": 38,
+      "file": "spec/spec.md",
+      "number": 38,
+      "missing": [
+        "box-side@28-29"
+      ],
+      "extra": []
+    },
+    {
+      "example": 39,
+      "file": "spec/spec.md",
+      "number": 39,
+      "missing": [
+        "box-side@28-29"
+      ],
+      "extra": []
+    },
+    {
+      "example": 40,
+      "file": "spec/spec.md",
+      "number": 40,
+      "missing": [
+        "box-side@44-45"
+      ],
+      "extra": []
+    },
+    {
+      "example": 41,
+      "file": "spec/spec.md",
+      "number": 41,
+      "missing": [
+        "box-side@32-33"
+      ],
+      "extra": []
+    },
+    {
+      "example": 42,
+      "file": "spec/spec.md",
+      "number": 42,
+      "missing": [
+        "box-side@22-23"
+      ],
+      "extra": []
+    },
+    {
+      "example": 43,
+      "file": "spec/spec.md",
+      "number": 43,
+      "missing": [
+        "box-side@41-42"
+      ],
+      "extra": []
+    },
+    {
+      "example": 46,
+      "file": "spec/spec.md",
+      "number": 46,
+      "missing": [
+        "box-side@118-119",
+        "box-side@138-139",
+        "box-side@158-159",
+        "box-side@178-179",
+        "box-side@38-39",
+        "box-side@58-59",
+        "box-side@78-79",
+        "box-side@98-99"
+      ],
+      "extra": []
+    },
+    {
+      "example": 48,
+      "file": "spec/spec.md",
+      "number": 48,
+      "missing": [
+        "box-border@19-29",
+        "box-border@53-63",
+        "box-side@32-33",
+        "box-side@36-37",
+        "box-side@45-46",
+        "box-side@49-50",
+        "box-side@66-67"
+      ],
+      "extra": []
+    },
+    {
+      "example": 51,
+      "file": "spec/spec.md",
+      "number": 51,
+      "missing": [
+        "box-side@23-24"
+      ],
+      "extra": []
+    },
+    {
+      "example": 52,
+      "file": "spec/spec.md",
+      "number": 52,
+      "missing": [
+        "box-side@28-29"
+      ],
+      "extra": []
+    },
+    {
+      "example": 53,
+      "file": "spec/spec.md",
+      "number": 53,
+      "missing": [
+        "box-border@2-12",
+        "box-border@28-38",
+        "box-side@15-16",
+        "box-side@24-25"
+      ],
+      "extra": []
+    },
+    {
+      "example": 58,
+      "file": "spec/spec.md",
+      "number": 58,
+      "missing": [
+        "box-side@23-24"
+      ],
+      "extra": []
+    },
+    {
+      "example": 79,
+      "file": "spec/spec.md",
+      "number": 79,
+      "missing": [],
+      "extra": [
+        "task@2-5 state=\"done\""
+      ]
+    },
+    {
+      "example": 81,
+      "file": "spec/spec.md",
+      "number": 81,
+      "missing": [
+        "box-border@0-21",
+        "box-border@113-134",
+        "box-border@23-44",
+        "box-border@90-111",
+        "box-side@45-46",
+        "box-side@65-66",
+        "box-side@68-69",
+        "box-side@88-89"
+      ],
+      "extra": []
+    },
+    {
+      "example": 95,
+      "file": "spec/acc/ACC.md",
+      "number": 5,
+      "missing": [],
+      "extra": [
+        "task@2-5 state=\"done\""
+      ]
+    },
+    {
+      "example": 97,
+      "file": "spec/acc/ACC.md",
+      "number": 7,
+      "missing": [
+        "box-border@0-21",
+        "box-border@113-134",
+        "box-border@23-44",
+        "box-border@90-111",
+        "box-side@45-46",
+        "box-side@65-66",
+        "box-side@68-69",
+        "box-side@88-89"
+      ],
+      "extra": []
+    }
+  ]
+}

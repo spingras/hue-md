@@ -11,7 +11,7 @@
 //   boxBorder   true: box-top and box-bottom are one kind, box-border, for a
 //               port that colors both lines the same way
 //   attrs       the attributes to compare, for example ['style', 'state']
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 
 export const ALL_KINDS = ['span', 'diff-add', 'diff-del', 'kbd', 'progress', 'task', 'box-top', 'box-bottom', 'box-side']
 
@@ -71,6 +71,19 @@ export function runFixture (scan, profile) {
 // The known-differences file of a port: what the port does not do like the parser.
 export function knownDifferences (result, port, note) {
   return JSON.stringify({ port, note, passed: result.passed, total: result.total, differences: result.differences }, null, 2) + '\n'
+}
+
+// Reads a port's known-differences file and returns { known, actual } as
+// strings for an equality check. With HUE_UPDATE_KNOWN=1 in the environment,
+// it first writes the file from `result`.
+// A port that gets better or worse makes the check fail, so the file and the
+// README numbers change on purpose only.
+export function knownCheck (result, fileUrl, port, note) {
+  const actual = knownDifferences(result, port, note)
+  if (process.env.HUE_UPDATE_KNOWN === '1') writeFileSync(fileUrl, actual)
+  let known = ''
+  try { known = readFileSync(fileUrl, 'utf8').replace(/\r\n/g, '\n') } catch {}
+  return { known, actual }
 }
 
 // Line/column helpers for ports that report rows and columns.
