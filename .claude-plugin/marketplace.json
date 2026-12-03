@@ -10,6 +10,11 @@
       "name": "hue-md",
       "source": "./packages/claude-code-hue",
       "description": "Write Hue Markdown (.hue.md): colored spans, diff spans, keycaps, progress bars, multi-state tasks, and callout boxes (single or side-by-side) that stay readable as raw text. Preview in the browser or terminal and convert to GitHub Markdown."
+    },
+    {
+      "name": "hue-md-writer",
+      "source": "./packages/claude-skill-hue",
+      "description": "Skill only: teaches Claude to write Hue Markdown (.hue.md). No hooks, preview pane or bundled CLI; use the hue-md plugin for those."
     }
   ]
 }

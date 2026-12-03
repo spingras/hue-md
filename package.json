@@ -42,7 +42,7 @@
     "demo": "node scripts/build-hero.js && node scripts/generate-readme-assets.js && node scripts/render-demo.js",
     "build:screenshots": "node scripts/build-screenshots.js",
     "build:clip": "node scripts/build-demo-clip.js",
-    "build:claude": "node scripts/build-claude-plugin.js",
+    "build:claude": "node scripts/build-claude-plugin.js && node scripts/build-claude-skill-plugin.js",
     "check:release": "node scripts/check-release-sync.js",
     "build:agent-clip": "node scripts/build-agent-clip.js"
   },
