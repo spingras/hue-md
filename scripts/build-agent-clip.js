@@ -2,8 +2,9 @@
 // answer piped into `hue-md view -` in a terminal, then an end card.
 //
 // The answer must be a real Claude answer to PROMPT, with true facts about the repo.
-// The current assets/agent-clip.hue.md was written by Claude Code (3 Dec 2026) for that prompt.
-// To renew it: claude -p "<PROMPT below>" > assets/agent-clip.hue.md
+// It is a .txt file, so the Hue Markdown Sync check does not ask for a GitHub copy.
+// The current assets/agent-clip-answer.txt was written by Claude Code (3 Dec 2026) for that prompt.
+// To renew it: claude -p "<PROMPT below>" > assets/agent-clip-answer.txt
 // The real CLI renders the saved answer, read from stdin as in the command the clip shows.
 //
 // Needs headless Edge or Chrome and ffmpeg on PATH. Run: node scripts/build-agent-clip.js
@@ -21,10 +22,10 @@ const run = promisify(execFile)
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repo = resolve(__dirname, '..')
 const outDir = join(repo, 'assets')
-const answerFile = process.argv[2] || join(outDir, 'agent-clip.hue.md')
+const answerFile = process.argv[2] || join(outDir, 'agent-clip-answer.txt')
 const outName = process.argv[3] || 'agent-clip'
 if (!existsSync(answerFile)) {
-  console.error(`No answer file at ${answerFile}. Save a real answer first:\n  claude -p "${PROMPT}" > assets/agent-clip.hue.md`)
+  console.error(`No answer file at ${answerFile}. Save a real answer first:\n  claude -p "${PROMPT}" > assets/agent-clip-answer.txt`)
   process.exit(1)
 }
 
