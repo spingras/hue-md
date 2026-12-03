@@ -1,9 +1,10 @@
 // Builds the agent clip (assets/agent-clip.mp4 and assets/agent-clip.gif): an AI agent's
 // answer piped into `hue-md view -` in a terminal, then an end card.
 //
-// The answer must be a real one. Save it first, in a terminal where Claude Code is signed in:
-//   claude -p "<PROMPT below>" > assets/agent-clip.hue.md
-// The clip shows that exact command, and the real CLI renders the saved answer.
+// The answer must be a real Claude answer to PROMPT, with true facts about the repo.
+// The current assets/agent-clip.hue.md was written by Claude Code (3 Dec 2026) for that prompt.
+// To renew it: claude -p "<PROMPT below>" > assets/agent-clip.hue.md
+// The real CLI renders the saved answer, read from stdin as in the command the clip shows.
 //
 // Needs headless Edge or Chrome and ffmpeg on PATH. Run: node scripts/build-agent-clip.js
 import { writeFileSync, readFileSync, mkdirSync, rmSync, existsSync } from 'node:fs'
