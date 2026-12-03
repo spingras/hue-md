@@ -76,7 +76,7 @@ test('ACC CommonMark 0.31.2 gate: all 652 CommonMark examples render identically
 const corpusRoot = fileURLToPath(new URL('../corpus', import.meta.url))
 const hasCorpus = existsSync(join(corpusRoot, 'readme')) || existsSync(join(corpusRoot, 'llm'))
 
-test('ACC corpus gate: 0 unintended false positives on keycaps, progress bars, diff spans, or split boxes across 250 corpus files', {
+test('ACC corpus gate: 0 unintended false positives on keycaps, progress bars, diff spans, or split boxes across the corpus files (at least 200)', {
   skip: hasCorpus ? false : 'corpus/ not present; run node scripts/fetch-corpus.js to enable'
 }, () => {
   const dirs = [join(corpusRoot, 'readme'), join(corpusRoot, 'llm')].filter((d) => existsSync(d))
