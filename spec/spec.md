@@ -55,7 +55,7 @@ you turn Hue on for an existing document, this text changes:
 - `{word: text}`, where `word` is a color, an alias, `bg-` plus a
   color, a hex color, `+` or `-`;
 - `[[Key]]` with a key name, and `[====..] 60%`;
-- the list items `- [-]`, `- [!]` and `- [?]`;
+- the list items `- [ ]`, `- [x]`, `- [-]`, `- [!]` and `- [?]`;
 - lines drawn as a box, and fenced code blocks with the info string
   `hue`.
 
