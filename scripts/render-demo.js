@@ -339,7 +339,7 @@ footer a:hover { color: var(--text); }
 <footer>
   <div class="wrap">
     <span>Hue MD is built and maintained by <a href="https://spingras.io">SpinGras</a>. MIT license.</span>
-    <span><a href="${REPO}">GitHub</a> · <a href="https://www.npmjs.com/package/hue-md">npm</a> · <a href="${KOFI}">Ko-fi</a> · <a href="${PATREON}">Patreon</a></span>
+    <span><a href="${REPO}">GitHub</a> · <a href="https://www.npmjs.com/package/hue-md">npm</a> · <a href="agents.md">For AI agents</a> · <a href="${KOFI}">Ko-fi</a> · <a href="${PATREON}">Patreon</a></span>
   </div>
 </footer>
 <script src="playground.js" defer></script>
@@ -362,4 +362,22 @@ writeFileSync(url('../site/index.html'), pageHtml)
 writeFileSync(url('../demo/index.html'), pageHtml)
 copyFileSync(url('../site/playground.js'), url('../demo/playground.js'))
 copyFileSync(url('../demo/demo.hue.md'), url('../site/demo.hue.md'))
-console.log('wrote site/ and demo/ (index.html, playground.js)')
+
+// Files for AI agents: the instruction snippet as is, and an llms.txt
+// (https://llmstxt.org) that holds the same snippet plus links.
+const agents = readFileSync(url('../agents/hue.md'), 'utf8')
+writeFileSync(url('../site/agents.md'), agents)
+const llms = `# Hue MD
+
+> Hue MD (\`.hue.md\`) is CommonMark plus status spans, diff spans, key caps, progress bars, multi-state tasks and drawn boxes. The raw text reads clearly without rendering, and \`hue-md downgrade\` turns it into GitHub Markdown. Version ${version}.
+
+${agents.replace(/^## Hue Markdown\n\n/, '')}
+## Links
+
+- [Instructions for agents](https://spingras.github.io/hue-md/agents.md): the text above, to add to AGENTS.md, CLAUDE.md or similar files
+- [Specification](https://raw.githubusercontent.com/spingras/hue-md/main/spec/spec.md): the full syntax with examples
+- [README](https://raw.githubusercontent.com/spingras/hue-md/main/README.md): install steps for every editor
+- [Command line on npm](https://www.npmjs.com/package/hue-md): \`npx hue-md view|slides|downgrade|html <file>\`, use \`-\` for stdin
+`
+writeFileSync(url('../site/llms.txt'), llms)
+console.log('wrote site/ and demo/ (index.html, playground.js), site/agents.md, site/llms.txt')

@@ -6,6 +6,7 @@ on:
     paths:
       - "site/**"
       - "demo/**"
+      - "agents/**"
       - "src/**"
       - "scripts/build-css.js"
       - "scripts/render-demo.js"

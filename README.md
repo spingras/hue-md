@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/hue-md?color=cb3837&label=npm)](https://www.npmjs.com/package/hue-md) [![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007acc)](https://marketplace.visualstudio.com/items?itemName=spingras.hue-md) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Hue MD adds color spans, diff spans, key caps, progress bars, multi-state tasks and boxes to Markdown. The source stays plain text, so it reads well in any editor, in a terminal diff and in an AI prompt.
+Hue MD adds color spans, diff spans, key caps, progress bars, multi-state tasks and boxes to Markdown. The source stays plain text, so status reads at a glance in any editor, in a terminal diff and in the output of AI agents ([how to use it with agents](#ai-agents)).
 
 <p align="center">
   <a href="https://spingras.github.io/hue-md/">
@@ -90,6 +90,24 @@ The plugin teaches Claude the Hue syntax, so it writes valid `.hue.md` files. It
 
 - `/hue-md:preview <file>` shows the rendered file in a pane next to the chat and follows changes.
 - `/hue-md:github <file>` writes the GitHub Markdown copy next to the file.
+
+## AI agents
+
+Agent output is read twice: as raw text in a terminal or diff, and as a rendered page. Hue reads well in both, so it suits what agents write and people read: status reports, plans, release notes and handover notes.
+
+To teach any agent the syntax, add [`agents/hue.md`](agents/hue.md) to its instruction file: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules` or `.github/copilot-instructions.md`.
+
+```sh
+curl -s https://spingras.github.io/hue-md/agents.md >> AGENTS.md
+```
+
+To see agent output with colors and boxes in a terminal, pipe it into `hue-md view -`:
+
+```sh
+claude -p "Write a status report of this repo in Hue Markdown" | npx hue-md view -
+```
+
+The website also has an [`llms.txt`](https://spingras.github.io/hue-md/llms.txt) for agents that read documentation.
 
 ## For developers
 
