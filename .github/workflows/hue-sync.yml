@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - '**/*.hue.md'
+  workflow_dispatch:
 
 # Checks that each generated .md file matches its .hue.md source.
 # The workflow never commits. When it fails, regenerate the .md files and commit them.
