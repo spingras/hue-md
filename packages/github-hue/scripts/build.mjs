@@ -3,6 +3,7 @@
 //   extension/hue.css        shared Hue stylesheet with GitHub light/dark colors
 //   extension/manifest.json  version from the root package.json
 //   userscript/hue-md.user.js  the same script with the stylesheet inlined, for Tampermonkey / Violentmonkey
+//   action/dist/index.cjs    the GitHub Action, bundled with its dependencies
 //
 // Run: node packages/github-hue/scripts/build.mjs (from any folder)
 // Needs the root dev dependencies (esbuild): run `npm install` at the repo root once.
@@ -107,5 +108,18 @@ await build({
   define: { __HUE_CSS__: JSON.stringify(styles) }
 })
 
+// The Action runs from this committed bundle. Like the builds above, its path
+// comments are relative to the repo root.
+await build({
+  absWorkingDir: root,
+  entryPoints: [path.join(pkgDir, 'action', 'src', 'index.js')],
+  outfile: path.join(pkgDir, 'action', 'dist', 'index.cjs'),
+  bundle: true,
+  platform: 'node',
+  target: 'node20',
+  format: 'cjs',
+  logLevel: 'warning'
+})
+
 const kb = (f) => (fs.statSync(path.join(pkgDir, f)).size / 1024).toFixed(1) + ' KB'
-console.log(`hue-md github ${version}: extension/content.js ${kb('extension/content.js')}, extension/hue.css ${kb('extension/hue.css')}, userscript/hue-md.user.js ${kb('userscript/hue-md.user.js')}`)
+console.log(`hue-md github ${version}: extension/content.js ${kb('extension/content.js')}, extension/hue.css ${kb('extension/hue.css')}, userscript/hue-md.user.js ${kb('userscript/hue-md.user.js')}, action/dist/index.cjs ${kb('action/dist/index.cjs')}`)
