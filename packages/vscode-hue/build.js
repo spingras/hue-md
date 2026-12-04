@@ -11,7 +11,10 @@ async function run () {
   const entry = resolve(__dirname, 'src/extension.js')
   const out = resolve(__dirname, 'dist/extension.cjs')
 
+  // From the repo root, npx uses the repo's esbuild and writes the same path
+  // comments, so the bundle is the same from any folder.
   execSync(`npx esbuild "${entry}" --bundle --platform=node --target=node18 --format=cjs --outfile="${out}" --external:vscode --sourcemap`, {
+    cwd: resolve(__dirname, '../..'),
     stdio: 'inherit'
   })
 

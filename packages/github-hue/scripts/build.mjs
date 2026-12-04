@@ -4,7 +4,7 @@
 //   extension/manifest.json  version from the root package.json
 //   userscript/hue-md.user.js  the same script with the stylesheet inlined, for Tampermonkey / Violentmonkey
 //
-// Run from the repo root: node packages/github-hue/scripts/build.mjs
+// Run: node packages/github-hue/scripts/build.mjs (from any folder)
 // Needs the root dev dependencies (esbuild): run `npm install` at the repo root once.
 
 import { build } from 'esbuild'
@@ -60,6 +60,9 @@ const styles = [
 fs.writeFileSync(path.join(pkgDir, 'extension', 'hue.css'), styles)
 
 const common = {
+  // The path comments in the output are relative to the repo root, so the
+  // output is the same from any working directory.
+  absWorkingDir: root,
   entryPoints: [path.join(pkgDir, 'src', 'content.js')],
   bundle: true,
   format: 'iife',
