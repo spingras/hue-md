@@ -61,7 +61,7 @@
     "github"
   ],
   "dependencies": {
-    "markdown-it": "^14.1.0"
+    "markdown-it": "^14.3.3"
   },
   "devDependencies": {
     "esbuild": "0.24.2",

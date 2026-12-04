@@ -30,6 +30,7 @@ var HueMD = (() => {
   var utils_exports = {};
   __export(utils_exports, {
     arrayReplaceAt: () => arrayReplaceAt,
+    asciiTrim: () => asciiTrim,
     assign: () => assign,
     escapeHtml: () => escapeHtml,
     escapeRE: () => escapeRE,
@@ -37,6 +38,7 @@ var HueMD = (() => {
     has: () => has,
     isMdAsciiPunct: () => isMdAsciiPunct,
     isPunctChar: () => isPunctChar,
+    isPunctCharCode: () => isPunctCharCode,
     isSpace: () => isSpace,
     isString: () => isString,
     isValidEntityCode: () => isValidEntityCode,
@@ -864,6 +866,9 @@ var HueMD = (() => {
   function decodeHTML(str, mode = DecodingMode.Legacy) {
     return htmlDecoder(str, mode);
   }
+  function decodeHTMLStrict(str) {
+    return htmlDecoder(str, DecodingMode.Strict);
+  }
 
   // node_modules/entities/lib/esm/generated/encode-html.js
   function restoreDiff(arr) {
@@ -1089,6 +1094,9 @@ var HueMD = (() => {
   function isPunctChar(ch) {
     return regex_default4.test(ch) || regex_default5.test(ch);
   }
+  function isPunctCharCode(code2) {
+    return isPunctChar(fromCodePoint2(code2));
+  }
   function isMdAsciiPunct(ch) {
     switch (ch) {
       case 33:
@@ -1134,6 +1142,24 @@ var HueMD = (() => {
       str = str.replace(/ẞ/g, "\xDF");
     }
     return str.toLowerCase().toUpperCase();
+  }
+  function isAsciiTrimmable(c) {
+    return c === 32 || c === 9 || c === 10 || c === 13;
+  }
+  function asciiTrim(str) {
+    let start2 = 0;
+    for (; start2 < str.length; start2++) {
+      if (!isAsciiTrimmable(str.charCodeAt(start2))) {
+        break;
+      }
+    }
+    let end = str.length - 1;
+    for (; end >= start2; end--) {
+      if (!isAsciiTrimmable(str.charCodeAt(end))) {
+        break;
+      }
+    }
+    return str.slice(start2, end + 1);
   }
   var lib = { mdurl: mdurl_exports, ucmicro: uc_exports };
 
@@ -1224,7 +1250,8 @@ var HueMD = (() => {
       }
       if (code2 === 92 && pos + 1 < max) {
         if (str.charCodeAt(pos + 1) === 32) {
-          break;
+          pos++;
+          continue;
         }
         pos += 2;
         continue;
@@ -1740,7 +1767,8 @@ var HueMD = (() => {
       if (blockTokens[j].type !== "inline" || !state.md.linkify.pretest(blockTokens[j].content)) {
         continue;
       }
-      let tokens = blockTokens[j].children;
+      const tokens = blockTokens[j].children;
+      const replacements = [];
       let htmlLinkLevel = 0;
       for (let i = tokens.length - 1; i >= 0; i--) {
         const currentToken = tokens[i];
@@ -1815,8 +1843,30 @@ var HueMD = (() => {
             token.level = level;
             nodes.push(token);
           }
-          blockTokens[j].children = tokens = arrayReplaceAt(tokens, i, nodes);
+          replacements.push({ index: i, nodes });
         }
+      }
+      if (replacements.length > 0) {
+        let newTokensLength = tokens.length;
+        for (const replacement of replacements) {
+          newTokensLength += replacement.nodes.length - 1;
+        }
+        const newTokens = new Array(newTokensLength);
+        let replacementIndex = 0;
+        let newTokenIndex = 0;
+        replacements.reverse();
+        for (let i = 0; i < tokens.length; i++) {
+          const replacement = replacements[replacementIndex];
+          if (replacement?.index === i) {
+            for (const node of replacement.nodes) {
+              newTokens[newTokenIndex++] = node;
+            }
+            replacementIndex++;
+          } else {
+            newTokens[newTokenIndex++] = tokens[i];
+          }
+        }
+        blockTokens[j].children = newTokens;
       }
     }
   }
@@ -1887,12 +1937,39 @@ var HueMD = (() => {
   var QUOTE_TEST_RE = /['"]/;
   var QUOTE_RE = /['"]/g;
   var APOSTROPHE = "\u2019";
-  function replaceAt(str, index, ch) {
-    return str.slice(0, index) + ch + str.slice(index + 1);
+  var MAX_OPENERS = 1e3;
+  function truncateStack(stack, heads, length) {
+    while (stack.length > length) {
+      const item = stack.pop();
+      if (item.isSingleQuote) {
+        heads.single = item.prevSameQuoteIdx;
+      } else {
+        heads.double = item.prevSameQuoteIdx;
+      }
+    }
+  }
+  function addReplacement(replacements, tokenIdx, pos, ch) {
+    if (!replacements[tokenIdx]) {
+      replacements[tokenIdx] = [];
+    }
+    replacements[tokenIdx].push({ pos, ch });
+  }
+  function applyReplacements(str, replacements) {
+    let result = "";
+    let lastPos = 0;
+    replacements.sort((a, b) => a.pos - b.pos);
+    for (let i = 0; i < replacements.length; i++) {
+      const replacement = replacements[i];
+      result += str.slice(lastPos, replacement.pos) + replacement.ch;
+      lastPos = replacement.pos + 1;
+    }
+    return result + str.slice(lastPos);
   }
   function process_inlines(tokens, state) {
     let j;
     const stack = [];
+    const heads = { single: -1, double: -1 };
+    const replacements = {};
     for (let i = 0; i < tokens.length; i++) {
       const token = tokens[i];
       const thisLevel = tokens[i].level;
@@ -1901,13 +1978,13 @@ var HueMD = (() => {
           break;
         }
       }
-      stack.length = j + 1;
+      truncateStack(stack, heads, j + 1);
       if (token.type !== "text") {
         continue;
       }
-      let text2 = token.content;
+      const text2 = token.content;
       let pos = 0;
-      let max = text2.length;
+      const max = text2.length;
       OUTER:
         while (pos < max) {
           QUOTE_RE.lastIndex = pos;
@@ -1941,8 +2018,8 @@ var HueMD = (() => {
               break;
             }
           }
-          const isLastPunctChar = isMdAsciiPunct(lastChar) || isPunctChar(String.fromCharCode(lastChar));
-          const isNextPunctChar = isMdAsciiPunct(nextChar) || isPunctChar(String.fromCharCode(nextChar));
+          const isLastPunctChar = isMdAsciiPunct(lastChar) || isPunctCharCode(lastChar);
+          const isNextPunctChar = isMdAsciiPunct(nextChar) || isPunctCharCode(nextChar);
           const isLastWhiteSpace = isWhiteSpace(lastChar);
           const isNextWhiteSpace = isWhiteSpace(nextChar);
           if (isNextWhiteSpace) {
@@ -1970,56 +2047,54 @@ var HueMD = (() => {
           }
           if (!canOpen && !canClose) {
             if (isSingle) {
-              token.content = replaceAt(token.content, t.index, APOSTROPHE);
+              addReplacement(replacements, i, t.index, APOSTROPHE);
             }
             continue;
           }
           if (canClose) {
-            for (j = stack.length - 1; j >= 0; j--) {
-              let item = stack[j];
-              if (stack[j].level < thisLevel) {
-                break;
+            j = isSingle ? heads.single : heads.double;
+            if (j >= 0 && stack[j].level === thisLevel) {
+              const item = stack[j];
+              let openQuote;
+              let closeQuote;
+              if (isSingle) {
+                openQuote = state.md.options.quotes[2];
+                closeQuote = state.md.options.quotes[3];
+              } else {
+                openQuote = state.md.options.quotes[0];
+                closeQuote = state.md.options.quotes[1];
               }
-              if (item.single === isSingle && stack[j].level === thisLevel) {
-                item = stack[j];
-                let openQuote;
-                let closeQuote;
-                if (isSingle) {
-                  openQuote = state.md.options.quotes[2];
-                  closeQuote = state.md.options.quotes[3];
-                } else {
-                  openQuote = state.md.options.quotes[0];
-                  closeQuote = state.md.options.quotes[1];
-                }
-                token.content = replaceAt(token.content, t.index, closeQuote);
-                tokens[item.token].content = replaceAt(
-                  tokens[item.token].content,
-                  item.pos,
-                  openQuote
-                );
-                pos += closeQuote.length - 1;
-                if (item.token === i) {
-                  pos += openQuote.length - 1;
-                }
-                text2 = token.content;
-                max = text2.length;
-                stack.length = j;
-                continue OUTER;
-              }
+              addReplacement(replacements, i, t.index, closeQuote);
+              addReplacement(replacements, item.tokenIdx, item.contentPos, openQuote);
+              truncateStack(stack, heads, j);
+              continue OUTER;
             }
           }
           if (canOpen) {
+            if (stack.length >= MAX_OPENERS) {
+              return;
+            }
             stack.push({
-              token: i,
-              pos: t.index,
-              single: isSingle,
-              level: thisLevel
+              tokenIdx: i,
+              contentPos: t.index,
+              isSingleQuote: isSingle,
+              level: thisLevel,
+              // stack index of the previous opener of the same quote type, -1 if none
+              prevSameQuoteIdx: isSingle ? heads.single : heads.double
             });
+            if (isSingle) {
+              heads.single = stack.length - 1;
+            } else {
+              heads.double = stack.length - 1;
+            }
           } else if (canClose && isSingle) {
-            token.content = replaceAt(token.content, t.index, APOSTROPHE);
+            addReplacement(replacements, i, t.index, APOSTROPHE);
           }
         }
     }
+    Object.keys(replacements).forEach(function(tokenIdx) {
+      tokens[tokenIdx].content = applyReplacements(tokens[tokenIdx].content, replacements[tokenIdx]);
+    });
   }
   function smartquotes(state) {
     if (!state.md.options.typographer) {
@@ -2916,95 +2991,120 @@ var HueMD = (() => {
   }
 
   // node_modules/markdown-it/lib/rules_block/reference.mjs
+  var MAX_LABEL_LENGTH = 999;
+  function countCodePoints(str) {
+    let length = str.length;
+    for (let i = 0; i < str.length - 1; i++) {
+      const high = str.charCodeAt(i);
+      if (high < 55296 || high > 56319) {
+        continue;
+      }
+      const low = str.charCodeAt(i + 1);
+      if (low >= 56320 && low <= 57343) {
+        length--;
+        i++;
+      }
+    }
+    return length;
+  }
+  function lineEnd(state, line) {
+    return Math.min(state.eMarks[line] + 1, state.src.length);
+  }
+  function getNextLinePos(state, nextLine) {
+    const endLine = state.lineMax;
+    if (nextLine >= endLine || state.isEmpty(nextLine)) {
+      return -1;
+    }
+    let isContinuation = false;
+    if (state.sCount[nextLine] - state.blkIndent > 3) {
+      isContinuation = true;
+    }
+    if (state.sCount[nextLine] < 0) {
+      isContinuation = true;
+    }
+    if (!isContinuation) {
+      const terminatorRules = state.md.block.ruler.getRules("reference");
+      const oldParentType = state.parentType;
+      state.parentType = "reference";
+      let terminate = false;
+      for (let i = 0, l = terminatorRules.length; i < l; i++) {
+        if (terminatorRules[i](state, nextLine, endLine, true)) {
+          terminate = true;
+          break;
+        }
+      }
+      state.parentType = oldParentType;
+      if (terminate) {
+        return -1;
+      }
+    }
+    return state.bMarks[nextLine] + state.tShift[nextLine];
+  }
   function reference(state, startLine, _endLine, silent) {
+    const src = state.src;
     let pos = state.bMarks[startLine] + state.tShift[startLine];
-    let max = state.eMarks[startLine];
     let nextLine = startLine + 1;
     if (state.sCount[startLine] - state.blkIndent >= 4) {
       return false;
     }
-    if (state.src.charCodeAt(pos) !== 91) {
+    if (src.charCodeAt(pos) !== 91) {
       return false;
     }
-    function getNextLine(nextLine2) {
-      const endLine = state.lineMax;
-      if (nextLine2 >= endLine || state.isEmpty(nextLine2)) {
-        return null;
-      }
-      let isContinuation = false;
-      if (state.sCount[nextLine2] - state.blkIndent > 3) {
-        isContinuation = true;
-      }
-      if (state.sCount[nextLine2] < 0) {
-        isContinuation = true;
-      }
-      if (!isContinuation) {
-        const terminatorRules = state.md.block.ruler.getRules("reference");
-        const oldParentType = state.parentType;
-        state.parentType = "reference";
-        let terminate = false;
-        for (let i = 0, l = terminatorRules.length; i < l; i++) {
-          if (terminatorRules[i](state, nextLine2, endLine, true)) {
-            terminate = true;
-            break;
-          }
-        }
-        state.parentType = oldParentType;
-        if (terminate) {
-          return null;
-        }
-      }
-      const pos2 = state.bMarks[nextLine2] + state.tShift[nextLine2];
-      const max2 = state.eMarks[nextLine2];
-      return state.src.slice(pos2, max2 + 1);
-    }
-    let str = state.src.slice(pos, max + 1);
-    max = str.length;
+    let max = lineEnd(state, startLine);
+    let rawLabel = "";
     let labelEnd = -1;
-    for (pos = 1; pos < max; pos++) {
-      const ch = str.charCodeAt(pos);
+    let segmentStart = ++pos;
+    while (pos < max) {
+      if (rawLabel.length + pos - segmentStart > MAX_LABEL_LENGTH * 2) {
+        return false;
+      }
+      let ch = src.charCodeAt(pos);
       if (ch === 91) {
         return false;
-      } else if (ch === 93) {
+      }
+      if (ch === 93) {
         labelEnd = pos;
         break;
-      } else if (ch === 10) {
-        const lineContent = getNextLine(nextLine);
-        if (lineContent !== null) {
-          str += lineContent;
-          max = str.length;
-          nextLine++;
-        }
-      } else if (ch === 92) {
-        pos++;
-        if (pos < max && str.charCodeAt(pos) === 10) {
-          const lineContent = getNextLine(nextLine);
-          if (lineContent !== null) {
-            str += lineContent;
-            max = str.length;
-            nextLine++;
-          }
-        }
       }
+      if (ch === 92) {
+        ch = src.charCodeAt(++pos);
+      }
+      if (ch === 10 && pos < max) {
+        const nextPos = getNextLinePos(state, nextLine);
+        if (nextPos < 0) {
+          return false;
+        }
+        rawLabel += src.slice(segmentStart, max);
+        pos = segmentStart = nextPos;
+        max = lineEnd(state, nextLine++);
+        continue;
+      }
+      pos++;
     }
-    if (labelEnd < 0 || str.charCodeAt(labelEnd + 1) !== 58) {
+    if (labelEnd < 0 || src.charCodeAt(labelEnd + 1) !== 58) {
       return false;
     }
-    for (pos = labelEnd + 2; pos < max; pos++) {
-      const ch = str.charCodeAt(pos);
+    rawLabel += src.slice(segmentStart, labelEnd);
+    if (rawLabel.length > MAX_LABEL_LENGTH && countCodePoints(rawLabel) > MAX_LABEL_LENGTH) {
+      return false;
+    }
+    pos = labelEnd + 2;
+    while (pos < max) {
+      const ch = src.charCodeAt(pos);
       if (ch === 10) {
-        const lineContent = getNextLine(nextLine);
-        if (lineContent !== null) {
-          str += lineContent;
-          max = str.length;
-          nextLine++;
+        const nextPos = getNextLinePos(state, nextLine);
+        if (nextPos < 0) {
+          break;
         }
+        pos = nextPos;
+        max = lineEnd(state, nextLine++);
       } else if (isSpace(ch)) {
+        pos++;
       } else {
         break;
       }
     }
-    const destRes = state.md.helpers.parseLinkDestination(str, pos, max);
+    const destRes = state.md.helpers.parseLinkDestination(src, pos, max);
     if (!destRes.ok) {
       return false;
     }
@@ -3014,55 +3114,57 @@ var HueMD = (() => {
     }
     pos = destRes.pos;
     const destEndPos = pos;
+    const destEndMax = max;
     const destEndLineNo = nextLine;
-    const start2 = pos;
-    for (; pos < max; pos++) {
-      const ch = str.charCodeAt(pos);
+    while (pos < max) {
+      const ch = src.charCodeAt(pos);
       if (ch === 10) {
-        const lineContent = getNextLine(nextLine);
-        if (lineContent !== null) {
-          str += lineContent;
-          max = str.length;
-          nextLine++;
+        const nextPos = getNextLinePos(state, nextLine);
+        if (nextPos < 0) {
+          break;
         }
+        pos = nextPos;
+        max = lineEnd(state, nextLine++);
       } else if (isSpace(ch)) {
+        pos++;
       } else {
         break;
       }
     }
-    let titleRes = state.md.helpers.parseLinkTitle(str, pos, max);
+    const titleStart = pos;
+    let titleRes = state.md.helpers.parseLinkTitle(src, pos, max);
     while (titleRes.can_continue) {
-      const lineContent = getNextLine(nextLine);
-      if (lineContent === null) break;
-      str += lineContent;
-      pos = max;
-      max = str.length;
-      nextLine++;
-      titleRes = state.md.helpers.parseLinkTitle(str, pos, max, titleRes);
+      const nextPos = getNextLinePos(state, nextLine);
+      if (nextPos < 0) break;
+      pos = nextPos;
+      max = lineEnd(state, nextLine++);
+      titleRes = state.md.helpers.parseLinkTitle(src, pos, max, titleRes);
     }
     let title;
-    if (pos < max && start2 !== pos && titleRes.ok) {
+    if (titleStart !== destEndPos && titleRes.ok) {
       title = titleRes.str;
       pos = titleRes.pos;
     } else {
       title = "";
       pos = destEndPos;
+      max = destEndMax;
       nextLine = destEndLineNo;
     }
     while (pos < max) {
-      const ch = str.charCodeAt(pos);
+      const ch = src.charCodeAt(pos);
       if (!isSpace(ch)) {
         break;
       }
       pos++;
     }
-    if (pos < max && str.charCodeAt(pos) !== 10) {
+    if (pos < max && src.charCodeAt(pos) !== 10) {
       if (title) {
         title = "";
         pos = destEndPos;
+        max = destEndMax;
         nextLine = destEndLineNo;
         while (pos < max) {
-          const ch = str.charCodeAt(pos);
+          const ch = src.charCodeAt(pos);
           if (!isSpace(ch)) {
             break;
           }
@@ -3070,10 +3172,10 @@ var HueMD = (() => {
         }
       }
     }
-    if (pos < max && str.charCodeAt(pos) !== 10) {
+    if (pos < max && src.charCodeAt(pos) !== 10) {
       return false;
     }
-    const label = normalizeReference(str.slice(1, labelEnd));
+    const label = normalizeReference(rawLabel);
     if (!label) {
       return false;
     }
@@ -3177,7 +3279,7 @@ var HueMD = (() => {
     [/^<(script|pre|style|textarea)(?=(\s|>|$))/i, /<\/(script|pre|style|textarea)>/i, true],
     [/^<!--/, /-->/, true],
     [/^<\?/, /\?>/, true],
-    [/^<![A-Z]/, />/, true],
+    [/^<![A-Za-z]/, />/, true],
     [/^<!\[CDATA\[/, /\]\]>/, true],
     [new RegExp("^</?(" + html_blocks_default.join("|") + ")(?=(\\s|/?>|$))", "i"), /^$/, true],
     [new RegExp(HTML_OPEN_CLOSE_TAG_RE.source + "\\s*$"), /^$/, false]
@@ -3208,10 +3310,13 @@ var HueMD = (() => {
       return HTML_SEQUENCES[i][2];
     }
     let nextLine = startLine + 1;
+    const endsOnBlankLine = HTML_SEQUENCES[i][1].test("");
     if (!HTML_SEQUENCES[i][1].test(lineText2)) {
       for (; nextLine < endLine; nextLine++) {
         if (state.sCount[nextLine] < state.blkIndent) {
-          break;
+          if (endsOnBlankLine || !state.isEmpty(nextLine)) {
+            break;
+          }
         }
         pos = state.bMarks[nextLine] + state.tShift[nextLine];
         max = state.eMarks[nextLine];
@@ -3264,7 +3369,7 @@ var HueMD = (() => {
     token_o.markup = "########".slice(0, level);
     token_o.map = [startLine, state.line];
     const token_i = state.push("inline", "", 0);
-    token_i.content = state.src.slice(pos, max).trim();
+    token_i.content = asciiTrim(state.src.slice(pos, max));
     token_i.map = [startLine, state.line];
     token_i.children = [];
     const token_c = state.push("heading_close", "h" + String(level), -1);
@@ -3317,9 +3422,10 @@ var HueMD = (() => {
       }
     }
     if (!level) {
+      state.parentType = oldParentType;
       return false;
     }
-    const content = state.getLines(startLine, nextLine, state.blkIndent, false).trim();
+    const content = asciiTrim(state.getLines(startLine, nextLine, state.blkIndent, false));
     state.line = nextLine + 1;
     const token_o = state.push("heading_open", "h" + String(level), 1);
     token_o.markup = String.fromCharCode(marker);
@@ -3358,7 +3464,7 @@ var HueMD = (() => {
         break;
       }
     }
-    const content = state.getLines(startLine, nextLine, state.blkIndent, false).trim();
+    const content = asciiTrim(state.getLines(startLine, nextLine, state.blkIndent, false));
     state.line = nextLine;
     const token_o = state.push("paragraph_open", "p", 1);
     token_o.map = [startLine, state.line];
@@ -3462,6 +3568,7 @@ var HueMD = (() => {
     this._prev_delimiters = [];
     this.backticks = {};
     this.backticksScanned = false;
+    this.skipHtmlSpecial = false;
     this.linkLevel = 0;
   }
   StateInline.prototype.pushPending = function() {
@@ -3497,15 +3604,37 @@ var HueMD = (() => {
   StateInline.prototype.scanDelims = function(start2, canSplitWord) {
     const max = this.posMax;
     const marker = this.src.charCodeAt(start2);
-    const lastChar = start2 > 0 ? this.src.charCodeAt(start2 - 1) : 32;
+    let lastChar;
+    if (start2 === 0) {
+      lastChar = 32;
+    } else if (start2 === 1) {
+      lastChar = this.src.charCodeAt(0);
+      if ((lastChar & 63488) === 55296) {
+        lastChar = 65533;
+      }
+    } else {
+      lastChar = this.src.charCodeAt(start2 - 1);
+      if ((lastChar & 64512) === 56320) {
+        const highSurr = this.src.charCodeAt(start2 - 2);
+        lastChar = (highSurr & 64512) === 55296 ? 65536 + (highSurr - 55296 << 10) + (lastChar - 56320) : 65533;
+      } else if ((lastChar & 64512) === 55296) {
+        lastChar = 65533;
+      }
+    }
     let pos = start2;
     while (pos < max && this.src.charCodeAt(pos) === marker) {
       pos++;
     }
     const count = pos - start2;
-    const nextChar = pos < max ? this.src.charCodeAt(pos) : 32;
-    const isLastPunctChar = isMdAsciiPunct(lastChar) || isPunctChar(String.fromCharCode(lastChar));
-    const isNextPunctChar = isMdAsciiPunct(nextChar) || isPunctChar(String.fromCharCode(nextChar));
+    let nextChar = pos < max ? this.src.charCodeAt(pos) : 32;
+    if ((nextChar & 64512) === 55296) {
+      const lowSurr = this.src.charCodeAt(pos + 1);
+      nextChar = (lowSurr & 64512) === 56320 ? 65536 + (nextChar - 55296 << 10) + (lowSurr - 56320) : 65533;
+    } else if ((nextChar & 64512) === 56320) {
+      nextChar = 65533;
+    }
+    const isLastPunctChar = isMdAsciiPunct(lastChar) || isPunctCharCode(lastChar);
+    const isNextPunctChar = isMdAsciiPunct(nextChar) || isPunctCharCode(nextChar);
     const isLastWhiteSpace = isWhiteSpace(lastChar);
     const isNextWhiteSpace = isWhiteSpace(nextChar);
     const left_flanking = !isNextWhiteSpace && (!isNextPunctChar || isLastWhiteSpace || isLastPunctChar);
@@ -3564,7 +3693,12 @@ var HueMD = (() => {
   }
 
   // node_modules/markdown-it/lib/rules_inline/linkify.mjs
-  var SCHEME_RE = /(?:^|[^a-z0-9.+-])([a-z][a-z0-9.+-]*)$/i;
+  function isAsciiAlpha(code2) {
+    return code2 >= 65 && code2 <= 90 || code2 >= 97 && code2 <= 122;
+  }
+  function isSchemeChar(code2) {
+    return code2 >= 65 && code2 <= 90 || code2 >= 97 && code2 <= 122 || code2 >= 48 && code2 <= 57 || code2 === 43 || code2 === 45 || code2 === 46;
+  }
   function linkify2(state, silent) {
     if (!state.md.options.linkify) return false;
     if (state.linkLevel > 0) return false;
@@ -3574,18 +3708,28 @@ var HueMD = (() => {
     if (state.src.charCodeAt(pos) !== 58) return false;
     if (state.src.charCodeAt(pos + 1) !== 47) return false;
     if (state.src.charCodeAt(pos + 2) !== 47) return false;
-    const match2 = state.pending.match(SCHEME_RE);
-    if (!match2) return false;
-    const proto = match2[1];
-    const link2 = state.md.linkify.matchAtStart(state.src.slice(pos - proto.length));
+    const protoMin = pos - Math.min(10, state.pending.length, pos);
+    let protoStart = pos;
+    while (protoStart > protoMin && isSchemeChar(state.src.charCodeAt(protoStart - 1))) {
+      protoStart--;
+    }
+    if (protoStart === pos || !isAsciiAlpha(state.src.charCodeAt(protoStart))) return false;
+    const protoLength = pos - protoStart;
+    const link2 = state.md.linkify.matchAtStart(state.src.slice(protoStart));
     if (!link2) return false;
     let url = link2.url;
-    if (url.length <= proto.length) return false;
-    url = url.replace(/\*+$/, "");
+    if (url.length <= protoLength) return false;
+    let urlEnd = url.length;
+    while (urlEnd > 0 && url.charCodeAt(urlEnd - 1) === 42) {
+      urlEnd--;
+    }
+    if (urlEnd !== url.length) {
+      url = url.slice(0, urlEnd);
+    }
     const fullUrl = state.md.normalizeLink(url);
     if (!state.md.validateLink(fullUrl)) return false;
     if (!silent) {
-      state.pending = state.pending.slice(0, -proto.length);
+      state.pending = state.pending.slice(0, -protoLength);
       const token_o = state.push("link_open", "a", 1);
       token_o.attrs = [["href", fullUrl]];
       token_o.markup = "linkify";
@@ -3596,7 +3740,7 @@ var HueMD = (() => {
       token_c.markup = "linkify";
       token_c.info = "auto";
     }
-    state.pos += url.length - proto.length;
+    state.pos += url.length - protoLength;
     return true;
   }
 
@@ -3655,6 +3799,16 @@ var HueMD = (() => {
         ch1 = state.src.charCodeAt(pos);
         if (!isSpace(ch1)) break;
         pos++;
+      }
+      state.pos = pos;
+      return true;
+    }
+    if (ch1 === 32) {
+      if (!silent) {
+        const token = state.push("text_special", "", 0);
+        token.content = "\\";
+        token.markup = "\\";
+        token.info = "escape";
       }
       state.pos = pos;
       return true;
@@ -4200,6 +4354,41 @@ var HueMD = (() => {
     const lc = ch | 32;
     return lc >= 97 && lc <= 122;
   }
+  function scanSpecial(state, pos) {
+    const src = state.src;
+    let start2;
+    let terminator;
+    if (src.startsWith("<!--", pos)) {
+      if (src.startsWith(">", pos + 4)) {
+        return pos + 5;
+      }
+      if (src.startsWith("->", pos + 4)) {
+        return pos + 6;
+      }
+      start2 = pos + 4;
+      terminator = "-->";
+    } else if (src.startsWith("<![CDATA[", pos)) {
+      start2 = pos + 9;
+      terminator = "]]>";
+    } else if (src.charCodeAt(pos + 1) === 63) {
+      start2 = pos + 2;
+      terminator = "?>";
+    } else if (isLetter(src.charCodeAt(pos + 2))) {
+      start2 = pos + 3;
+      terminator = ">";
+    } else {
+      return -1;
+    }
+    if (state.skipHtmlSpecial) {
+      return -1;
+    }
+    const end = src.indexOf(terminator, start2);
+    if (end < 0) {
+      state.skipHtmlSpecial = true;
+      return -1;
+    }
+    return end + terminator.length;
+  }
   function html_inline(state, silent) {
     if (!state.md.options.html) {
       return false;
@@ -4209,21 +4398,26 @@ var HueMD = (() => {
     if (state.src.charCodeAt(pos) !== 60 || pos + 2 >= max) {
       return false;
     }
+    let end;
     const ch = state.src.charCodeAt(pos + 1);
-    if (ch !== 33 && ch !== 63 && ch !== 47 && !isLetter(ch)) {
+    if (ch === 33 || ch === 63) {
+      end = scanSpecial(state, pos);
+    } else if (ch === 47 || isLetter(ch)) {
+      const match2 = state.src.slice(pos).match(HTML_OPEN_CLOSE_TAG_RE);
+      end = match2 ? pos + match2[0].length : -1;
+    } else {
       return false;
     }
-    const match2 = state.src.slice(pos).match(HTML_TAG_RE);
-    if (!match2) {
+    if (end < 0) {
       return false;
     }
     if (!silent) {
       const token = state.push("html_inline", "", 0);
-      token.content = match2[0];
+      token.content = state.src.slice(pos, end);
       if (isLinkOpen2(token.content)) state.linkLevel++;
       if (isLinkClose2(token.content)) state.linkLevel--;
     }
-    state.pos += match2[0].length;
+    state.pos = end;
     return true;
   }
 
@@ -4252,7 +4446,7 @@ var HueMD = (() => {
     } else {
       const match2 = state.src.slice(pos).match(NAMED_RE);
       if (match2) {
-        const decoded = decodeHTML(match2[0]);
+        const decoded = decodeHTMLStrict(match2[0]);
         if (decoded !== match2[0]) {
           if (!silent) {
             const token = state.push("text_special", "", 0);
