@@ -136,6 +136,6 @@ const ansi = renderAnsi(source, { width: 80 })
 
 ## License and support
 
-MIT License. No telemetry or data collection.
+MIT License. No telemetry or data collection: see the [privacy policy](PRIVACY.md).
 
 Hue MD is free, and I build it in my own time. If it is useful to you, you can support it on [Ko-fi](https://ko-fi.com/hue_md) or [Patreon](https://patreon.com/hue_md).
