@@ -40,7 +40,7 @@ test('the pane renders spans, boxes and tables from a .hue.md file', async ($, o
   on('session.start', (_, e) => ({ cwd: e.cwd }))
 
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
-  await $.command.run({ command: 'hue-md:preview', args: 'notes.hue.md' })
+  await $.command.run({ command: 'hue-md:preview', args: 'notes.hue.md', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } })
 
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect((await ui.find({ type: 'Text', text: /^passing$/ }))?.text).toBe('passing')
@@ -80,7 +80,7 @@ test('code blocks stay whole, box lines keep their breaks, plain tables match Hu
   on('session.start', (_, e) => ({ cwd: e.cwd }))
 
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
-  await $.command.run({ command: 'hue-md:preview', args: 'tricky.hue.md' })
+  await $.command.run({ command: 'hue-md:preview', args: 'tricky.hue.md', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } })
 
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const markdown = await ui.findAll({ type: 'Markdown' })

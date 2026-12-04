@@ -101,7 +101,7 @@ function isValidKeycap (raw: string): boolean {
   const parts = normalized.split('+').map((p) => (p === '\x00' ? '+' : p))
   if (parts.some((p) => !p)) return false
   if (parts.length === 1) {
-    const p = parts[0]
+    const p = parts[0]!
     if (KEY_NAMES.has(p.toLowerCase())) return true
     if (/^[A-Z]$/.test(p)) return true
     if (p.length === 1 && '+-*/=.,;:\'"`~!?@#$%^&|\\<>/?↑↓←→⌘⌥⇧⌃⏎⌫⌦⇥⎋'.includes(p)) return true
@@ -116,7 +116,7 @@ function inline (s: string, fmt: Fmt = {}): Run[] {
   const flush = () => { if (buf) { out.push({ ...fmt, text: buf }); buf = '' } }
   for (let i = 0; i < s.length; i++) {
     const c = s[i]
-    if (c === '\\' && i + 1 < s.length && /[!-/:-@[-`{-~]/.test(s[i + 1])) { buf += s[++i]; continue }
+    if (c === '\\' && i + 1 < s.length && /[!-/:-@[-`{-~]/.test(s[i + 1]!)) { buf += s[++i]; continue }
     if (c === '`') {
       const n = /^`+/.exec(s.slice(i))![0].length
       const close = s.indexOf('`'.repeat(n), i + n)
@@ -154,7 +154,7 @@ function inline (s: string, fmt: Fmt = {}): Run[] {
         }
       }
     }
-    if (s.startsWith('[[', i) && (i === 0 || !/[\[\]A-Za-z0-9]/.test(s[i - 1]))) {
+    if (s.startsWith('[[', i) && (i === 0 || !/[\[\]A-Za-z0-9]/.test(s[i - 1]!))) {
       const close = s.indexOf(']]', i + 2)
       if (close > i + 2 && close <= i + 34 && !/[\n\[]/.test(s.slice(i + 2, close))) {
         const keyText = s.slice(i + 2, close)
@@ -168,7 +168,7 @@ function inline (s: string, fmt: Fmt = {}): Run[] {
     }
     if (c === '[') {
       const prog = /^\[([=#.~ -]{4,40})\]\s+(100|[1-9]?\d)%(?![(\w])/.exec(s.slice(i))
-      if (prog && /[=#.~-]/.test(prog[1])) {
+      if (prog && /[=#.~-]/.test(prog[1]!)) {
         flush()
         const pct = Number(prog[2])
         const color = pct === 100 ? FG.green : pct >= 50 ? FG.blue : pct >= 25 ? FG.orange : FG.red
@@ -181,7 +181,7 @@ function inline (s: string, fmt: Fmt = {}): Run[] {
         continue
       }
       const m = /^\[([^\]]+)\]\(([^)\s]+)\)/.exec(s.slice(i))
-      if (m) { flush(); out.push(...inline(m[1], { ...fmt, link: true })); i += m[0].length - 1; continue }
+      if (m) { flush(); out.push(...inline(m[1]!, { ...fmt, link: true })); i += m[0].length - 1; continue }
     }
     if (s.startsWith('**', i)) {
       const close = s.indexOf('**', i + 2)
@@ -223,7 +223,7 @@ function boxLabel (raw: string): { style: Style; title: string } | null {
   const label = raw.replace(/\s*[-─]*\s*[+┐╮]?\s*$/, '').trim()
   const words = label ? label.split(/\s+/) : []
   let n = 0
-  while (n < words.length && parseStyle(words[n])) n++
+  while (n < words.length && parseStyle(words[n]!)) n++
   const style = n ? parseStyle(words.slice(0, n).join(' '))! : {}
   return { style, title: words.slice(n).join(' ') }
 }
@@ -248,7 +248,7 @@ function hardBreaks (lines: string[]): string[] {
 }
 
 function isTable (lines: string[]): boolean {
-  return lines.length >= 2 && lines.every((l) => l.trim().startsWith('|')) && /^\s*\|?\s*:?-{3,}/.test(lines[1])
+  return lines.length >= 2 && lines.every((l) => l.trim().startsWith('|')) && /^\s*\|?\s*:?-{3,}/.test(lines[1]!)
 }
 
 function cells (line: string): string[] {
@@ -275,8 +275,8 @@ function findColumnStarts (line: string): number[] {
 }
 
 function parseSplitBoxColumns (lines: string[], startIdx: number): { cols: BoxBlock[]; nextIdx: number } | null {
-  const first = lines[startIdx]
-  const indent = /^ {0,3}/.exec(first)?.[0].length ?? 0
+  const first = lines[startIdx]!
+  const indent = /^ {0,3}/.exec(first)?.[0]!.length ?? 0
   const unindented = first.slice(indent)
   const starts = findColumnStarts(unindented)
   if (starts.length < 2) return null
@@ -286,7 +286,7 @@ function parseSplitBoxColumns (lines: string[], startIdx: number): { cols: BoxBl
     const end = k + 1 < colCount ? starts[k + 1] : unindented.length
     const slice = unindented.slice(col, end).trimEnd()
     const m = /^([+┌╭])[-─]+(.*?)$/.exec(slice)
-    return m ? boxLabel(m[2]) : null
+    return m ? boxLabel(m[2]!) : null
   })
   if (tops.some((t) => !t)) return null
 
@@ -294,10 +294,10 @@ function parseSplitBoxColumns (lines: string[], startIdx: number): { cols: BoxBl
   const colClosed = new Array(colCount).fill(false)
 
   for (let r = startIdx + 1; r < lines.length; r++) {
-    const raw = lines[r].slice(Math.min(indent, lines[r].length))
+    const raw = lines[r]!.slice(Math.min(indent, lines[r]!.length))
     for (let k = 0; k < colCount; k++) {
-      const s = starts[k]
-      const e = k + 1 < colCount ? starts[k + 1] : raw.length
+      const s = starts[k]!
+      const e = k + 1 < colCount ? starts[k + 1]! : raw.length
       const cell = s < raw.length ? raw.slice(s, Math.min(e, raw.length)).trimEnd() : ''
       if (colClosed[k]) {
         if (cell.trim() !== '') return null
@@ -307,7 +307,7 @@ function parseSplitBoxColumns (lines: string[], startIdx: number): { cols: BoxBl
       if (BOTTOM.test(cell)) {
         colClosed[k] = true
       } else if (SIDE.test(cell)) {
-        colInner[k].push(stripSide(cell))
+        colInner[k]!.push(stripSide(cell))
       } else {
         return null
       }
@@ -318,7 +318,7 @@ function parseSplitBoxColumns (lines: string[], startIdx: number): { cols: BoxBl
         fg: t!.style.fg ?? 'subtle',
         bg: t!.style.fgName ? BG[t!.style.fgName] : t!.style.bg,
         title: t!.title,
-        body: parse(hardBreaks(colInner[k]).join('\n'))
+        body: parse(hardBreaks(colInner[k]!).join('\n'))
       }))
       return { cols, nextIdx: r }
     }
@@ -336,7 +336,7 @@ function parse (src: string): Block[] {
     const chunks: string[][] = [[]]
     for (const l of plain) {
       if (l.trim() === '') chunks.push([])
-      else chunks[chunks.length - 1].push(l)
+      else chunks[chunks.length - 1]!.push(l)
     }
     let md: string[] = []
     const flushMd = () => { if (md.join('').trim()) blocks.push({ kind: 'md', text: md.join('\n\n') }); md = [] }
@@ -358,12 +358,12 @@ function parse (src: string): Block[] {
   }
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]
+    const line = lines[i]!
     const fence = FENCE.exec(line)
     if (fence) {
-      const mark = fence[1]
+      const mark = fence[1]!
       let j = i + 1
-      while (j < lines.length && !(lines[j].trim().startsWith(mark[0].repeat(mark.length)) && lines[j].trim().replace(new RegExp(`^\\${mark[0]}+`), '') === '')) j++
+      while (j < lines.length && !(lines[j]!.trim().startsWith(mark[0]!.repeat(mark.length)) && lines[j]!.trim().replace(new RegExp(`^\\${mark[0]!}+`), '') === '')) j++
       flushPlain()
       if (fence[2] === 'hue') {
         blocks.push(...parse(lines.slice(i + 1, j).join('\n')))
@@ -386,9 +386,9 @@ function parse (src: string): Block[] {
     if (top) {
       // A box is a top border, only side-border lines, then a bottom border.
       let j = i + 1
-      while (j < lines.length && !BOTTOM.test(lines[j]) && SIDE.test(lines[j])) j++
-      if (j < lines.length && BOTTOM.test(lines[j])) {
-        const { style, title } = boxLabel(top[2])!
+      while (j < lines.length && !BOTTOM.test(lines[j]!) && SIDE.test(lines[j]!)) j++
+      if (j < lines.length && BOTTOM.test(lines[j]!)) {
+        const { style, title } = boxLabel(top[2]!)!
         flushPlain()
         blocks.push({
           kind: 'box',
@@ -432,12 +432,12 @@ function drawRuns (els: Els, runs: Run[], base: Fmt = {}) {
 }
 
 const TASK_STATES: Record<string, { icon: string; color: string }> = {
-  ' ': { icon: '[ ]', color: FG.gray },
-  '-': { icon: '[◐]', color: FG.blue },
-  '!': { icon: '[!]', color: FG.red },
-  '?': { icon: '[?]', color: FG.purple },
-  x: { icon: '[✔]', color: FG.green },
-  X: { icon: '[✔]', color: FG.green }
+  ' ': { icon: '[ ]', color: FG.gray! },
+  '-': { icon: '[◐]', color: FG.blue! },
+  '!': { icon: '[!]', color: FG.red! },
+  '?': { icon: '[?]', color: FG.purple! },
+  x: { icon: '[✔]', color: FG.green! },
+  X: { icon: '[✔]', color: FG.green! }
 }
 
 function drawLine (els: Els, line: string) {
@@ -445,26 +445,26 @@ function drawLine (els: Els, line: string) {
   // Never name a variable `h`: JSX compiles to calls of the global `h`.
   const head = /^ {0,3}(#{1,6})\s+(.*)$/.exec(line)
   if (head) {
-    const size = head[1].length === 1 ? 'title' : head[1].length === 2 ? 'heading' : 'body'
-    return <Text size={size} weight="bold">{drawRuns(els, inline(head[2].replace(/\s+#+\s*$/, '')))}</Text>
+    const size = head[1]!.length === 1 ? 'title' : head[1]!.length === 2 ? 'heading' : 'body'
+    return <Text size={size} weight="bold">{drawRuns(els, inline(head[2]!.replace(/\s+#+\s*$/, '')))}</Text>
   }
   const li = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(line)
   if (li) {
-    const task = /^\[([ xX\-!?])\]\s+(.*)$/.exec(li[3])
+    const task = /^\[([ xX\-!?])\]\s+(.*)$/.exec(li[3]!)
     if (task) {
-      const st = TASK_STATES[task[1]] ?? TASK_STATES[' ']
+      const st = TASK_STATES[task[1]!] ?? TASK_STATES[' ']!
       return (
-        <Box flexDirection="row" paddingLeft={li[1].length >= 2 ? 2 : 0} gap={1}>
+        <Box flexDirection="row" paddingLeft={li[1]!.length >= 2 ? 2 : 0} gap={1}>
           <Text color={st.color} weight="semibold">{st.icon}</Text>
-          {drawRuns(els, inline(task[2]))}
+          {drawRuns(els, inline(task[2]!))}
         </Box>
       )
     }
-    const bullet = /\d/.test(li[2]) ? li[2] : '•'
+    const bullet = /\d/.test(li[2]!) ? li[2]! : '•'
     return (
-      <Box flexDirection="row" paddingLeft={li[1].length >= 2 ? 2 : 0} gap={1}>
+      <Box flexDirection="row" paddingLeft={li[1]!.length >= 2 ? 2 : 0} gap={1}>
         <Text dimColor>{bullet}</Text>
-        {drawRuns(els, inline(li[3]))}
+        {drawRuns(els, inline(li[3]!))}
       </Box>
     )
   }
@@ -482,7 +482,7 @@ function drawTable (els: Els, rows: string[][]) {
       {rows.map((r, ri) => (
         <Box flexDirection="row" gap={2} paddingY={0} backgroundColor={ri === 0 ? 'rgba(120,130,140,0.14)' : undefined}>
           {Array.from({ length: n }, (_, c) => (
-            <Box width={`${Math.round((width[c] / total) * 100)}%`} flexShrink={1}>
+            <Box width={`${Math.round((width[c]! / total) * 100)}%`} flexShrink={1}>
               {ri === 0
                 ? <Text weight="semibold">{drawRuns(els, inline(r[c] ?? ''))}</Text>
                 : drawRuns(els, inline(r[c] ?? ''))}
