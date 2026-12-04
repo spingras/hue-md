@@ -2,6 +2,18 @@
 
 All notable changes to the `hue-md` extension are documented in this file.
 
+## [0.2.8] - 2026-12-04
+
+### Changed
+- Uses markdown-it 14.3.3, outside the version range of a known markdown-it advisory. Rendering is unchanged
+
+### Also in this release (all platforms)
+- A privacy policy, PRIVACY.md: Hue MD collects no data and makes no network calls
+- The npm packages `hue-md` and `joplin-plugin-hue-md` are published from GitHub Actions with npm trusted publishing
+- Obsidian: the build gives the same main.js from any folder
+- Spec: the Compatibility list includes `- [ ]` and `- [x]`
+- Claude Code plugin 0.3.2: the preview pane passes the stricter type checks of newer Claude Code versions; it renders the same
+
 ## [0.2.7] - 2026-12-02
 
 ### Changed

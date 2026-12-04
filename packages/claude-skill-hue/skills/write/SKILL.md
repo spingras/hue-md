@@ -105,10 +105,10 @@ A fenced code block with the info string `hue` renders as Hue. Use it inside pla
 The `hue-md` command line tool checks and converts files. It needs Node.js 18 or later. Run it with npx, at the version below:
 
 ```bash
-npx hue-md@0.2.7 view notes.hue.md --width 80 --color never
-npx hue-md@0.2.7 slides notes.hue.md --width 80
-npx hue-md@0.2.7 downgrade notes.hue.md -o notes.md
-npx hue-md@0.2.7 html notes.hue.md --standalone -o notes.html
+npx hue-md@0.2.8 view notes.hue.md --width 80 --color never
+npx hue-md@0.2.8 slides notes.hue.md --width 80
+npx hue-md@0.2.8 downgrade notes.hue.md -o notes.md
+npx hue-md@0.2.8 html notes.hue.md --standalone -o notes.html
 ```
 
 - `view` with `--color never` shows the rendered layout as plain text. Use it to check that your boxes and split boxes parsed: a box that parsed shows a drawn frame, one that didn't shows raw `+--` and `|` lines. Use `-` as the file name to read from stdin.

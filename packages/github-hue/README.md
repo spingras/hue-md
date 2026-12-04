@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: spingras/hue-md/packages/github-hue/action@v0.2.7
+      - uses: spingras/hue-md/packages/github-hue/action@v0.2.8
         with:
           check-only: ${{ github.event_name == 'pull_request' }}
           commit: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}

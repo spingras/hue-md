@@ -1,6 +1,6 @@
 ---
 title: Hue Markdown Spec
-version: 0.2.7
+version: 0.2.8
 date: 2026-11-15
 license: CC-BY-SA 4.0
 ---
