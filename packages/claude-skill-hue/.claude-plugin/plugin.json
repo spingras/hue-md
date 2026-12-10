@@ -1,7 +1,7 @@
 {
   "name": "hue-md-writer",
   "displayName": "Hue MD Writer",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "Teaches Claude to write Hue Markdown (.hue.md): status spans, diff spans, key caps, progress bars, multi-state tasks and drawn callout boxes that read clearly as raw text and render with color.",
   "author": {
     "name": "spingras"

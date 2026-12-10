@@ -2,6 +2,17 @@
 
 All notable changes to the `hue-md` extension are documented in this file.
 
+## [0.2.9] - 2026-12-10
+
+### Changed
+- No changes in the VS Code extension. The version matches the other platforms
+
+### Also in this release (all platforms)
+- Joplin: the plugin page shows a screenshot of the note viewer
+- Obsidian: the release files carry GitHub artifact attestations, so you can check that they were built from the source
+- Claude: the Hue MD Writer plugin text follows the Claude directory rules; the skill works the same. Claude Code plugin 0.3.3 has the same skill text
+- The website updates on every release
+
 ## [0.2.8] - 2026-12-04
 
 ### Changed

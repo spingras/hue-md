@@ -1,7 +1,7 @@
 {
   "name": "hue-md",
   "displayName": "Hue MD",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Write Hue Markdown (.hue.md): colored spans, diff spans, keycaps, progress bars, multi-state tasks, and callout boxes (single or side-by-side) that stay readable as raw text. Preview in a pane or terminal slides and convert to GitHub Markdown.",
   "author": {
     "name": "spingras",
