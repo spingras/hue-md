@@ -14,25 +14,15 @@ Tests: {ok: 318 passing} · Coverage: {warn: 71%} · Deploy: {!: blocked}
 +--
 ```
 
-## Install
-
-```text
-/plugin install hue-md-writer --marketplace spingras/hue-md
-```
-
 ## What it does
 
 The plugin has one skill. It teaches Claude the full syntax, and when to use it: status reports, plans, release notes, checklists and handover notes. Claude uses meaning words such as `ok`, `warn` and `!` instead of raw colors, and keeps boxes for what the reader must not miss.
 
-When Node.js is installed, Claude can check a file with the `hue-md` command line tool from npm, and convert it to GitHub Markdown, where boxes become native GitHub alerts. The plugin itself contains only text and runs nothing.
+When Node.js is installed, Claude can check a file with the `hue-md` command line tool, and convert it to GitHub Markdown, where boxes become native GitHub alerts. The plugin itself contains only text and runs nothing.
 
 ## See the result
 
-- In a terminal: `npx hue-md view notes.hue.md`
-- In VS Code, Cursor, Obsidian, Joplin, Notepad++, Neovim and Emacs: install the Hue MD editor plugin, listed at https://github.com/spingras/hue-md
-- In the browser: https://spingras.github.io/hue-md/
-
-The full Claude Code plugin, with a live preview pane next to the chat, is in the same repository.
+Hue MD has a terminal viewer and editor plugins for VS Code, Cursor, Obsidian, Joplin, Notepad++, Neovim and Emacs. The full Claude Code plugin adds a live preview pane next to the chat. The project homepage lists them all.
 
 ## License
 

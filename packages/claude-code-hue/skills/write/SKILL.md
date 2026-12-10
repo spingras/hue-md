@@ -5,7 +5,7 @@ description: Write and edit Hue Markdown (.hue.md), a CommonMark superset with c
 
 # Writing Hue Markdown
 
-Hue Markdown is CommonMark plus colored **spans**, **diff spans**, **key caps**, **progress bars**, **multi-state tasks**, and drawn **boxes** (single or side-by-side). Its main rule: the raw text must read correctly without rendering, in an editor, a diff, a terminal, or for another AI agent. Write it so a person reading the source never needs the rendered version.
+Hue Markdown is CommonMark plus colored **spans**, **diff spans**, **key caps**, **progress bars**, **multi-state tasks**, and drawn **boxes** (single or side-by-side). Its main rule: the raw text must read correctly without rendering, in an editor, a diff, a terminal, or for an AI model that reads it. Write it so a person reading the source never needs the rendered version.
 
 Files use the extension `.hue.md`. Everything that is valid CommonMark stays valid and renders unchanged.
 
@@ -95,7 +95,7 @@ A fenced code block with the info string `hue` renders as Hue. Use it inside pla
 
 ## When to use Hue, and how much
 
-- Good fits: status reports, release notes, checklists, runbooks, handover notes, plans, slide decks, and agent instruction files that people also read.
+- Good fits: status reports, release notes, checklists, runbooks, handover notes, plans, slide decks, and instruction files for AI tools that people also read.
 - Use meaning tokens (`ok`, `warn`, `!`) over raw colors, so the text carries meaning without color.
 - Color a few words, not whole paragraphs. One or two boxes per screen is plenty; a box is for something the reader must not miss.
 - Do not add Hue to a plain `.md` file the user didn't ask to change. GitHub and most viewers show Hue syntax literally. Write `.hue.md` and convert it (see below) when it must look right on GitHub.

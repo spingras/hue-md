@@ -4,13 +4,9 @@
   "version": "0.2.8",
   "description": "Teaches Claude to write Hue Markdown (.hue.md): status spans, diff spans, key caps, progress bars, multi-state tasks and drawn callout boxes that read clearly as raw text and render with color.",
   "author": {
-    "name": "spingras",
-    "url": "https://github.com/spingras"
+    "name": "spingras"
   },
   "homepage": "https://spingras.github.io/hue-md/",
-  "repository": "https://github.com/spingras/hue-md",
-  "documentationUrl": "https://github.com/spingras/hue-md/blob/main/spec/spec.md",
-  "supportUrl": "https://github.com/spingras/hue-md/issues",
   "privacyPolicyUrl": "https://github.com/spingras/hue-md/blob/main/PRIVACY.md",
   "license": "MIT",
   "icon": "./.claude-plugin/icon.png",
