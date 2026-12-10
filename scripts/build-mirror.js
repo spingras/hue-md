@@ -102,6 +102,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -115,6 +117,13 @@ jobs:
       - run: npm run build
       - name: The tag is the manifest version
         run: test "$(node -p "require('./manifest.json').version")" = "\${GITHUB_REF_NAME}"
+      - name: Attest that the release files were built from this repository
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
       - name: Create the release with main.js, manifest.json and styles.css
         env:
           GH_TOKEN: \${{ github.token }}

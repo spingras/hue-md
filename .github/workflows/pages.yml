@@ -10,6 +10,9 @@ on:
       - "src/**"
       - "scripts/build-css.js"
       - "scripts/render-demo.js"
+      # The site shows the version from package.json, so a release that only
+      # changes versions must deploy the site too.
+      - "package.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

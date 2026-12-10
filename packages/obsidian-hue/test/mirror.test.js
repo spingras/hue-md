@@ -26,6 +26,11 @@ test('Obsidian mirror builds the same plugin files as packages/obsidian-hue', as
   for (const f of ['README.md', 'LICENSE', '.gitattributes', 'package-lock.json', '.github/workflows/release.yml','hue/dom.js', 'hue/index.js', 'hue/core.js', 'hue/palette.js', 'src/main.js', 'scripts/build.mjs']) {
     assert.ok(fs.existsSync(path.join(out, f)), `mirror has ${f}`)
   }
+  // The release attests the three files Obsidian downloads (Obsidian review recommendation).
+  const wf = fs.readFileSync(path.join(out, '.github', 'workflows', 'release.yml'), 'utf8')
+  assert.match(wf, /attestations: write/)
+  assert.match(wf, /actions\/attest-build-provenance@v2/)
+  for (const f of ['main.js', 'manifest.json', 'styles.css']) assert.match(wf, new RegExp('^ {12}' + f.replace('.', '\\.') + '$', 'm'))
   // Only the built files at the root are ignored; the sources must be committed.
   assert.equal(fs.readFileSync(path.join(out, '.gitignore'), 'utf8'), 'node_modules/\n/main.js\n/styles.css\n')
 })
