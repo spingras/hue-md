@@ -2,6 +2,19 @@
 
 All notable changes to the `hue-md` extension are documented in this file.
 
+## [0.2.10] - 2026-12-20
+
+### Fixed
+Convert to GitHub Markdown:
+- Files with Windows line endings: colored text no longer damages the text around it, and the task states `[-]`, `[!]` and `[?]` are converted. Each line keeps its line ending
+- A box, side-by-side boxes or a `hue` fence on the first line of a list item stays in that list item
+- Task states in lists with `1)` are converted
+
+### Also in this release (all platforms)
+- The command line tool, the GitHub Action and the Claude Code plugin 0.3.4 have the same fixes
+- Command line tool and Action, `latex` mode: a percent sign in colored text shows on GitHub
+- If you use the Action with `check-only`, a file that these fixes change is reported as out of sync. Generate its `.md` file again
+
 ## [0.2.9] - 2026-12-10
 
 ### Changed

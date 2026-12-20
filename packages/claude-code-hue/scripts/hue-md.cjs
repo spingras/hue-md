@@ -7073,6 +7073,9 @@ function downgradeSpans(text2, { spans = "auto", kbd = "html" } = {}) {
     let end = s.close;
     while (end > s.contentStart && /\s/.test(text2[end - 1])) end--;
     const [pre, post] = spanMarkers(s.style, text2.slice(s.contentStart, end), spans);
+    if (pre.startsWith("$")) {
+      for (let i = s.contentStart; i < end; i++) if (text2[i] === "%") edits.push({ from: i, to: i + 1, text: "\\\\%" });
+    }
     edits.push({ from: s.open, to: s.contentStart, text: pre });
     edits.push({ from: end, to: s.close + 1, text: post + text2.slice(end, s.close) });
   }
@@ -7097,7 +7100,13 @@ function linePrefix(line) {
   const m = /^[^┌╭+│|└╰]*/.exec(line);
   return m ? m[0] : "";
 }
-function renderAlertLines(style, title, interiorLines, prefix, opts) {
+function containerPrefix(line) {
+  return /^(?:\s|>|(?:[-*+]|\d{1,9}[.)])(?=\s))*/.exec(line)[0];
+}
+function continuationPrefix(prefix) {
+  return prefix.replace(/[-*+]|\d+[.)]/g, (m) => " ".repeat(m.length));
+}
+function renderAlertLines(style, title, interiorLines, opts) {
   const downgradedInterior = downgrade(interiorLines.join("\n"), opts).replace(/\n$/, "");
   const body = downgradedInterior.split("\n");
   for (const t of md.parse(downgradedInterior, {})) {
@@ -7114,30 +7123,37 @@ function renderAlertLines(style, title, interiorLines, prefix, opts) {
   if (title) out.push(`> **${downgradeSpans(title, opts)}**`);
   if (title && body.some((l) => l.trim())) out.push(">");
   for (const l of body) out.push(l ? "> " + l : ">");
-  return out.map((l) => prefix + l);
+  return out;
+}
+function prefixLines(lines, prefix) {
+  const next = continuationPrefix(prefix);
+  return lines.map((l, i) => {
+    const p = i === 0 ? prefix : next;
+    return l ? p + l : p.trimEnd();
+  });
 }
 function boxToAlert(lines, opts) {
-  const prefix = linePrefix(lines[0]);
+  const prefix = containerPrefix(lines[0]);
   const parsed = parseTop(lines[0].slice(prefix.length).trimStart());
   const style = parsed?.style || { fg: null, bg: null };
   const title = parsed?.title || "";
   const interior = stripInterior(lines.slice(1, -1).map((l) => l.slice(Math.min(prefix.length, linePrefix(l).length)).trimStart()));
-  return renderAlertLines(style, title, interior, prefix, opts);
+  return prefixLines(renderAlertLines(style, title, interior, opts), prefix);
 }
 function splitBoxesToAlerts(lines, opts) {
-  const prefix = linePrefix(lines[0]);
+  const prefix = containerPrefix(lines[0]);
   const sliceLines = lines.map((l) => l.slice(Math.min(prefix.length, l.length)));
   const split = parseSplitBoxes(sliceLines);
   if (!split) return lines;
   const out = [];
   split.cols.forEach((col, idx) => {
-    if (idx > 0) out.push(prefix.trimEnd());
-    out.push(...renderAlertLines(col.top.style, col.top.title, col.inner, prefix, opts));
+    if (idx > 0) out.push("");
+    out.push(...renderAlertLines(col.top.style, col.top.title, col.inner, opts));
   });
-  return out;
+  return prefixLines(out, prefix);
 }
 function rewriteTaskLine(line) {
-  const m = /^(\s*(?:>\s*)*(?:[-*+]|\d+\.)\s+)\[([ xX\-!?])\](\s+)(.*)$/.exec(line);
+  const m = /^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+)\[([ xX\-!?])\](\s+)(.*)$/.exec(line);
   if (!m) return line;
   const [, listPrefix, state, space, rest] = m;
   if (state === "x" || state === "X") return `${listPrefix}[x]${space}${rest}`;
@@ -7148,8 +7164,10 @@ function rewriteTaskLine(line) {
   return line;
 }
 function downgrade(src2, opts = {}) {
-  const lines = src2.split("\n");
-  const tokens = md.parse(src2, {});
+  const parts = src2.split(/(\r\n?|\n)/);
+  const lines = parts.filter((_, i) => i % 2 === 0);
+  const eols = parts.filter((_, i) => i % 2 === 1);
+  const tokens = md.parse(lines.join("\n"), {});
   const replace2 = /* @__PURE__ */ new Map();
   const protect = /* @__PURE__ */ new Set();
   const inlineLines = /* @__PURE__ */ new Set();
@@ -7172,8 +7190,8 @@ function downgrade(src2, opts = {}) {
     } else if (boxDepth === 0 && t.map) {
       const [s, e] = t.map;
       if (t.type === "fence" && t.info.trim().split(/\s+/)[0] === "hue") {
-        const prefix = /^[\s>]*/.exec(lines[s])[0];
-        replace2.set(s, { end: e, lines: downgrade(t.content, opts).replace(/\n$/, "").split("\n").map((l) => l ? prefix + l : prefix.trimEnd()) });
+        const body = downgrade(t.content, opts).replace(/\n$/, "").split("\n");
+        replace2.set(s, { end: e, lines: prefixLines(body, containerPrefix(lines[s])) });
       } else if (t.type === "fence" || t.type === "code_block" || t.type === "html_block") {
         for (let k = s; k < e; k++) protect.add(k);
       } else if (t.type === "inline" || t.type === "table_open") {
@@ -7183,30 +7201,33 @@ function downgrade(src2, opts = {}) {
   }
   const out = [];
   let chunk = [];
-  const flush = () => {
+  const emit = (texts, first, count) => texts.forEach((text2, k) => {
+    out.push({ text: text2, eol: eols[first + Math.min(k, count - 1)] ?? eols[first] ?? eols.at(-1) ?? "\n" });
+  });
+  const flush = (next) => {
     if (chunk.length) {
       const taskRewritten = chunk.map(rewriteTaskLine);
-      out.push(...downgradeSpans(taskRewritten.join("\n"), opts).split("\n"));
+      emit(downgradeSpans(taskRewritten.join("\n"), opts).split("\n"), next - chunk.length, chunk.length);
       chunk = [];
     }
   };
   for (let i = 0; i < lines.length; i++) {
     const r = replace2.get(i);
     if (r) {
-      flush();
-      out.push(...r.lines);
+      flush(i);
+      emit(r.lines, i, r.end - i);
       i = r.end - 1;
       continue;
     }
     if (protect.has(i) || !inlineLines.has(i) || !lines[i].trim()) {
-      flush();
-      out.push(lines[i]);
+      flush(i);
+      emit([lines[i]], i, 1);
       continue;
     }
     chunk.push(lines[i]);
   }
-  flush();
-  return out.join("\n");
+  flush(lines.length);
+  return out.map(({ text: text2, eol }, i) => i < out.length - 1 ? text2 + eol : text2).join("");
 }
 
 // packages/md-hue/src/index.js

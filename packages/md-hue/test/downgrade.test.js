@@ -82,6 +82,50 @@ test('code is never touched', () => {
   assert.equal(downgrade(src), src)
 })
 
+test('latex mode escapes a percent sign, which starts a comment in LaTeX', () => {
+  // Two backslashes: GitHub removes one before the math renderer reads the formula
+  assert.equal(downgradeSpans('{green: 50% of 80%}', { spans: 'latex' }), String.raw`$\color{green}{\text{50\\% of 80\\%}}$`)
+  assert.equal(downgradeSpans('{green: 50%}'), '50%')
+})
+
+test('tasks convert in every kind of list', () => {
+  for (const marker of ['-', '*', '+', '1.', '1)']) {
+    assert.equal(downgrade(marker + ' [-] a\n' + marker + ' [!] b'), marker + ' [ ] *(in progress)* a\n' + marker + ' [ ] **[!]** b')
+  }
+})
+
+test('a box on the first line of a list item stays in that item', () => {
+  for (const marker of ['-', '+', '1.', '12)', '> -']) {
+    const pad = marker.replace(/[^>]/g, ' ') + ' '
+    const src = marker + ' +-- ok T\n' + pad + '| a\n' + pad + '+--'
+    assert.equal(downgrade(src), [marker + ' > [!TIP]', '> **T**', '>', '> a'].join('\n' + pad))
+  }
+})
+
+test('side-by-side boxes on the first line of a list item stay in that item', () => {
+  const src = '- +-- ok L    +-- warn R\n  | a         | b\n  +--         +--'
+  assert.equal(downgrade(src), '- > [!TIP]\n  > **L**\n  >\n  > a\n\n  > [!WARNING]\n  > **R**\n  >\n  > b')
+})
+
+test('a hue fence on the first line of a list item keeps the list marker', () => {
+  const tick = '```'
+  assert.equal(downgrade('- ' + tick + 'hue\n  {red: x}\n\n  y\n  ' + tick + '\n- next'), '- **x**\n\n  y\n- next')
+})
+
+test('CRLF: a span after the first line of a paragraph is replaced in the right place', () => {
+  assert.equal(downgrade('one\r\ntwo\r\n{red: x} end\r\n'), 'one\r\ntwo\r\n**x** end\r\n')
+})
+
+test('each line keeps its own line ending', () => {
+  assert.equal(downgrade('- [-] a\r\n- [!] b\n- [ ] c'), '- [ ] *(in progress)* a\r\n- [ ] **[!]** b\n- [ ] c')
+  assert.equal(downgrade('+-- ok T\r\n| a\r\n+--\r\n'), '> [!TIP]\r\n> **T**\r\n>\r\n> a\r\n')
+})
+
+test('a carriage return without a line feed ends a line too', () => {
+  assert.equal(downgrade('a\r\r\n{red: b}\r\r\nc\r\r\n'), 'a\r\r\n**b**\r\r\nc\r\r\n')
+  assert.equal(downgrade('- [-] a\r- [!] b\r'), '- [ ] *(in progress)* a\r- [ ] **[!]** b\r')
+})
+
 // ------------------------------------------------------------ properties
 
 test('property: every CommonMark 0.31.2 example is returned unchanged', () => {
@@ -105,6 +149,14 @@ test('property: no Hue syntax survives a downgrade (all spec examples and the de
       const out = KEPT_ON_PURPOSE(downgrade(src, { spans: mode }))
       assert.equal(withHue.render(out), plain.render(out), `${name} (${mode}) still has Hue syntax:\n${out}`)
     }
+  }
+})
+
+test('property: CRLF input gives the same downgrade as LF input (all spec examples and the demo)', () => {
+  const docs = [...specExamples.map((e) => e.markdown), read('../../../demo/demo.hue.md')]
+  for (const src of docs) {
+    const lf = src.replace(/\r\n/g, '\n')
+    assert.equal(downgrade(lf.replace(/\n/g, '\r\n')), downgrade(lf).replace(/\n/g, '\r\n'))
   }
 })
 

@@ -36,6 +36,10 @@ export function downgradeSpans (text, { spans = 'auto', kbd = 'html' } = {}) {
     let end = s.close
     while (end > s.contentStart && /\s/.test(text[end - 1])) end--
     const [pre, post] = spanMarkers(s.style, text.slice(s.contentStart, end), spans)
+    if (pre.startsWith('$')) {
+      // % starts a comment in LaTeX. GitHub removes one backslash before the math renderer reads it.
+      for (let i = s.contentStart; i < end; i++) if (text[i] === '%') edits.push({ from: i, to: i + 1, text: '\\\\%' })
+    }
     edits.push({ from: s.open, to: s.contentStart, text: pre })
     edits.push({ from: end, to: s.close + 1, text: post + text.slice(end, s.close) })
   }
@@ -69,7 +73,17 @@ function linePrefix (line) {
   return m ? m[0] : ''
 }
 
-function renderAlertLines (style, title, interiorLines, prefix, opts) {
+// The containers a block starts in: indentation, quote markers and list markers ("- ", "1) ").
+function containerPrefix (line) {
+  return /^(?:\s|>|(?:[-*+]|\d{1,9}[.)])(?=\s))*/.exec(line)[0]
+}
+
+// The prefix for the next lines of that block: list markers become spaces of the same width.
+function continuationPrefix (prefix) {
+  return prefix.replace(/[-*+]|\d+[.)]/g, (m) => ' '.repeat(m.length))
+}
+
+function renderAlertLines (style, title, interiorLines, opts) {
   const downgradedInterior = downgrade(interiorLines.join('\n'), opts).replace(/\n$/, '')
   const body = downgradedInterior.split('\n')
   for (const t of md.parse(downgradedInterior, {})) {
@@ -86,33 +100,42 @@ function renderAlertLines (style, title, interiorLines, prefix, opts) {
   if (title) out.push(`> **${downgradeSpans(title, opts)}**`)
   if (title && body.some((l) => l.trim())) out.push('>')
   for (const l of body) out.push(l ? '> ' + l : '>')
-  return out.map((l) => prefix + l)
+  return out
+}
+
+// Put a replacement block back in its containers: the first line keeps the list markers.
+function prefixLines (lines, prefix) {
+  const next = continuationPrefix(prefix)
+  return lines.map((l, i) => {
+    const p = i === 0 ? prefix : next
+    return l ? p + l : p.trimEnd()
+  })
 }
 
 function boxToAlert (lines, opts) {
-  const prefix = linePrefix(lines[0])
+  const prefix = containerPrefix(lines[0])
   const parsed = parseTop(lines[0].slice(prefix.length).trimStart())
   const style = parsed?.style || { fg: null, bg: null }
   const title = parsed?.title || ''
   const interior = stripInterior(lines.slice(1, -1).map((l) => l.slice(Math.min(prefix.length, linePrefix(l).length)).trimStart()))
-  return renderAlertLines(style, title, interior, prefix, opts)
+  return prefixLines(renderAlertLines(style, title, interior, opts), prefix)
 }
 
 function splitBoxesToAlerts (lines, opts) {
-  const prefix = linePrefix(lines[0])
+  const prefix = containerPrefix(lines[0])
   const sliceLines = lines.map((l) => l.slice(Math.min(prefix.length, l.length)))
   const split = parseSplitBoxes(sliceLines)
   if (!split) return lines
   const out = []
   split.cols.forEach((col, idx) => {
-    if (idx > 0) out.push(prefix.trimEnd())
-    out.push(...renderAlertLines(col.top.style, col.top.title, col.inner, prefix, opts))
+    if (idx > 0) out.push('')
+    out.push(...renderAlertLines(col.top.style, col.top.title, col.inner, opts))
   })
-  return out
+  return prefixLines(out, prefix)
 }
 
 function rewriteTaskLine (line) {
-  const m = /^(\s*(?:>\s*)*(?:[-*+]|\d+\.)\s+)\[([ xX\-!?])\](\s+)(.*)$/.exec(line)
+  const m = /^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+)\[([ xX\-!?])\](\s+)(.*)$/.exec(line)
   if (!m) return line
   const [, listPrefix, state, space, rest] = m
   if (state === 'x' || state === 'X') return `${listPrefix}[x]${space}${rest}`
@@ -130,8 +153,13 @@ function rewriteTaskLine (line) {
  *   auto (default): red/orange text becomes **bold**, other colors are dropped
  */
 export function downgrade (src, opts = {}) {
-  const lines = src.split('\n')
-  const tokens = md.parse(src, {})
+  // Work on lines without their line ending, and put each line's own ending back at the end.
+  // The parser drops "\r", so with CRLF its positions would not match the text.
+  // As in CommonMark, a "\r" without "\n" also ends a line.
+  const parts = src.split(/(\r\n?|\n)/)
+  const lines = parts.filter((_, i) => i % 2 === 0)
+  const eols = parts.filter((_, i) => i % 2 === 1)
+  const tokens = md.parse(lines.join('\n'), {})
   const replace = new Map() // first line -> { end, lines }
   const protect = new Set()
   const inlineLines = new Set()
@@ -155,8 +183,8 @@ export function downgrade (src, opts = {}) {
     } else if (boxDepth === 0 && t.map) {
       const [s, e] = t.map
       if (t.type === 'fence' && t.info.trim().split(/\s+/)[0] === 'hue') {
-        const prefix = /^[\s>]*/.exec(lines[s])[0]
-        replace.set(s, { end: e, lines: downgrade(t.content, opts).replace(/\n$/, '').split('\n').map((l) => (l ? prefix + l : prefix.trimEnd())) })
+        const body = downgrade(t.content, opts).replace(/\n$/, '').split('\n')
+        replace.set(s, { end: e, lines: prefixLines(body, containerPrefix(lines[s])) })
       } else if (t.type === 'fence' || t.type === 'code_block' || t.type === 'html_block') {
         for (let k = s; k < e; k++) protect.add(k)
       } else if (t.type === 'inline' || t.type === 'table_open') {
@@ -166,21 +194,25 @@ export function downgrade (src, opts = {}) {
   }
 
   // Rewrite spans and task markers paragraph by paragraph (a span never crosses a blank line)
-  const out = []
+  const out = [] // { text, eol }
   let chunk = []
-  const flush = () => {
+  // Add output lines for the source lines from `first` on. Extra lines take the ending of the last known one.
+  const emit = (texts, first, count) => texts.forEach((text, k) => {
+    out.push({ text, eol: eols[first + Math.min(k, count - 1)] ?? eols[first] ?? eols.at(-1) ?? '\n' })
+  })
+  const flush = (next) => {
     if (chunk.length) {
       const taskRewritten = chunk.map(rewriteTaskLine)
-      out.push(...downgradeSpans(taskRewritten.join('\n'), opts).split('\n'))
+      emit(downgradeSpans(taskRewritten.join('\n'), opts).split('\n'), next - chunk.length, chunk.length)
       chunk = []
     }
   }
   for (let i = 0; i < lines.length; i++) {
     const r = replace.get(i)
-    if (r) { flush(); out.push(...r.lines); i = r.end - 1; continue }
-    if (protect.has(i) || !inlineLines.has(i) || !lines[i].trim()) { flush(); out.push(lines[i]); continue }
+    if (r) { flush(i); emit(r.lines, i, r.end - i); i = r.end - 1; continue }
+    if (protect.has(i) || !inlineLines.has(i) || !lines[i].trim()) { flush(i); emit([lines[i]], i, 1); continue }
     chunk.push(lines[i])
   }
-  flush()
-  return out.join('\n')
+  flush(lines.length)
+  return out.map(({ text, eol }, i) => (i < out.length - 1 ? text + eol : text)).join('')
 }
