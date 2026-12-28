@@ -338,7 +338,7 @@ footer a:hover { color: var(--text); }
 
 <footer>
   <div class="wrap">
-    <span>Hue MD is built and maintained by <a href="https://spingras.io">SpinGras</a>. MIT license.</span>
+    <span>Hue MD is built and maintained by <a href="https://spingras.io">spingras</a>. MIT license.</span>
     <span><a href="${REPO}">GitHub</a> · <a href="https://www.npmjs.com/package/hue-md">npm</a> · <a href="agents.md">For AI agents</a> · <a href="${KOFI}">Ko-fi</a> · <a href="${PATREON}">Patreon</a></span>
   </div>
 </footer>
