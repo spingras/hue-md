@@ -12,7 +12,7 @@
 // Each node carries `data.hName` / `data.hProperties` (and `data.hChildren`
 // for leaves), so remark-rehype renders it without any custom handler.
 import { fromMarkdown } from 'mdast-util-from-markdown'
-import { boxLabel, keyParts, matchProgressBar, parseSpec, parseSplitBoxes, parseTop, stripInterior, styleClasses } from 'markdown-it-hue/core'
+import { boxLabel, keyParts, matchProgressBar, parseSpec, parseSplitBoxes, parseTop, stripInterior, styleClasses } from 'hue-md/core'
 
 // The text a reader sees in mdast phrasing nodes, without markup.
 const plain = (nodes) => nodes.map((n) => n.type === 'hueProgress' ? `${n.pct}%` : n.children ? plain(n.children) : (n.value || '')).join('')

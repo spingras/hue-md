@@ -1,6 +1,6 @@
 {
   "name": "hue-md",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "description": "Hue Markdown (.hue.md): readable-raw color spans, diff spans, keycaps, progress bars, multi-state tasks, and callout boxes (single or side-by-side) — parser, CLI, terminal viewer & slides, and GitHub downgrade",
   "author": "spingras",
   "license": "MIT",
@@ -39,7 +39,9 @@
     "test": "node --test \"test/**/*.test.js\" \"packages/md-hue/test/**/*.test.js\" \"packages/vscode-hue/test/**/*.test.js\" \"packages/github-hue/test/**/*.test.js\" \"packages/obsidian-hue/test/**/*.test.js\" \"packages/nvim-hue/test/**/*.test.js\"",
     "build:spec": "node spec/parse-spec.js && node spec/build-tokens.js",
     "build:css": "node scripts/build-css.js",
+    "prepack": "npm run build:css",
     "demo": "node scripts/build-hero.js && node scripts/generate-readme-assets.js && node scripts/render-demo.js",
+    "build:remark": "node scripts/build-remark-package.js",
     "build:screenshots": "node scripts/build-screenshots.js",
     "build:clip": "node scripts/build-demo-clip.js",
     "build:claude": "node scripts/build-claude-plugin.js && node scripts/build-claude-skill-plugin.js",

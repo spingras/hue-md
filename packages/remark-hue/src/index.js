@@ -8,9 +8,10 @@
 //
 //   unified().use(remarkParse).use(remarkHue).use(remarkRehype).use(rehypeStringify)
 import { fromMarkdown } from 'mdast-util-from-markdown'
-import { TASK_STATES } from 'markdown-it-hue/core'
+import { TASK_STATES } from 'hue-md/core'
 import { hue as hueSyntax } from './syntax.js'
 import { hueFromMarkdown } from './from-markdown.js'
+import { letHueSpansPassMdx } from './mdx.js'
 
 export { hueSyntax, hueFromMarkdown }
 
@@ -30,6 +31,7 @@ export default function remarkHue () {
   // effect, including ones added by plugins after this one.
   const options = () => ({ extensions: micromarkExtensions, mdastExtensions: fromMarkdownExtensions })
 
+  letHueSpansPassMdx(micromarkExtensions)
   micromarkExtensions.push(hueSyntax())
   fromMarkdownExtensions.push(hueFromMarkdown(options))
 
@@ -85,13 +87,10 @@ function tasks (node, list) {
 
 function markTask (item, list) {
   const para = item.children[0]
-  const first = para && para.type === 'paragraph' && para.children[0]
-  if (!first || first.type !== 'text') return
-  const m = TASK_RE.exec(first.value)
-  if (!m) return
-  const info = TASK_STATES[m[1]]
-  first.value = first.value.slice(m[0].length)
-  if (!first.value) para.children.shift()
+  if (!para || para.type !== 'paragraph') return
+  const marker = typeof item.checked === 'boolean' ? takeGfmMarker(item) : takeMarker(para)
+  if (!marker) return
+  const info = TASK_STATES[marker]
   para.children.unshift({
     type: 'hueTaskBox',
     state: info.name,
@@ -103,6 +102,24 @@ function markTask (item, list) {
   }, { type: 'text', value: ' ' })
   addClass(item, 'hue-task', `hue-task-${info.name}`)
   if (list) addClass(list, 'hue-task-list')
+}
+
+// Remove the marker from the text of the paragraph and return its character.
+function takeMarker (para) {
+  const first = para.children[0]
+  const m = first && first.type === 'text' && TASK_RE.exec(first.value)
+  if (!m) return null
+  first.value = first.value.slice(m[0].length)
+  if (!first.value) para.children.shift()
+  return m[1]
+}
+
+// remark-gfm takes `[ ]` and `[x]` out of the text and sets `checked`. Without
+// this step, one list shows browser checkboxes next to the Hue task symbols.
+function takeGfmMarker (item) {
+  const marker = item.checked ? 'x' : ' '
+  item.checked = null
+  return marker
 }
 
 const decodeSymbol = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))

@@ -13,7 +13,7 @@
 // parsed as a full nested document: lists, quotes, code and nested boxes.
 import { autolink, characterEscape, codeText, htmlText } from 'micromark-core-commonmark'
 import { markdownLineEnding, markdownSpace } from 'micromark-util-character'
-import { MAX_SPEC_LEN, parseSpec, parseTop, BOX_BOTTOM, BOX_SIDE, findBoxColumnStarts, isValidKeycap, matchProgressBar } from 'markdown-it-hue/core'
+import { MAX_SPEC_LEN, parseSpec, parseTop, BOX_BOTTOM, BOX_SIDE, findBoxColumnStarts, isValidKeycap, matchProgressBar } from 'hue-md/core'
 
 const EOF = null
 const LEFT_BRACE = 123
@@ -37,7 +37,7 @@ const char = (code) => (code === -2 || code === -1 ? ' ' : code < 0 ? '' : Strin
 // `{+: added}` and `{-: removed}`: a span whose spec is a single + or -.
 export const isDiffSpec = (spec) => /^\s*[+-]\s*$/.test(spec)
 
-const hueSpan = { name: 'hueSpan', tokenize: tokenizeSpan }
+export const hueSpan = { name: 'hueSpan', tokenize: tokenizeSpan }
 
 function tokenizeSpan (effects, ok, nok) {
   const self = this

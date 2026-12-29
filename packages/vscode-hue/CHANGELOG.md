@@ -2,6 +2,16 @@
 
 All notable changes to the `hue-md` extension are documented in this file.
 
+## [0.2.11] - 2026-12-29
+
+### Added
+- `remark-hue`, a new npm package: Hue Markdown in Astro, Docusaurus, Next.js and other sites that use remark
+
+### Fixed
+- npm package `hue-md`: the stylesheet is in the package again, so `import 'hue-md/css'` works. It was missing in 0.2.8, 0.2.9 and 0.2.10
+
+The VS Code extension itself did not change.
+
 ## [0.2.10] - 2026-12-20
 
 ### Fixed
